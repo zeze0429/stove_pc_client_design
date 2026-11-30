@@ -164,9 +164,15 @@
   background:
     linear-gradient(180deg, var(--stds-glob-color-white-8), transparent),
     color-mix(in srgb, var(--stds-sem-color-background-variant-3) 20%, transparent);
-  -webkit-backdrop-filter: blur(0.3rem) saturate(180%); /* 굴절 필터 안 되는 브라우저 */
-  backdrop-filter: blur(0.3rem) saturate(180%);
-  backdrop-filter: url(#game-panel-glass) blur(0.3rem) saturate(180%);
+  -webkit-backdrop-filter: blur(0.8rem) saturate(180%); /* 굴절 필터 안 되는 브라우저 */
+  backdrop-filter: blur(0.8rem) saturate(180%);
+  backdrop-filter: url(#game-panel-glass) blur(0.8rem) saturate(180%); /* 4차: 블러 3 → 8, 굴절 scale 36 → 64 · 폭 28 → 40 (js) */
+  /* 4차: 패널 위 회색조 시멘틱 → 흰 투명도(다크). 원래 = 테마 회색(아래 주석). 말풍선(neutral-variant-1) · 큰 버튼(brand)은 그대로 */
+  --stds-sem-color-neutral-variant-2: var(--stds-glob-color-white-10);          /* 원래 gray800 #333333 — 설정 · 링크 · 즐겨찾기 바탕 */
+  --stds-sem-color-neutral-variant-2-hover: var(--stds-glob-color-white-15);    /* 원래 gray750 */
+  --stds-sem-color-neutral-variant-2-pressed: var(--stds-glob-color-white-20);  /* 원래 gray700 */
+  --stds-sem-color-on-surface-elevation-1: var(--stds-glob-color-white-90);     /* 원래 gray80 #EBEBEB — 게임명 · 링크 그림 */
+  --stds-sem-color-on-surface-elevation-2: var(--stds-glob-color-white-80);     /* 원래 gray200 — 설정 아이콘 */
   box-shadow: var(--stds-glob-box-shadow-12);
 }
 /* 빛 받는 테두리 — 1px, 왼쪽 위 · 오른쪽 아래만 밝게 */
@@ -184,6 +190,12 @@
 }
 .game-panel__glass-svg { position: absolute; width: 0; height: 0; overflow: hidden; }
 :root[data-theme="light"] .game-panel.game-panel--glass {
+  /* 4차 라이트: 버튼 바탕은 흰 투명도(바탕보다 밝은 회색이라), 글자는 검정 투명도 */
+  --stds-sem-color-neutral-variant-2: var(--stds-glob-color-white-60);          /* 원래 gray40 #F5F5F5 */
+  --stds-sem-color-neutral-variant-2-hover: var(--stds-glob-color-white-40);    /* 원래 gray60 */
+  --stds-sem-color-neutral-variant-2-pressed: var(--stds-glob-color-white-20);  /* 원래 gray80 */
+  --stds-sem-color-on-surface-elevation-1: var(--stds-glob-color-black-90);     /* 원래 gray880 #1F1F1F */
+  --stds-sem-color-on-surface-elevation-2: var(--stds-glob-color-black-80);     /* 원래 gray800 #333333 */
   background:
     linear-gradient(180deg, var(--stds-glob-color-white-30), var(--stds-glob-color-white-4)),
     color-mix(in srgb, var(--stds-sem-color-background-variant-3) 20%, transparent);

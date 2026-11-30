@@ -17,9 +17,9 @@ var GAME_PANEL_GLASS = true;
 var GAME_PANEL_INSTALL_SIZE = '504.64MB'; // 설치 툴팁 용량 — 시안 값(게임별 실제 용량 데이터 없음). 게임 데이터 installSize가 있으면 그 값
 
 // 글라스 굴절 맵 — 패널 크기 그대로의 변위 지도(SVG). 빨강 = 가로, 초록 = 세로 밀기(128 = 그대로).
-// 가장자리 28 안에서만 안쪽으로 당겨 뒤 그림이 렌즈처럼 휘어 보이게(애플 Liquid Glass 흉내). 크롬 계열만 적용(backdrop-filter url).
+// 가장자리 40 안에서만(3차 28) 안쪽으로 당겨 뒤 그림이 렌즈처럼 휘어 보이게(애플 Liquid Glass 흉내). 크롬 계열만 적용(backdrop-filter url).
 function gamePanelGlassMap(w, h) {
-  var e = Math.min(28, h / 2);
+  var e = Math.min(40, h / 2); // 굴절 폭 — 4차 40(3차 28)
   function stops(len, ch) {
     var c = function (v) { return ch === 'r' ? 'rgb(' + v + ',0,0)' : 'rgb(0,' + v + ',0)'; };
     var a = e / len;
@@ -73,7 +73,7 @@ var GamePanel = {
       // 글라스 굴절 필터(.game-panel--glass의 backdrop-filter: url(#game-panel-glass)) — 크기 0 숨김
       '<svg v-if="glass" class="game-panel__glass-svg" width="0" height="0" aria-hidden="true"><filter id="game-panel-glass" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">' +
         '<feImage v-if="glassMap" :href="glassMap" x="0" y="0" :width="glassW" :height="glassH" preserveAspectRatio="none" result="map"/>' +
-        '<feDisplacementMap in="SourceGraphic" in2="map" scale="36" xChannelSelector="R" yChannelSelector="G"/>' +
+        '<feDisplacementMap in="SourceGraphic" in2="map" scale="64" xChannelSelector="R" yChannelSelector="G"/>' +
       '</filter></svg>' + // 콘텐츠 영역 위에 뜬 레이어 — 앱 테마(다크 · 라이트)를 따름 (11-30 사용자, 그 전 = data-theme="dark" 고정)
       '<div class="game-panel__info">' +
         '<span class="game-panel__thumb"><img :src="p.thumb" alt="" /></span>' +
