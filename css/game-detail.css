@@ -159,9 +159,7 @@
 .game-detail__contents { position: relative; padding: calc(8.8rem + var(--utility-notice-h, 0px)) var(--page-gutter) 10rem; } /* 최하단 100 — 라이브러리 · 다운로드 관리 · 이벤트와 같음 (사용자 11-18) */
 /* 11-27 test(데이터 contentsAtFadeStart): 콘텐츠 시작 = 그라데이션 중간 31.2rem(게임 색 50% 단계 — 위 그라데이션 31.20rem 값과 같음).
    사용자 "그정도로 내려줘"(절반 덮이는 자리). 직전 = 24rem(본격적으로 짙어지는 자리) · 48rem(영상 끝) · 14.4rem(그라데이션 시작), 기본 = 8.8rem */
-.game-detail__contents--fade-start { padding-top: calc(31.2rem + var(--utility-notice-h, 0px) - var(--game-detail-contents-shift, 0px)); }
-/* --game-detail-contents-shift = 11-30 test(글라스 게임 패널): 첫 화면에서 왼쪽 첫 배너 아래가 패널에 가리면 그만큼 콘텐츠를 올림(최대 224 = 312 → 88).
-   js/game-panel-component.js gamePanelFitContents가 창 크기 · 이미지 로드마다 다시 잼. 사용자 "좌측 배너 하단이 가려지지 않게 콘텐츠 높이 조절" */
+.game-detail__contents--fade-start { padding-top: calc(31.2rem + var(--utility-notice-h, 0px)); }
 
 /* ---- 게임명 (1100:15051) ---- */
 .game-detail-title { display: flex; align-items: flex-end; gap: 1.6rem; height: 7rem; } /* 시안 70 — 글자 상자(72)가 살짝 넘친다.

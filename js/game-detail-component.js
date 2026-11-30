@@ -241,7 +241,8 @@ GAME_DETAIL_DATA.rodnine = Object.assign({}, GAME_DETAIL_DATA.lostark, {
   thumbnailBannerHidden: true, // 11-26 사용자 "로드나인은 썸네일형 배너 숨겨줘" — 줄만 지우면 다시 보임
   thumbnailBanner: [{ src: 'event-01.jpg' }, { src: 'subbanner-01.jpg' }, { src: 'Client3.0_PC게임상세_01_백그라운드_로드나인.jpg' }], // 임시
   // 4 1단배너 — 11-26 사용자 그림 4장(다운로드 > 새 폴더 > 로드나인, 파일명 그대로). 그 전 = Figma 1_이벤트배너 event-01.jpg 1290×540
-  banner: { images: ['1290x540_KR_1794963102180.jpg', 'LN_B_1290x540_KR.jpg', '클라3_PC상세_1단배너(배너형)_1290x540_복귀_kr_1789986286852.png', '클라3_PC상세_1단배너(배너형)_1290x540_1723199353520.jpg'] },
+  // 11-30 사용자 "로드나인 첫번째 이미지를 이걸로(복귀 COME-BACK)" — 1번째 ↔ 3번째 자리 바꿈. 그 전 순서 = 1290x540_KR_1794963102180.jpg · LN_B · 복귀 · 1723199353520
+  banner: { images: ['클라3_PC상세_1단배너(배너형)_1290x540_복귀_kr_1789986286852.png', 'LN_B_1290x540_KR.jpg', '1290x540_KR_1794963102180.jpg', '클라3_PC상세_1단배너(배너형)_1290x540_1723199353520.jpg'] },
   // 11 서브배너 2개 (11-26 사용자) — ① 길드 모집 · 이벤트 · 게임 소개 ② 카카오톡 한 장. 그 전 = Figma 3_서브배너 subbanner-01.jpg 630×279
   subBanners: [
     { images: ['Client3.0_pc게임상세_2.jpg', 'Client3.0_pc게임상세_1.jpg', 'Client3.0_pc게임상세_서브배너_01.jpg'] },
