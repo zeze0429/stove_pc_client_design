@@ -310,6 +310,7 @@ var GAME_DETAIL_TEST_LAYOUT = {
   contentsAtFadeStart: true, // 콘텐츠 시작 88 → 312(그라데이션 절반 31.2rem, css .game-detail__contents--fade-start) — 거쳐 온 값 144 → 480 → 240 → 312
   utilityBarThemed: true, // 스크롤된 유틸리티 바 바탕 = 게임 테마 색 70% + 블러, 아이콘 흰 톤 — 다크 · 라이트 공통 ("스크롤할때 유틸컬러 같은 테마색으로", 11-27)
   alphaGrays: true, // 11-30 테마 색 위 회색조 시멘틱 → 흰 투명도(.game-detail--alpha-gray, 사용자 "회색이 테마색에 묻혀" · test만). 원복 = 이 줄 삭제
+  glassPanel: true, // 11-30 하단 게임 패널 = 글라스 컨테이너 테스트(.game-panel--glass, 사용자 "테스트 게임 항목에만"). 원복 = 이 줄 삭제
   titleBadgesAbove: true, // 뱃지(NEW · UPDATE · 점검)를 게임명 오른쪽 → 위 줄로 ("옆에 붙은 뉴, 업데이트 뱃지는 위로") = 게임명 줄 --inline 빼기(11-23 전 원래 배치)
 };
 GAME_DETAIL_DATA['lostark-test'] = Object.assign({}, GAME_DETAIL_DATA.lostark, GAME_DETAIL_TEST_LAYOUT, {

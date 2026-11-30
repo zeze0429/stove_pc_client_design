@@ -12,7 +12,8 @@
    ============================================================= */
 
 // 링크 ON 아이콘 = Figma component/toggle/link SVG 그대로 인라인 — 링크 그림만 currentColor(테마 글자색), 파란 알약 · ON 글자는 시안 고정색
-// 디자인 테스트(11-30 사용자, 애플뮤직 하단 바처럼): true = 좌우 · 아래 24 띄운 글라스 컨테이너(.game-panel--glass). false = 시안대로 바닥에 붙은 바
+// 디자인 테스트(11-30 사용자, 애플뮤직 하단 바처럼) = 글라스 컨테이너(.game-panel--glass) — test 게임만(GAME_DETAIL_TEST_LAYOUT.glassPanel, 사용자 11-30 "테스트 게임 항목에만").
+// 나머지 게임은 시안대로 바닥에 붙은 바. false = test 게임도 전부 끔
 var GAME_PANEL_GLASS = true;
 var GAME_PANEL_INSTALL_SIZE = '504.64MB'; // 설치 툴팁 용량 — 시안 값(게임별 실제 용량 데이터 없음). 게임 데이터 installSize가 있으면 그 값
 
@@ -46,6 +47,7 @@ function gamePanelInfo(id) {
     name: g.name,
     thumb: g.thumb,
     link: type === 'owned' && g.badges.indexOf('link') >= 0,
+    glass: GAME_PANEL_GLASS && !!(stove && stove.glassPanel),
     installSize: (stove && stove.installSize) || GAME_PANEL_INSTALL_SIZE,
     price: store && store.panelPrice ? store.panelPrice : null, // cart: { label: '쿠폰 적용가', value: '₩8,000' } — 없으면 가격 줄 숨김
   };
@@ -53,9 +55,10 @@ function gamePanelInfo(id) {
 
 var GamePanel = {
   props: { gameId: { type: String, default: '' } },
-  data: function () { return { tipOpen: true, glass: GAME_PANEL_GLASS, glassW: 0, glassH: 0 }; },
+  data: function () { return { tipOpen: true, glassW: 0, glassH: 0 }; },
   computed: {
     p: function () { return gamePanelInfo(this.gameId); },
+    glass: function () { return !!(this.p && this.p.glass); },
     glassMap: function () { return this.glassW ? gamePanelGlassMap(this.glassW, this.glassH) : ''; },
   },
   mounted: function () {
