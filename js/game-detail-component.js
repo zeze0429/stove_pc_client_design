@@ -309,6 +309,7 @@ var GAME_DETAIL_TEST_LAYOUT = {
   titleThumbHidden: true, // 게임명 왼쪽 썸네일(60) 숨김 ("게임 썸네일은 제거")
   contentsAtFadeStart: true, // 콘텐츠 시작 88 → 312(그라데이션 절반 31.2rem, css .game-detail__contents--fade-start) — 거쳐 온 값 144 → 480 → 240 → 312
   utilityBarThemed: true, // 스크롤된 유틸리티 바 바탕 = 게임 테마 색 70% + 블러, 아이콘 흰 톤 — 다크 · 라이트 공통 ("스크롤할때 유틸컬러 같은 테마색으로", 11-27)
+  boardTitleOutside: true, // 11-30 카드 타이틀을 카드 밖 위로(고스트러너 새소식 방식, 사용자) — 크기 그대로, 전체보기 = 고스트러너 알약(store-detail-all). 원복 = 이 줄 삭제
   alphaGrays: true, // 11-30 테마 색 위 회색조 시멘틱 → 흰 투명도(.game-detail--alpha-gray, 사용자 "회색이 테마색에 묻혀" · test만). 원복 = 이 줄 삭제
   titleBadgesAbove: true, // 뱃지(NEW · UPDATE · 점검)를 게임명 오른쪽 → 위 줄로 ("옆에 붙은 뉴, 업데이트 뱃지는 위로") = 게임명 줄 --inline 빼기(11-23 전 원래 배치)
 };
@@ -362,7 +363,7 @@ function gameDetailBoardListTpl(cond) {
                 '<section v-if="' + cond + '" class="game-detail-board">' +
                   '<div class="game-detail-board__title">' +
                     '<h2 class="stds-title8 fw-bold">{{ d.communityBoardTitle || \'자유 게시판\' }}</h2>' +
-                    '<button class="game-detail-more stds-btn2 fw-regular" type="button" @click="openLink(d.communityBoardLink)">전체보기<i class="ic-v2-control-arrow-right-line"></i></button>' + // 링크 있는 게임만 새 창
+                    '<button :class="d.boardTitleOutside ? \'store-detail-all stds-btn3 fw-medium\' : \'game-detail-more stds-btn2 fw-regular\'" type="button" @click="openLink(d.communityBoardLink)">전체보기<i class="ic-v2-control-arrow-right-line"></i></button>' + // 링크 있는 게임만 새 창
                   '</div>' +
                   '<ul class="game-detail-community-board">' +
                     '<li v-for="p in d.communityBoard"><a class="game-detail-community-board__row" href="#" @click.prevent>' +
@@ -677,7 +678,7 @@ function mountGameDetail(selector, gameId) {
       '<div v-else-if="!d" class="game-detail-empty stds-title2">' +
         '<strong class="fw-bold">{{ name }}</strong>상세 페이지 준비 중입니다.' +
       '</div>' +
-      '<div v-else class="game-detail" :class="{ \'game-detail--alpha-gray\': d.alphaGrays }" :style="d.backgroundGradient ? { \'--game-detail-bg-gradient\': d.backgroundGradient } : null">' + // 게임 색(backgroundGradient)은 최상위에 — 배경 그라데이션 · 카드 바탕이 같이 씀 (11-24)
+      '<div v-else class="game-detail" :class="{ \'game-detail--alpha-gray\': d.alphaGrays, \'game-detail--board-out\': d.boardTitleOutside }" :style="d.backgroundGradient ? { \'--game-detail-bg-gradient\': d.backgroundGradient } : null">' + // 게임 색(backgroundGradient)은 최상위에 — 배경 그라데이션 · 카드 바탕이 같이 씀 (11-24)
         // 1 백그라운드 (bg 480) — 유틸리티 바 뒤까지 깔리고 아래로 페이지 색에 녹아든다
         '<div class="game-detail-background" :class="{ \'game-detail-background--fixed\': d.backgroundFixed, \'game-detail-background--scroll-blur\': d.backgroundFixed && d.backgroundScrollBlur }" aria-hidden="true"><video v-if="d.backgroundVideo" :src="img(d.backgroundVideo)" autoplay muted loop playsinline></video><img v-else :src="img(d.background)" alt="" /><div v-if="d.backgroundFixed && d.backgroundScrollBlur" ref="bgFade" class="game-detail-background__fade"></div></div>' + // 그림 = 게임 데이터 background (11-26 로드나인 추가하며 데이터로 — 그 전 로스트아크 파일명 고정). 그 전 v=4 = 벨가르딘 정복전 2560×1080 (git 이력)
 
@@ -772,7 +773,7 @@ function mountGameDetail(selector, gameId) {
                   '<div class="game-detail-board__title">' +
                     '<h2 class="stds-title8 fw-bold">로아 상영관</h2>' +
                     '<span class="game-detail-board-badge game-detail-board-badge--rec"><i class="ic-v2-community-thumbs-up-fill"></i>추천</span>' +
-                    '<button class="game-detail-more stds-btn2 fw-regular" type="button">전체보기<i class="ic-v2-control-arrow-right-line"></i></button>' +
+                    '<button :class="d.boardTitleOutside ? \'store-detail-all stds-btn3 fw-medium\' : \'game-detail-more stds-btn2 fw-regular\'" type="button">전체보기<i class="ic-v2-control-arrow-right-line"></i></button>' +
                   '</div>' +
                   '<div class="game-detail-loa-theater-rec">' +
                     '<a v-for="t in d.loaTheaterRec" class="game-detail-loa-theater-rec__item" href="#" @click.prevent>' +
@@ -797,7 +798,7 @@ function mountGameDetail(selector, gameId) {
                     '<span class="game-detail-board-badge" :class="\'game-detail-board-badge--\' + kind">' +
                       '<i :class="kind === \'best\' ? \'ic-v2-object-crown-fill\' : \'ic-v2-community-star-fill\'"></i>{{ kind === \'best\' ? \'BEST\' : \'NEW\' }}' +
                     '</span>' +
-                    '<button class="game-detail-more stds-btn2 fw-regular" type="button">전체보기<i class="ic-v2-control-arrow-right-line"></i></button>' +
+                    '<button :class="d.boardTitleOutside ? \'store-detail-all stds-btn3 fw-medium\' : \'game-detail-more stds-btn2 fw-regular\'" type="button">전체보기<i class="ic-v2-control-arrow-right-line"></i></button>' +
                   '</div>' +
                   '<div class="game-detail-loa-theater">' +
                     '<a v-for="t in (kind === \'best\' ? d.loaTheaterBest : d.loaTheaterNew)" class="game-detail-loa-theater__item" href="#" @click.prevent>' +
@@ -813,7 +814,7 @@ function mountGameDetail(selector, gameId) {
                 '<section v-if="!d.communityApiHidden" class="game-detail-board">' + // 숨김 = communityApiHidden (11-26)
                   '<div class="game-detail-board__title">' +
                     '<h2 class="stds-title8 fw-bold">공지사항</h2>' +
-                    '<button class="game-detail-more stds-btn2 fw-regular" type="button">전체보기<i class="ic-v2-control-arrow-right-line"></i></button>' +
+                    '<button :class="d.boardTitleOutside ? \'store-detail-all stds-btn3 fw-medium\' : \'game-detail-more stds-btn2 fw-regular\'" type="button">전체보기<i class="ic-v2-control-arrow-right-line"></i></button>' +
                   '</div>' +
                   '<ul class="game-detail-community-api">' +
                     '<li v-for="n in d.communityApi"><a class="game-detail-community-api__row" href="#" @click.prevent>' +
@@ -827,7 +828,7 @@ function mountGameDetail(selector, gameId) {
                 '<section v-if="!d.communityAlbumHidden" class="game-detail-board">' + // 숨김 = communityAlbumHidden (11-26)
                   '<div class="game-detail-board__title">' +
                     '<h2 class="stds-title8 fw-bold">UCC 게시판</h2>' +
-                    '<button class="game-detail-more stds-btn2 fw-regular" type="button">전체보기<i class="ic-v2-control-arrow-right-line"></i></button>' +
+                    '<button :class="d.boardTitleOutside ? \'store-detail-all stds-btn3 fw-medium\' : \'game-detail-more stds-btn2 fw-regular\'" type="button">전체보기<i class="ic-v2-control-arrow-right-line"></i></button>' +
                   '</div>' +
                   '<div class="game-detail-community-album" :class="{ \'game-detail-community-album--wide\': d.communityAlbumWide }">' + // --wide = 썸네일 16:9 (로아 11-25)
                     '<a v-for="u in d.communityAlbum" class="game-detail-community-album__item" href="#" @click.prevent>' +
@@ -903,7 +904,7 @@ function mountGameDetail(selector, gameId) {
               '<section v-if="d.noticeCompact && rv(\'noticeCompact\')" :style="rs(\'noticeCompact\')" class="game-detail-board">' +
                 '<div class="game-detail-board__title">' +
                   '<h2 class="stds-title8 fw-bold">공지사항</h2>' +
-                  '<button class="game-detail-more stds-btn2 fw-regular" type="button">전체보기<i class="ic-v2-control-arrow-right-line"></i></button>' +
+                  '<button :class="d.boardTitleOutside ? \'store-detail-all stds-btn3 fw-medium\' : \'game-detail-more stds-btn2 fw-regular\'" type="button">전체보기<i class="ic-v2-control-arrow-right-line"></i></button>' +
                 '</div>' +
                 '<div class="game-detail-notice-compact stds-text3 fw-regular">' + // 11-25 Figma: 일반 줄 Text3-R 14/24, 강조 묶음 Text3-M (그 전 = 전부 stds-title7 fw-medium)
                   '<div class="game-detail-notice-compact__pinned fw-medium">' +
