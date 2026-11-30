@@ -219,15 +219,17 @@
 }
 .game-panel.game-panel--glass::after { background: #1a1a1a; opacity: 0.1; mix-blend-mode: multiply; }   /* linear burn 10% ≈ multiply 10% */
 /* 10차(사용자 11-30): 글라스 패널 밑 테마 색 그라데이션 — 패널 아래 16 틈으로 보이는 콘텐츠가 복잡해서.
-   콘텐츠 영역 바닥(테마 색 100%) → 패널 가운데(아래 16 + 패널 절반 42 = 58)에서 투명. 패널(30) 바로 밑 층이라 유리가 이 색도 비쳐 받음 */
+   패널(30) 바로 밑 층이라 유리가 이 색도 비쳐 받음 */
 .game-panel-fade {
   position: absolute;
   left: 24rem;
   right: 0;
   bottom: 0;
   z-index: 29;
-  height: calc(1.6rem + 8.4rem / 2);
-  background: linear-gradient(0deg, var(--game-panel-theme), transparent);
+  /* 11차(사용자 11-30 "밑에가 더 강하게 가려지고, 높이는 좀 더 낮게"): 패널 아래 틈 16은 테마 색 100%로 꽉 채우고, 그 위 24만 흐려짐 → 높이 40
+     10차 값: 높이 58(16 + 패널 절반 42), 바닥 100% → 위로 바로 흐려짐 */
+  height: 4rem;
+  background: linear-gradient(0deg, var(--game-panel-theme) 0, var(--game-panel-theme) 1.6rem, transparent);
   pointer-events: none;
 }
 .game-panel__glass-svg { position: absolute; width: 0; height: 0; overflow: hidden; }
