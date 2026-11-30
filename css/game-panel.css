@@ -174,9 +174,9 @@
   padding: 0 1.8rem;
   border-radius: var(--stds-glob-border-radius-3xl);
   background: var(--stds-glob-color-white-8); /* Dock 맨 위 채우기 흰 8% lighten */
-  -webkit-backdrop-filter: blur(0.8rem) saturate(150%); /* 굴절 필터 안 되는 브라우저 — Dock frost 16 */
-  backdrop-filter: blur(0.8rem) saturate(150%);
-  backdrop-filter: url(#game-panel-glass) blur(0.8rem) saturate(150%); /* 6차(사용자 11-30 "탁함" → 채도 150% 추가, Dock 값엔 없음 · 실제 기기 비비드 흉내). 5차 = 채도 없음 */
+  -webkit-backdrop-filter: blur(1.6rem) saturate(150%); /* 굴절 필터 안 되는 브라우저 */
+  backdrop-filter: blur(1.6rem) saturate(150%);
+  backdrop-filter: url(#game-panel-glass) blur(1.6rem) saturate(150%); /* 13차(사용자 11-30 "블러 더"): 8 → 16. 8 = Dock frost 16(CSS 8) */ /* 6차(사용자 11-30 "탁함" → 채도 150% 추가, Dock 값엔 없음 · 실제 기기 비비드 흉내). 5차 = 채도 없음 */
   /* 패널 위 회색조 시멘틱 → 흰 투명도(4차, 다크). 말풍선(neutral-variant-1) · 큰 버튼(brand)은 그대로 */
   --stds-sem-color-neutral-variant-2: var(--stds-glob-color-white-10);          /* 원래 gray800 #333333 — 설정 · 링크 · 즐겨찾기 바탕 */
   --stds-sem-color-neutral-variant-2-hover: var(--stds-glob-color-white-15);    /* 원래 gray750 */
