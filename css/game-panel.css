@@ -183,12 +183,17 @@
   --stds-sem-color-neutral-variant-2-pressed: var(--stds-glob-color-white-20);  /* 원래 gray700 */
   --stds-sem-color-on-surface-elevation-1: var(--stds-glob-color-white-90);     /* 원래 gray80 #EBEBEB — 게임명 · 링크 그림 */
   --stds-sem-color-on-surface-elevation-2: var(--stds-glob-color-white-80);     /* 원래 gray200 — 설정 아이콘 */
+  /* 7차(사용자 11-30 "가장자리 선이 더 잘 보이게, 지금 너무 얇아"): Dock 값을 그대로 옮기면 CSS에선 흐림만 가장자리에 반쯤 걸려 흰 선이 ~25%로,
+     0.5px 외곽선은 1배 화면에서 반투명 1px로 나와 거의 안 보임 → Figma처럼 또렷한 1px 두 줄(어두운 바깥 · 밝은 안쪽) + 아래로 번지는 빛 2px로 바꿈.
+     6차 값: 외곽 0 0 0 0.5px black-25 / 안쪽 0 ±2.5px 1.5px −2.5px white-50 */
   box-shadow:
-    0 0 0 0.5px var(--stds-glob-color-black-25),                  /* Dock 외곽 0.5 */
-    inset 0 1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8),  /* #161616 더하기 · 위 */
-    inset 0 -1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8), /* #161616 더하기 · 아래 */
-    inset 0 2.5px 1.5px -2.5px var(--stds-glob-color-white-50),    /* #808080 더하기 · 위 가장자리 */
-    inset 0 -2.5px 1.5px -2.5px var(--stds-glob-color-white-50);   /* #808080 더하기 · 아래 가장자리 */
+    0 0 0 1px var(--stds-glob-color-black-40),                      /* 바깥 어두운 선 1px (Dock 0.5 · 25% linear burn) */
+    inset 0 1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8),  /* #161616 더하기 · 위 (그대로) */
+    inset 0 -1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8), /* #161616 더하기 · 아래 (그대로) */
+    inset 0 1px 0 var(--stds-glob-color-white-40),                 /* 안쪽 밝은 선 1px · 위 */
+    inset 0 3px 2px -2px var(--stds-glob-color-white-15),          /* 밝은 선 아래로 번지는 빛 · 위 */
+    inset 0 -1px 0 var(--stds-glob-color-white-25),                /* 안쪽 밝은 선 1px · 아래 (Dock 위아래 같은 값 — 아래는 조금 약하게) */
+    inset 0 -3px 2px -2px var(--stds-glob-color-white-10);         /* 번지는 빛 · 아래 */
 }
 /* Dock 채우기 아래 두 겹 — 콘텐츠(버튼) 밑, 패널 바탕 위 (z-index −1 = 패널 쌓임 안에서 맨 아래) */
 .game-panel.game-panel--glass::before,
