@@ -156,39 +156,52 @@
      · 바탕 30% → 20%, 광택 그라데이션 약하게(다크 white-8 → 0 · 라이트 white-30 → white-4)
      · 스트로크: 전체 같은 1px 선(2차 다크 white-20 · 위 white-40 · 아래 black-20) → 빛 받는 쪽만 밝은 테두리(::before, 왼쪽 위 · 오른쪽 아래만 보이고 가운데는 거의 없음)
    2차 값: 좌우 · 아래 16 · 모서리 3xl · 바탕 30% + white-15→2 · blur 40 saturate 200% */
+/* 테스트 5차(11-30 사용자 "애플 실제 컴포넌트 값으로") = Apple macOS 26 키트 Dock(Figma RXCIqHnmcva46WlSX09CEN 1:412 > Dock) 재질 그대로 옮김.
+   Dock 원본 구조: [Fill + Shadow] 채우기 3겹 + 0.5 외곽선 / [Glass Effect] Glass 효과 + 안쪽 그림자 4개 (모서리 15 · 스무딩 60%, 높이 55)
+     · Glass: frost 16 · refraction 0.7 · depth 30 · dispersion 0.2 · splay 0.2 · light angle 0 · intensity 0.1
+     · 채우기(아래→위): #4D4D4D 30% luminosity → #1A1A1A 10% linear burn → #FFFFFF 8% lighten
+     · 외곽: drop shadow 검정 25% · 0 0 · blur 0 · spread 0.5 (linear burn) — 바깥 큰 그림자 없음
+     · 안쪽 그림자(linear dodge = 더하기): #161616 blur 16 · y ±16 · spread −16 / #808080 blur 1.5 · y ±2.5 · spread −2.5
+   CSS로 옮긴 방식: frost 16 → blur 8(Figma 블러 값 = CSS의 2배), 채도 올림 없음 · luminosity = ::before 블렌드,
+     linear burn 10% ≈ multiply 10%(같은 결과) = ::after, lighten 흰 8% = 보통 흰 8%(흰색 lighten은 normal과 같음),
+     더하기 그림자 = 흰 투명도(#161616 ≈ white-8, #808080 ≈ white-50), 굴절 = js(가장자리 30 · scale 42 · 분산 R/B ±10%).
+   크기 · 여백 · 모서리(3xl 20)는 사용자 정한 값 유지 — Dock 모서리는 15(높이 55 기준, 스무딩 60% 둥근 사각)
+   4차 값: 바탕 bg-variant-3 20% + white-8 그라데이션 · blur 8 saturate 180% · 굴절 폭 40 scale 64 · ::before 135도 테두리 · shadow-12 */
 .game-panel.game-panel--glass {
   left: calc(24rem + 1.6rem);
   right: 1.6rem;
   bottom: 1.6rem;
   padding: 0 1.8rem;
   border-radius: var(--stds-glob-border-radius-3xl);
-  background:
-    linear-gradient(180deg, var(--stds-glob-color-white-8), transparent),
-    color-mix(in srgb, var(--stds-sem-color-background-variant-3) 20%, transparent);
-  -webkit-backdrop-filter: blur(0.8rem) saturate(180%); /* 굴절 필터 안 되는 브라우저 */
-  backdrop-filter: blur(0.8rem) saturate(180%);
-  backdrop-filter: url(#game-panel-glass) blur(0.8rem) saturate(180%); /* 4차: 블러 3 → 8, 굴절 scale 36 → 64 · 폭 28 → 40 (js) */
-  /* 4차: 패널 위 회색조 시멘틱 → 흰 투명도(다크). 원래 = 테마 회색(아래 주석). 말풍선(neutral-variant-1) · 큰 버튼(brand)은 그대로 */
+  background: var(--stds-glob-color-white-8); /* Dock 맨 위 채우기 흰 8% lighten */
+  -webkit-backdrop-filter: blur(0.8rem); /* 굴절 필터 안 되는 브라우저 — Dock frost 16 */
+  backdrop-filter: blur(0.8rem);
+  backdrop-filter: url(#game-panel-glass) blur(0.8rem);
+  /* 패널 위 회색조 시멘틱 → 흰 투명도(4차, 다크). 말풍선(neutral-variant-1) · 큰 버튼(brand)은 그대로 */
   --stds-sem-color-neutral-variant-2: var(--stds-glob-color-white-10);          /* 원래 gray800 #333333 — 설정 · 링크 · 즐겨찾기 바탕 */
   --stds-sem-color-neutral-variant-2-hover: var(--stds-glob-color-white-15);    /* 원래 gray750 */
   --stds-sem-color-neutral-variant-2-pressed: var(--stds-glob-color-white-20);  /* 원래 gray700 */
   --stds-sem-color-on-surface-elevation-1: var(--stds-glob-color-white-90);     /* 원래 gray80 #EBEBEB — 게임명 · 링크 그림 */
   --stds-sem-color-on-surface-elevation-2: var(--stds-glob-color-white-80);     /* 원래 gray200 — 설정 아이콘 */
-  box-shadow: var(--stds-glob-box-shadow-12);
+  box-shadow:
+    0 0 0 0.5px var(--stds-glob-color-black-25),                  /* Dock 외곽 0.5 */
+    inset 0 1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8),  /* #161616 더하기 · 위 */
+    inset 0 -1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8), /* #161616 더하기 · 아래 */
+    inset 0 2.5px 1.5px -2.5px var(--stds-glob-color-white-50),    /* #808080 더하기 · 위 가장자리 */
+    inset 0 -2.5px 1.5px -2.5px var(--stds-glob-color-white-50);   /* #808080 더하기 · 아래 가장자리 */
 }
-/* 빛 받는 테두리 — 1px, 왼쪽 위 · 오른쪽 아래만 밝게 */
-.game-panel.game-panel--glass::before {
+/* Dock 채우기 아래 두 겹 — 콘텐츠(버튼) 밑, 패널 바탕 위 (z-index −1 = 패널 쌓임 안에서 맨 아래) */
+.game-panel.game-panel--glass::before,
+.game-panel.game-panel--glass::after {
   content: '';
   position: absolute;
   inset: 0;
-  padding: 1px;
+  z-index: -1;
   border-radius: inherit;
-  background: linear-gradient(135deg, var(--stds-glob-color-white-25), var(--stds-glob-color-white-4) 30%, var(--stds-glob-color-white-4) 70%, var(--stds-glob-color-white-15));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
   pointer-events: none;
 }
+.game-panel.game-panel--glass::before { background: #4d4d4d; opacity: 0.3; mix-blend-mode: luminosity; } /* 글로벌 회색에 #4D4D4D 없음 — Dock 값 헥스 */
+.game-panel.game-panel--glass::after { background: #1a1a1a; opacity: 0.1; mix-blend-mode: multiply; }   /* linear burn 10% ≈ multiply 10% */
 .game-panel__glass-svg { position: absolute; width: 0; height: 0; overflow: hidden; }
 :root[data-theme="light"] .game-panel.game-panel--glass:not([data-theme="dark"]) {
   /* 4차 라이트: 버튼 바탕은 흰 투명도(바탕보다 밝은 회색이라), 글자는 검정 투명도 */
@@ -201,7 +214,7 @@
     linear-gradient(180deg, var(--stds-glob-color-white-30), var(--stds-glob-color-white-4)),
     color-mix(in srgb, var(--stds-sem-color-background-variant-3) 20%, transparent);
 }
-:root[data-theme="light"] .game-panel.game-panel--glass:not([data-theme="dark"])::before {
+:root[data-theme="light"] .game-panel.game-panel--glass:not([data-theme="dark"])::before { /* 4차 라이트 테두리(꺼 둠) */
   background: linear-gradient(135deg, var(--stds-glob-color-white-80), var(--stds-glob-color-white-10) 30%, var(--stds-glob-color-white-10) 70%, var(--stds-glob-color-white-50));
 }
 /* 스크롤 끝 여백 = 패널 84 + 아래 16 + 위 16 / 스크롤바는 패널 위에서 끝 */
