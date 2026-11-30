@@ -206,13 +206,16 @@
      · 또렷한 1px 흰 50% + 안쪽으로 4px 번지는 흰 20% → 선 아래가 부드럽게 사라짐
      · 위→아래 밝기 마스크: 위 100% → 가운데 15% → 아래 45% — 위가 제일 밝고, 모서리를 돌며 서서히 옅어짐(Figma 확대 화면처럼)
    7차 값(뺌): 패널 box-shadow에 inset 0 1px 0 white-40 · 0 3px 2px −2px white-15 / 아래 0 −1px 0 white-25 · 0 −3px 2px −2px white-10 — 모서리에서 뚝 끊김 */
+/* 9차(사용자 11-30 "여전히 딱딱해"): 또렷한 1px 선(번짐 0)을 빼고 흐린 빛으로 — 선 자체가 1.5px 흐림으로 번짐 + 안쪽 6px 은은한 빛.
+     밝기 마스크 더 가파르게: 위 100% → 25% 지점 35% → 가운데 10% → 아래 30% (모서리 돌자마자 옅어짐)
+   8차 값: inset 0 0 0 1px white-50 + inset 0 0 4px 1px white-20, 마스크 100% → 가운데 15% → 아래 45% */
 .game-panel.game-panel--glass::before {
   z-index: auto;
   box-shadow:
-    inset 0 0 0 1px var(--stds-glob-color-white-50),
-    inset 0 0 0.4rem 0.1rem var(--stds-glob-color-white-20);
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.15) 50%, rgba(0, 0, 0, 0.45) 100%);
-  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.15) 50%, rgba(0, 0, 0, 0.45) 100%);
+    inset 0 0 1.5px 0.5px var(--stds-glob-color-white-60),
+    inset 0 0 0.6rem 0.1rem var(--stds-glob-color-white-15);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 25%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.3) 100%);
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 25%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.3) 100%);
 }
 .game-panel.game-panel--glass::after { background: #1a1a1a; opacity: 0.1; mix-blend-mode: multiply; }   /* linear burn 10% ≈ multiply 10% */
 .game-panel__glass-svg { position: absolute; width: 0; height: 0; overflow: hidden; }
