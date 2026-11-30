@@ -79,13 +79,13 @@ var GamePanel = {
       // 글라스 굴절 필터(.game-panel--glass의 backdrop-filter: url(#game-panel-glass)) — 크기 0 숨김
       '<svg v-if="glass" class="game-panel__glass-svg" width="0" height="0" aria-hidden="true"><filter id="game-panel-glass" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">' +
         '<feImage v-if="glassMap" :href="glassMap" x="0" y="0" :width="glassW" :height="glassH" preserveAspectRatio="none" result="map"/>' +
-        // 굴절 세기 = 14차(사용자 11-30 "굴절 더") scale 64 → 가장자리 최대 32px 밀기(최대 밀기 = scale ÷ 2). 5차 42 = Dock refraction 0.7 × depth 30 = 21px
+        // 굴절 세기 = Dock refraction 0.7 × depth 30 = 가장자리 최대 21px 밀기 → scale 42(최대 밀기 = scale ÷ 2). 14차에 64 해 봤다가 사용자 "그전으로"(11-30) 42 복귀
         // 분산(dispersion 0.2) = 빨강 · 파랑 채널만 굴절을 ±10% 다르게 → 가장자리에 살짝 색 번짐
-        '<feDisplacementMap in="SourceGraphic" in2="map" scale="70" xChannelSelector="R" yChannelSelector="G" result="dr"/>' +
+        '<feDisplacementMap in="SourceGraphic" in2="map" scale="46" xChannelSelector="R" yChannelSelector="G" result="dr"/>' +
         '<feColorMatrix in="dr" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/>' +
-        '<feDisplacementMap in="SourceGraphic" in2="map" scale="64" xChannelSelector="R" yChannelSelector="G" result="dg"/>' +
+        '<feDisplacementMap in="SourceGraphic" in2="map" scale="42" xChannelSelector="R" yChannelSelector="G" result="dg"/>' +
         '<feColorMatrix in="dg" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/>' +
-        '<feDisplacementMap in="SourceGraphic" in2="map" scale="58" xChannelSelector="R" yChannelSelector="G" result="db"/>' +
+        '<feDisplacementMap in="SourceGraphic" in2="map" scale="38" xChannelSelector="R" yChannelSelector="G" result="db"/>' +
         '<feColorMatrix in="db" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"/>' +
         '<feBlend in="r" in2="g" mode="screen" result="rg"/>' +
         '<feBlend in="rg" in2="b" mode="screen"/>' +
