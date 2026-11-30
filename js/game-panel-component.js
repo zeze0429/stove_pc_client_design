@@ -16,6 +16,23 @@
 var GAME_PANEL_GLASS = true;
 var GAME_PANEL_INSTALL_SIZE = '504.64MB'; // 설치 툴팁 용량 — 시안 값(게임별 실제 용량 데이터 없음). 게임 데이터 installSize가 있으면 그 값
 
+// 글라스 굴절 맵 — 패널 크기 그대로의 변위 지도(SVG). 빨강 = 가로, 초록 = 세로 밀기(128 = 그대로).
+// 가장자리 28 안에서만 안쪽으로 당겨 뒤 그림이 렌즈처럼 휘어 보이게(애플 Liquid Glass 흉내). 크롬 계열만 적용(backdrop-filter url).
+function gamePanelGlassMap(w, h) {
+  var e = Math.min(28, h / 2);
+  function stops(len, ch) {
+    var c = function (v) { return ch === 'r' ? 'rgb(' + v + ',0,0)' : 'rgb(0,' + v + ',0)'; };
+    var a = e / len;
+    return '<stop offset="0" stop-color="' + c(255) + '"/><stop offset="' + (a * 0.35) + '" stop-color="' + c(196) + '"/><stop offset="' + a + '" stop-color="' + c(128) + '"/>' +
+      '<stop offset="' + (1 - a) + '" stop-color="' + c(128) + '"/><stop offset="' + (1 - a * 0.35) + '" stop-color="' + c(60) + '"/><stop offset="1" stop-color="' + c(0) + '"/>';
+  }
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '"><defs>' +
+    '<linearGradient id="x" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="' + w + '" y2="0">' + stops(w, 'r') + '</linearGradient>' +
+    '<linearGradient id="y" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="' + h + '">' + stops(h, 'g') + '</linearGradient></defs>' +
+    '<rect width="100%" height="100%" fill="url(#x)"/><rect width="100%" height="100%" fill="url(#y)" style="mix-blend-mode:screen"/></svg>';
+  return 'data:image/svg+xml,' + encodeURIComponent(svg);
+}
+
 function gamePanelInfo(id) {
   var key = typeof gameDetailKey === 'function' ? gameDetailKey(id) : id;
   var g = typeof gameInfo === 'function' ? gameInfo(key) : null;
@@ -36,12 +53,28 @@ function gamePanelInfo(id) {
 
 var GamePanel = {
   props: { gameId: { type: String, default: '' } },
-  data: function () { return { tipOpen: true, glass: GAME_PANEL_GLASS }; },
+  data: function () { return { tipOpen: true, glass: GAME_PANEL_GLASS, glassW: 0, glassH: 0 }; },
   computed: {
     p: function () { return gamePanelInfo(this.gameId); },
+    glassMap: function () { return this.glassW ? gamePanelGlassMap(this.glassW, this.glassH) : ''; },
   },
+  mounted: function () {
+    var self = this;
+    if (!this.glass || !this.$refs.panel || typeof ResizeObserver === 'undefined') return;
+    this._ro = new ResizeObserver(function () {
+      var el = self.$refs.panel; if (!el) return;
+      self.glassW = Math.round(el.offsetWidth); self.glassH = Math.round(el.offsetHeight);
+    });
+    this._ro.observe(this.$refs.panel);
+  },
+  beforeUnmount: function () { if (this._ro) this._ro.disconnect(); },
   template:
-    '<div v-if="p" class="game-panel" :class="{ \'game-panel--glass\': glass }">' + // 콘텐츠 영역 위에 뜬 레이어 — 앱 테마(다크 · 라이트)를 따름 (11-30 사용자, 그 전 = data-theme="dark" 고정)
+    '<div v-if="p" ref="panel" class="game-panel" :class="{ \'game-panel--glass\': glass }">' +
+      // 글라스 굴절 필터(.game-panel--glass의 backdrop-filter: url(#game-panel-glass)) — 크기 0 숨김
+      '<svg v-if="glass" class="game-panel__glass-svg" width="0" height="0" aria-hidden="true"><filter id="game-panel-glass" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">' +
+        '<feImage v-if="glassMap" :href="glassMap" x="0" y="0" :width="glassW" :height="glassH" preserveAspectRatio="none" result="map"/>' +
+        '<feDisplacementMap in="SourceGraphic" in2="map" scale="36" xChannelSelector="R" yChannelSelector="G"/>' +
+      '</filter></svg>' + // 콘텐츠 영역 위에 뜬 레이어 — 앱 테마(다크 · 라이트)를 따름 (11-30 사용자, 그 전 = data-theme="dark" 고정)
       '<div class="game-panel__info">' +
         '<span class="game-panel__thumb"><img :src="p.thumb" alt="" /></span>' +
         '<div class="game-panel__title">' +
