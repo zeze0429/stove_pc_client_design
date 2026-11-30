@@ -229,7 +229,11 @@
   /* 11차(사용자 11-30 "밑에가 더 강하게 가려지고, 높이는 좀 더 낮게"): 패널 아래 틈 16은 테마 색 100%로 꽉 채우고, 그 위 24만 흐려짐 → 높이 40
      10차 값: 높이 58(16 + 패널 절반 42), 바닥 100% → 위로 바로 흐려짐 */
   height: 4rem;
-  background: linear-gradient(0deg, var(--game-panel-theme) 0, var(--game-panel-theme) 1.6rem, transparent);
+  /* 12차(사용자 11-30 "블랙도 같이 얹혀져야"): 게임 상세 배경과 같은 쌓기 = 테마 색 위에 검정 30%(css/game-detail.css .game-detail-background), 같은 흐려짐 모양.
+     11차 값: 테마 색 한 겹만 */
+  background:
+    linear-gradient(0deg, var(--stds-glob-color-black-30) 0, var(--stds-glob-color-black-30) 1.6rem, transparent),
+    linear-gradient(0deg, var(--game-panel-theme) 0, var(--game-panel-theme) 1.6rem, transparent);
   pointer-events: none;
 }
 .game-panel__glass-svg { position: absolute; width: 0; height: 0; overflow: hidden; }
