@@ -309,6 +309,7 @@ var GAME_DETAIL_TEST_LAYOUT = {
   titleThumbHidden: true, // 게임명 왼쪽 썸네일(60) 숨김 ("게임 썸네일은 제거")
   contentsAtFadeStart: true, // 콘텐츠 시작 88 → 312(그라데이션 절반 31.2rem, css .game-detail__contents--fade-start) — 거쳐 온 값 144 → 480 → 240 → 312
   utilityBarThemed: true, // 스크롤된 유틸리티 바 바탕 = 게임 테마 색 70% + 블러, 아이콘 흰 톤 — 다크 · 라이트 공통 ("스크롤할때 유틸컬러 같은 테마색으로", 11-27)
+  alphaGrays: true, // 11-30 테마 색 위 회색조 시멘틱 → 흰 투명도(.game-detail--alpha-gray, 사용자 "회색이 테마색에 묻혀" · test만). 원복 = 이 줄 삭제
   titleBadgesAbove: true, // 뱃지(NEW · UPDATE · 점검)를 게임명 오른쪽 → 위 줄로 ("옆에 붙은 뉴, 업데이트 뱃지는 위로") = 게임명 줄 --inline 빼기(11-23 전 원래 배치)
 };
 GAME_DETAIL_DATA['lostark-test'] = Object.assign({}, GAME_DETAIL_DATA.lostark, GAME_DETAIL_TEST_LAYOUT, {
@@ -676,7 +677,7 @@ function mountGameDetail(selector, gameId) {
       '<div v-else-if="!d" class="game-detail-empty stds-title2">' +
         '<strong class="fw-bold">{{ name }}</strong>상세 페이지 준비 중입니다.' +
       '</div>' +
-      '<div v-else class="game-detail" :style="d.backgroundGradient ? { \'--game-detail-bg-gradient\': d.backgroundGradient } : null">' + // 게임 색(backgroundGradient)은 최상위에 — 배경 그라데이션 · 카드 바탕이 같이 씀 (11-24)
+      '<div v-else class="game-detail" :class="{ \'game-detail--alpha-gray\': d.alphaGrays }" :style="d.backgroundGradient ? { \'--game-detail-bg-gradient\': d.backgroundGradient } : null">' + // 게임 색(backgroundGradient)은 최상위에 — 배경 그라데이션 · 카드 바탕이 같이 씀 (11-24)
         // 1 백그라운드 (bg 480) — 유틸리티 바 뒤까지 깔리고 아래로 페이지 색에 녹아든다
         '<div class="game-detail-background" :class="{ \'game-detail-background--fixed\': d.backgroundFixed, \'game-detail-background--scroll-blur\': d.backgroundFixed && d.backgroundScrollBlur }" aria-hidden="true"><video v-if="d.backgroundVideo" :src="img(d.backgroundVideo)" autoplay muted loop playsinline></video><img v-else :src="img(d.background)" alt="" /><div v-if="d.backgroundFixed && d.backgroundScrollBlur" ref="bgFade" class="game-detail-background__fade"></div></div>' + // 그림 = 게임 데이터 background (11-26 로드나인 추가하며 데이터로 — 그 전 로스트아크 파일명 고정). 그 전 v=4 = 벨가르딘 정복전 2560×1080 (git 이력)
 

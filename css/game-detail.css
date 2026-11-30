@@ -111,6 +111,21 @@
     var(--stds-glob-color-black-40);
 }
 
+/* 11-30 test(데이터 alphaGrays): 테마 색 게임은 불투명 회색 시멘틱이 테마 색에 묻혀서(사용자) 회색조만 흰 투명도로 다시 선언.
+   값 = 원래 바탕 background-variant-1(gray900 #191919) 위에서 원래 회색과 같은 밝기가 나오는 흰 투명도의 가장 가까운 토큰
+   (흰 a% 위 = 25 + 230a). 상세는 다크 전용이라 다크 값만. 원복 = 이 블록 삭제 */
+.game-detail.game-detail--alpha-gray {
+  --stds-sem-color-on-surface-elevation-3: var(--stds-glob-color-white-70);   /* 원래 gray300 #b2b2b2 (=흰 66.5%) — 보조 글자 · 정보 라벨 */
+  --stds-sem-color-on-surface-elevation-4: var(--stds-glob-color-white-40);   /* 원래 gray500 #7f7f7f (=흰 44%) — 날짜 · 메타 */
+  --stds-sem-color-neutral-variant-3: var(--stds-glob-color-white-8);         /* 원래 gray840 #292929 (=흰 7%) — 화살표 · 버튼 바탕 */
+  --stds-sem-color-neutral-variant-3-hover: var(--stds-glob-color-white-10);  /* 원래 gray800 #333 (=흰 11%) */
+  --stds-sem-color-neutral-variant-3-pressed: var(--stds-glob-color-white-15);/* 원래 gray750 #404040 (=흰 17%) */
+  --stds-sem-color-neutral-variant-4: var(--stds-glob-color-white-20);        /* 원래 gray700 #4c4c4c (=흰 22%) — 점(인디케이터) */
+  --stds-sem-color-disabled-variant-3: var(--stds-glob-color-white-15);       /* 원래 gray750 #404040 (=흰 17%) — 비활성 바탕 */
+  --stds-sem-color-disabled-variant-1: var(--stds-glob-color-white-40);       /* 원래 gray500 #7f7f7f (=흰 44%) — 비활성 아이콘 · 글자 */
+  --stds-sem-color-surface-variant-1: var(--stds-glob-color-white-4);         /* 원래 gray860 #232323 (=흰 4%) — 카드 바탕(테마 색 없을 때) */
+}
+
 /* 유틸리티 바 — 게임 상세에서만: 맨 위(기본 상태)는 바탕 투명 + 아이콘 · 구분선 · PC방 글자를 흰 톤(다크 테마 값)으로.
    스크롤되면(.is-scrolled) 원래대로 background-variant-1 70% + 블러 · 테마 색 (사용자 11-19).
    버튼 · 구분선에만 시멘틱을 다크 값으로 다시 선언 — 팝업 · 툴팁 색은 그대로 */
