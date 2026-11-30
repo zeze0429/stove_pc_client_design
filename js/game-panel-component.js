@@ -11,6 +11,7 @@
    썸네일 · 이름은 카탈로그(gameInfo) 그대로. 상세가 없는 게임(준비 중)엔 패널 없음.
    ============================================================= */
 
+// 링크 ON 아이콘 = Figma component/toggle/link SVG 그대로 인라인 — 링크 그림만 currentColor(테마 글자색), 파란 알약 · ON 글자는 시안 고정색
 var GAME_PANEL_INSTALL_SIZE = '504.64MB'; // 설치 툴팁 용량 — 시안 값(게임별 실제 용량 데이터 없음). 게임 데이터 installSize가 있으면 그 값
 
 function gamePanelInfo(id) {
@@ -38,7 +39,7 @@ var GamePanel = {
     p: function () { return gamePanelInfo(this.gameId); },
   },
   template:
-    '<div v-if="p" class="game-panel" data-theme="dark">' + // 바탕이 늘 검정(gray940)이라 안의 시멘틱은 테마와 상관없이 다크 값
+    '<div v-if="p" class="game-panel">' + // 콘텐츠 영역 위에 뜬 레이어 — 앱 테마(다크 · 라이트)를 따름 (11-30 사용자, 그 전 = data-theme="dark" 고정)
       '<div class="game-panel__info">' +
         '<span class="game-panel__thumb"><img :src="p.thumb" alt="" /></span>' +
         '<div class="game-panel__title">' +
@@ -57,7 +58,7 @@ var GamePanel = {
           '<button class="stds-button stds-button-primary game-panel__play" type="button"><i class="ic-v2-navigation-cart-fill"></i>장바구니</button>' +
         '</template>' +
         '<template v-else>' +
-          '<button v-if="p.link" class="stds-button stds-button-tertiary game-panel__link" type="button" aria-label="링크 플레이 ON"><img src="assets/game-panel/component-toggle-link.svg" width="46" height="36" alt="" /></button>' +
+          '<button v-if="p.link" class="stds-button stds-button-tertiary game-panel__link" type="button" aria-label="링크 플레이 ON"><svg class="game-panel__link-icon" width="46" height="36" viewBox="0 0 46 36" fill="none" aria-hidden="true"><path d="M20 26C20 21.5817 23.5817 18 28 18H36C40.4183 18 44 21.5817 44 26C44 30.4183 40.4183 34 36 34H28C23.5817 34 20 30.4183 20 26Z" fill="var(--stds-sem-color-brand-blue)"/><g fill="currentColor"><path d="M3 11.703C3 7.82713 5.95092 4.5 9.81148 4.5H26.1885C30.0491 4.5 33 7.82713 33 11.703V15.1C33 15.3209 32.8209 15.5 32.6 15.5H30.4C30.1791 15.5 30 15.3209 30 15.1V11.703C30 9.27948 28.1949 7.5 26.1885 7.5H9.81148C7.80514 7.5 6 9.27948 6 11.703V12.8005C6 13.6289 5.32843 14.3005 4.5 14.3005C3.67157 14.3005 3 13.6289 3 12.8005V11.703Z"/><path d="M17.4862 21.9904C17.6655 22.3097 18.1728 22.2755 18.3146 21.9379C19.8243 18.3427 23.2774 15.7649 27.3594 15.5192C27.5763 15.5062 27.75 15.3294 27.75 15.1122V12.5C27.75 10.9812 26.5859 9.75 25.15 9.75H10.85C9.41406 9.75 8.25 10.9812 8.25 12.5V14.22C8.25 14.9004 8.72285 15.4711 9.34834 15.6301C12.803 16.5081 15.7206 18.8451 17.4862 21.9904Z"/><path d="M6.11538 18C5.22323 18 4.5 18.7232 4.5 19.6154C4.5 20.5075 5.22323 21.2308 6.11538 21.2308C10.0663 21.2308 13.2692 24.4337 13.2692 28.3846C13.2692 29.2768 13.9925 30 14.8846 30C15.7768 30 16.5 29.2768 16.5 28.3846C16.5 22.6494 11.8506 18 6.11538 18Z"/><path d="M6.11538 23.7692C5.22323 23.7692 4.5 24.4925 4.5 25.3846C4.5 26.2768 5.22323 27 6.11538 27C6.88009 27 7.5 27.6199 7.5 28.3846C7.5 29.2768 8.22323 30 9.11538 30C10.0075 30 10.7308 29.2768 10.7308 28.3846C10.7308 25.8356 8.66439 23.7692 6.11538 23.7692Z"/></g><g fill="var(--stds-glob-color-white)"><path fill-rule="evenodd" clip-rule="evenodd" d="M25 25.924C25 27.9 26.496 29.348 28.52 29.348C30.544 29.348 32.04 27.9 32.04 25.924C32.04 23.948 30.544 22.5 28.52 22.5C26.496 22.5 25 23.948 25 25.924ZM30.584 25.924C30.584 27.148 29.704 28.036 28.52 28.036C27.336 28.036 26.456 27.148 26.456 25.924C26.456 24.692 27.336 23.812 28.52 23.812C29.704 23.812 30.584 24.692 30.584 25.924Z"/><path d="M32.665 22.6679V29.1879H34.121V25.1879L37.377 29.1079H38.593V22.5879H37.137V26.5879L33.881 22.6679H32.665Z"/></g></svg></button>' +
           // 구매 후 — 설치(파랑) + 설치 용량 툴팁
           '<div v-if="p.type === \'owned\'" class="game-panel__play-wrap">' +
             '<div v-if="tipOpen" class="game-panel__tip">' +

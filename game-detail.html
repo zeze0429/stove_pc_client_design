@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="css/game-detail.css?v=163" />
   <link rel="stylesheet" href="css/store-main.css?v=13" />
   <link rel="stylesheet" href="css/store-detail.css?v=8" />
-  <link rel="stylesheet" href="css/game-panel.css?v=2" />
+  <link rel="stylesheet" href="css/game-panel.css?v=3" />
 </head>
 <body>
   <div class="app">
@@ -38,12 +38,15 @@
          (js/utility-bar-component.js)가 마운트되는 자리. -->
     <div id="utility-bar-mount"></div>
 
+    <!-- ============ 게임 패널 (Figma 68524:417248, 11-30 — js/game-panel-component.js) ============
+         유틸리티 바처럼 콘텐츠 영역 위에 떠 있는 레이어(.main 소속 아님) — 콘텐츠 영역 바닥에 고정, 테마를 따름. -->
+    <div id="game-panel-mount"></div>
+
     <!-- ============ MAIN (게임 상세 — js/game-detail-component.js) ============
          Figma v3.1_게임상세 컴포넌트 운영가이드 "전체 컴포넌트 구성 예시" 1100:13451.
          상세 데이터가 있는 게임(지금은 로스트아크)만 그리고, 나머지는 준비 중 안내. -->
     <div class="main main--overlay-scroll">
       <div id="game-detail-mount"></div>
-      <div id="game-panel-mount" class="game-panel-mount"></div><!-- 11-30 게임 패널(하단 고정) -->
     </div>
 
   </div>
@@ -62,7 +65,7 @@
   <script src="js/store-main-component.js?v=11"></script>
   <script src="js/store-detail-component.js?v=6"></script>
   <script src="js/game-detail-component.js?v=130"></script>
-  <script src="js/game-panel-component.js?v=1"></script>
+  <script src="js/game-panel-component.js?v=2"></script>
   <script src="js/page-scrollbar.js?v=3"></script>
   <script>
     mountGnb('#gnb-mount');
