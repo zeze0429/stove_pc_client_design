@@ -34,6 +34,23 @@ function gamePanelGlassMap(w, h) {
   return 'data:image/svg+xml,' + encodeURIComponent(svg);
 }
 
+// 11-30 test(글라스 패널): 첫 화면(스크롤 0)에서 왼쪽 첫 배너 아래가 패널에 가리지 않게 콘텐츠 시작을 올림 (사용자 "좌측 배너 하단이 가려지지 않게").
+// 배너 아래 = 패널 위 − 16(패널 아래 여백과 같게). 올리는 양은 0 ~ 22.4rem(콘텐츠 시작 312 → 원래 값 88까지). 값 = .game-detail__contents의 --game-detail-contents-shift
+var GAME_PANEL_FIT_GAP = 16;
+function gamePanelFitContents(panel) {
+  var contents = document.querySelector('.game-detail__contents--fade-start');
+  var main = document.querySelector('.app > .main');
+  var banner = document.querySelector('.game-detail__left .game-detail__components > :first-child');
+  if (!contents || !main || !banner || !panel) return;
+  var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 10;
+  var cur = parseFloat(contents.style.getPropertyValue('--game-detail-contents-shift')) || 0;
+  var mainTop = main.getBoundingClientRect().top;
+  var bottom0 = banner.getBoundingClientRect().bottom - mainTop + main.scrollTop + cur; // 안 올렸을 때 스크롤 0에서 배너 아래
+  var limit = panel.getBoundingClientRect().top - mainTop - GAME_PANEL_FIT_GAP;
+  var shift = Math.round(Math.max(0, Math.min(22.4 * rem, bottom0 - limit)));
+  if (shift !== cur) contents.style.setProperty('--game-detail-contents-shift', shift + 'px');
+}
+
 function gamePanelInfo(id) {
   var key = typeof gameDetailKey === 'function' ? gameDetailKey(id) : id;
   var g = typeof gameInfo === 'function' ? gameInfo(key) : null;
@@ -70,8 +87,21 @@ var GamePanel = {
       self.glassW = Math.round(el.offsetWidth); self.glassH = Math.round(el.offsetHeight);
     });
     this._ro.observe(this.$refs.panel);
+    // 콘텐츠 시작 맞춤 — 콘텐츠 크기(이미지 로드 · 창 폭) · 창 높이 바뀔 때마다
+    var fit = function () { gamePanelFitContents(self.$refs.panel); };
+    this._fit = fit;
+    var contents = document.querySelector('.game-detail__contents');
+    this._roFit = new ResizeObserver(fit);
+    if (contents) this._roFit.observe(contents);
+    this._roFit.observe(this.$refs.panel);
+    window.addEventListener('resize', fit);
+    this.$nextTick(fit);
   },
-  beforeUnmount: function () { if (this._ro) this._ro.disconnect(); },
+  beforeUnmount: function () {
+    if (this._ro) this._ro.disconnect();
+    if (this._roFit) this._roFit.disconnect();
+    if (this._fit) window.removeEventListener('resize', this._fit);
+  },
   template:
     // 글라스(test) 밑 테마 색 그라데이션 — 콘텐츠 영역 바닥 → 패널 가운데까지 (11-30 사용자 "패널 밑 하단이 보여 복잡 · 테마색이 밑에서 컨테이너 중간까지")
     '<div v-if="p && glass && p.theme" class="game-panel-fade" :style="{ \'--game-panel-theme\': p.theme }"></div>' +
