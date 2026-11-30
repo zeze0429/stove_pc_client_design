@@ -115,6 +115,7 @@
    값 = 원래 바탕 background-variant-1(gray900 #191919) 위에서 원래 회색과 같은 밝기가 나오는 흰 투명도의 가장 가까운 토큰
    (흰 a% 위 = 25 + 230a). 상세는 다크 전용이라 다크 값만. 원복 = 이 블록 삭제 */
 .game-detail.game-detail--alpha-gray {
+  --stds-sem-color-on-surface-elevation-1: var(--stds-glob-color-white-90);   /* 원래 gray80 #ebebeb (=흰 91%) — 본문 글자 (11-30 사용자 "변경해줘") */
   --stds-sem-color-on-surface-elevation-3: var(--stds-glob-color-white-70);   /* 원래 gray300 #b2b2b2 (=흰 66.5%) — 보조 글자 · 정보 라벨 */
   --stds-sem-color-on-surface-elevation-4: var(--stds-glob-color-white-40);   /* 원래 gray500 #7f7f7f (=흰 44%) — 날짜 · 메타 */
   --stds-sem-color-neutral-variant-3: var(--stds-glob-color-white-8);         /* 원래 gray840 #292929 (=흰 7%) — 화살표 · 버튼 바탕 */
