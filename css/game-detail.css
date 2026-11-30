@@ -679,6 +679,8 @@
 .game-detail-summary__rows { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 3.2rem; row-gap: 0.6rem; }
 .game-detail-summary__rows > div { display: contents; }
 .game-detail-summary__rows dt { width: auto; color: var(--stds-sem-color-on-surface-elevation-4); }
+/* 11-30 test(alphaGrays): 시스템 요구사항 라벨도 게임 정보 라벨과 같은 on-surface-elevation-4(test = white-40)로 (사용자). 원래 = on-surface-elevation-3(test = white-70). 원복 = 이 줄 삭제 */
+.game-detail--alpha-gray .game-detail-system-requirements__rows dt { color: var(--stds-sem-color-on-surface-elevation-4); }
 .game-detail--skeleton .game-detail-summary__rows { grid-template-columns: 5.2rem minmax(0, 1fr); } /* 음영 화면: 막대 길이로 칸이 줄지 않게 실제 항목 칸 폭(이용등급 51)으로 고정 */
 
 /* ---- 16 쿠폰 · 로스트아크 한정 — 운영가이드 쿠폰 68325:412091 (사용자 11-19) ----
