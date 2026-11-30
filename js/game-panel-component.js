@@ -12,6 +12,8 @@
    ============================================================= */
 
 // 링크 ON 아이콘 = Figma component/toggle/link SVG 그대로 인라인 — 링크 그림만 currentColor(테마 글자색), 파란 알약 · ON 글자는 시안 고정색
+// 디자인 테스트(11-30 사용자, 애플뮤직 하단 바처럼): true = 좌우 · 아래 24 띄운 글라스 컨테이너(.game-panel--glass). false = 시안대로 바닥에 붙은 바
+var GAME_PANEL_GLASS = true;
 var GAME_PANEL_INSTALL_SIZE = '504.64MB'; // 설치 툴팁 용량 — 시안 값(게임별 실제 용량 데이터 없음). 게임 데이터 installSize가 있으면 그 값
 
 function gamePanelInfo(id) {
@@ -34,12 +36,12 @@ function gamePanelInfo(id) {
 
 var GamePanel = {
   props: { gameId: { type: String, default: '' } },
-  data: function () { return { tipOpen: true }; },
+  data: function () { return { tipOpen: true, glass: GAME_PANEL_GLASS }; },
   computed: {
     p: function () { return gamePanelInfo(this.gameId); },
   },
   template:
-    '<div v-if="p" class="game-panel">' + // 콘텐츠 영역 위에 뜬 레이어 — 앱 테마(다크 · 라이트)를 따름 (11-30 사용자, 그 전 = data-theme="dark" 고정)
+    '<div v-if="p" class="game-panel" :class="{ \'game-panel--glass\': glass }">' + // 콘텐츠 영역 위에 뜬 레이어 — 앱 테마(다크 · 라이트)를 따름 (11-30 사용자, 그 전 = data-theme="dark" 고정)
       '<div class="game-panel__info">' +
         '<span class="game-panel__thumb"><img :src="p.thumb" alt="" /></span>' +
         '<div class="game-panel__title">' +
