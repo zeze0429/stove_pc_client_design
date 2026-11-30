@@ -72,7 +72,7 @@ var GamePanel = {
   },
   beforeUnmount: function () { if (this._ro) this._ro.disconnect(); },
   template:
-    '<div v-if="p" ref="panel" class="game-panel" :class="{ \'game-panel--glass\': glass }">' +
+    '<div v-if="p" ref="panel" class="game-panel" :class="{ \'game-panel--glass\': glass }" :data-theme="glass ? \'dark\' : null">' + // 글라스(test)는 다크 고정 — 라이트 숨김(11-30 사용자 "라이트테마는 숨겨줘")
       // 글라스 굴절 필터(.game-panel--glass의 backdrop-filter: url(#game-panel-glass)) — 크기 0 숨김
       '<svg v-if="glass" class="game-panel__glass-svg" width="0" height="0" aria-hidden="true"><filter id="game-panel-glass" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">' +
         '<feImage v-if="glassMap" :href="glassMap" x="0" y="0" :width="glassW" :height="glassH" preserveAspectRatio="none" result="map"/>' +
