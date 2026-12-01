@@ -75,8 +75,9 @@ var GamePanel = {
   },
   beforeUnmount: function () { if (this._ro) this._ro.disconnect(); },
   template:
+    // (12-01) 테마 색 없는 게임(고스트러너)도 그림 — 색은 CSS 기본값 background-variant-1(콘텐츠 바탕과 같은 규칙). 직전 = v-if에 && p.theme
     // 글라스(test) 밑 테마 색 그라데이션 — 콘텐츠 영역 바닥 → 패널 가운데까지 (11-30 사용자 "패널 밑 하단이 보여 복잡 · 테마색이 밑에서 컨테이너 중간까지")
-    '<div v-if="p && glass && p.theme" class="game-panel-fade" :style="{ \'--game-panel-theme\': p.theme }"></div>' +
+    '<div v-if="p && glass" class="game-panel-fade" :style="p.theme ? { \'--game-panel-theme\': p.theme } : null"></div>' +
     '<div v-if="p" ref="panel" class="game-panel" :class="{ \'game-panel--glass\': glass }" :data-theme="glass ? \'dark\' : null">' + // 글라스(test)는 다크 고정 — 라이트 숨김(11-30 사용자 "라이트테마는 숨겨줘")
       // 글라스 굴절 필터(.game-panel--glass의 backdrop-filter: url(#game-panel-glass)) — 크기 0 숨김
       '<svg v-if="glass" class="game-panel__glass-svg" width="0" height="0" aria-hidden="true"><filter id="game-panel-glass" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">' +
