@@ -406,6 +406,8 @@ function gameDetailLinkBadges(key, data) {
 function mountGameDetail(selector, gameId) {
   var key = gameDetailKey(gameId);
   // 스토어형 상세(고스트러너 등)는 구조가 달라 js/store-detail-component.js가 그린다 (사용자 11-24)
+  // 12-01 고스트러너 = 온스토브 웹 그대로(js/store-web-detail-component.js, 사용자 "온스토브처럼 구현해"). 이 줄을 빼면 Figma 시안 스토어형 상세로 돌아감
+  if (typeof STORE_WEB_DETAIL_DATA !== 'undefined' && STORE_WEB_DETAIL_DATA[key]) return mountStoreWebDetail(selector, key);
   if (typeof STORE_DETAIL_DATA !== 'undefined' && STORE_DETAIL_DATA[key]) return mountStoreDetail(selector, key);
   var data = GAME_DETAIL_DATA[key] || null;
   var game = typeof gameInfo === 'function' ? gameInfo(key) : null; // 이름 · 썸네일은 게임 카탈로그 (js/game-catalog.js)
