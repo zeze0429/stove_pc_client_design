@@ -196,8 +196,8 @@
      0.5px 외곽선은 1배 화면에서 반투명 1px로 나와 거의 안 보임 → Figma처럼 또렷한 1px 두 줄(어두운 바깥 · 밝은 안쪽) + 아래로 번지는 빛 2px로 바꿈.
      6차 값: 외곽 0 0 0 0.5px black-25 / 안쪽 0 ±2.5px 1.5px −2.5px white-50 */
   box-shadow:
-    0 0 0 1px var(--stds-glob-color-black-40),                      /* 바깥 어두운 선 1px (Dock 0.5 · 25% linear burn) */
-    0 -1.2rem 2.8rem var(--stds-glob-color-black-20),                /* 12-01 "그림자 Y 위로" = box-shadow-12 값(0 12 28 black-20)에서 Y만 -12로 뒤집음. 직전 var(--stds-glob-box-shadow-12) (그 전 box-shadow-8). 원복 = 이 줄 삭제 */
+    0 0 0 1px var(--stds-glob-color-black-15),                      /* 바깥 선 1px — 12-01 사용자 "밝은 화면에선 거의 안 띄게, 자연스럽게"(애플 참고) → 검정 40% → 15%. 직전 = black-40 (Dock 0.5 · 25% linear burn) */
+                                                                     /* 12-01 사용자 "패널 아래 그림자 효과 제거" → 그림자 줄 뺌. 직전 = 0 -1.2rem 2.8rem black-20 (그 전 box-shadow-12 · box-shadow-8) */
     inset 0 1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8),  /* #161616 더하기 · 위 (그대로) */
     inset 0 -1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8); /* #161616 더하기 · 아래 (그대로) — 끝. 안쪽 밝은 선은 8차부터 ::before 링으로 */
 }
