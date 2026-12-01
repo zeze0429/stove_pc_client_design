@@ -45,6 +45,9 @@ function gamePanelInfo(id) {
     (typeof STORE_WEB_DETAIL_DATA !== 'undefined' && STORE_WEB_DETAIL_DATA[key]) || null; // 12-01 온스토브 재현 상세(나흘벅)도 스토어게임
   // 12-01 사용자 "스토어게임에서 장바구니 · PC방 무료 플레이는 미노출, 설치 관련만" → 스토어게임도 설치(owned).
   // 직전 = store ? (g.badges.indexOf('multiplay') >= 0 ? 'pcbang' : 'cart') — pcbang · cart 템플릿은 남겨 둠
+  // 12-01 사용자 "바로구매일 때는 하단 글라스 패널 안 떠" — 온스토브 재현 상세에서 구매 전(purchased: false, 나흘벅)이면 패널 없음
+  var web = typeof STORE_WEB_DETAIL_DATA !== 'undefined' ? STORE_WEB_DETAIL_DATA[key] : null;
+  if (web && !web.purchased) return null;
   var type = stove || store ? 'owned' : null;
   if (!type) return null;
   return {
