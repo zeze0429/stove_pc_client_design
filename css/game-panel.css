@@ -236,12 +236,14 @@
   /* 13차(사용자 12-01 "그라디언트가 패널 하단부터 너무 약해서 잘려 보여"): 높이 40 → 58(틈 16 + 패널 절반 42).
      색은 꽉 채우고(테마 색 위 검정 30%) 흐려짐은 마스크로 — 틈 16은 100%, 패널 안에선 처음엔 천천히 빠지다 가운데 쯤 0(ease-out 곡선).
      12차 값: height 4rem, 각 색 linear-gradient(0deg, 색 0, 색 1.6rem, transparent) = 패널 아래부터 24 만에 직선으로 0 */
-  height: 5.8rem;
+  /* 14차(사용자 12-01 "높이를 더 올려줘"): 58 → 100 = 패널 위 끝까지(틈 16 + 패널 84). 흐려짐 곡선은 13차와 같은 모양을 늘림.
+     13차 값: height 5.8rem, 마스크 1.6rem 100% · 2.2 92% · 2.9 75% · 3.6 52% · 4.3 28% · 5 10% · 5.8 0 */
+  height: 10rem;
   background:
     linear-gradient(var(--stds-glob-color-black-30), var(--stds-glob-color-black-30)),
     var(--game-panel-theme);
-  -webkit-mask-image: linear-gradient(0deg, #000 0, #000 1.6rem, rgba(0,0,0,.92) 2.2rem, rgba(0,0,0,.75) 2.9rem, rgba(0,0,0,.52) 3.6rem, rgba(0,0,0,.28) 4.3rem, rgba(0,0,0,.1) 5rem, transparent 5.8rem);
-  mask-image: linear-gradient(0deg, #000 0, #000 1.6rem, rgba(0,0,0,.92) 2.2rem, rgba(0,0,0,.75) 2.9rem, rgba(0,0,0,.52) 3.6rem, rgba(0,0,0,.28) 4.3rem, rgba(0,0,0,.1) 5rem, transparent 5.8rem);
+  -webkit-mask-image: linear-gradient(0deg, #000 0, #000 1.6rem, rgba(0,0,0,.92) 2.8rem, rgba(0,0,0,.75) 4.2rem, rgba(0,0,0,.52) 5.6rem, rgba(0,0,0,.28) 7rem, rgba(0,0,0,.1) 8.4rem, transparent 10rem);
+  mask-image: linear-gradient(0deg, #000 0, #000 1.6rem, rgba(0,0,0,.92) 2.8rem, rgba(0,0,0,.75) 4.2rem, rgba(0,0,0,.52) 5.6rem, rgba(0,0,0,.28) 7rem, rgba(0,0,0,.1) 8.4rem, transparent 10rem);
   opacity: 0.9; /* 12-01 사용자 "패널 아래 그라디언트 투명도를 90으로" — 직전 = 100%(opacity 없음) */
   pointer-events: none;
 }
