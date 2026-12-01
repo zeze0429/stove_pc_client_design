@@ -109,6 +109,11 @@
 .store-web-buy__head { display: flex; flex-direction: column; }
 .store-web-buy__title { display: flex; flex-direction: column; gap: 0.4rem; }
 .store-web-buy__title h3 { word-break: break-all; font-size: 2.4rem; line-height: 3.4rem; letter-spacing: -0.072rem; font-weight: 700; color: var(--stds-sem-color-on-surface-elevation-1); } /* md title4 */
+/* 보유 뱃지 (구매한 게임) — 웹 inds-store-rounded-badge + font Inter text-2xs bold leading-xs tracking-cap2 */
+.store-web-buy__badges { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.store-web-buy__badges > div { display: inline-flex; }
+.store-web-owned { display: inline-flex; align-items: center; height: 2rem; padding: 0 0.6rem; border-radius: var(--stds-glob-border-radius-full); background: var(--stds-sem-color-brand-blue); }
+.store-web-owned span { position: relative; font-family: Inter, stds-font-kr, sans-serif; font-size: 1.1rem; line-height: 1.8rem; letter-spacing: -0.022rem; font-weight: 700; color: var(--stds-glob-color-white); }
 .store-web-buy__reviews { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; padding-top: 0.2rem; font-size: 1.4rem; line-height: 2rem; letter-spacing: -0.042rem; font-weight: 500; color: var(--stds-sem-color-on-surface-elevation-2); } /* btn2 */
 .store-web-buy__reviews > span { display: flex; align-items: center; gap: 0.3rem; color: var(--stds-sem-color-on-surface-elevation-4); }
 .store-web-buy__reviews i { font-size: 1.6rem; }

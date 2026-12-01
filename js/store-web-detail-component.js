@@ -18,6 +18,7 @@ var STORE_WEB_DETAIL_DATA = {
     breadcrumb: ['전체', '게임', '액션'],
     title: '고스트러너: 컴플리트 에디션',
     reviews: '0 후기',
+    purchased: true, // 12-01 이미 구매한 게임(사용자 스크린샷) → In Library 뱃지, 구매 버튼 · 추천 상품 숨김. false = 구매 전 화면
     price: '₩46,000',
     // 커버 — 영상 2(유튜브) + 스크린샷 6. 큰 그림은 4K 원본을 1720 폭으로 줄임
     cover: [
@@ -242,12 +243,14 @@ function mountStoreWebDetail(selector, key) {
                 '<div class="store-web-buy">' +
                   '<div class="store-web-buy__head">' +
                     '<div class="store-web-buy__title">' +
+                      // 보유 뱃지 — 웹 IndieProductCardBadge(ownershipFirst, variant inline): 높이 20 · 좌우 6 · brand-blue · Inter 11 Bold
+                      '<div v-if="d.purchased" class="store-web-buy__badges"><div><span class="store-web-owned"><span>In Library</span></span></div></div>' +
                       '<h3>{{ d.title }}</h3>' +
                       '<p class="store-web-buy__reviews"><span><i class="ic-v2-community-reply-line"></i><span>{{ d.reviews }}</span></span></p>' +
                     '</div>' +
                     '<div class="store-web-buy__price">{{ d.price }}</div>' +
                   '</div>' +
-                  '<div class="store-web-buy__btns">' +
+                  '<div v-if="!d.purchased" class="store-web-buy__btns">' + // 구매한 게임은 버튼 없음
                     '<button type="button" class="stds-button stds-button-primary store-web-buy__now"><span>바로구매</span></button>' +
                     '<div class="store-web-buy__sub store-web-tertiary-light">' +
                       '<button type="button" class="stds-button stds-button-tertiary"><span><i class="ic-v2-community-like-line"></i>찜하기</span></button>' +
@@ -282,7 +285,7 @@ function mountStoreWebDetail(selector, key) {
                   '</div>' +
 
                 '</div>' +
-                  '<div class="store-web-rec">' +
+                  '<div v-if="!d.purchased" class="store-web-rec">' + // 구매한 게임은 추천 상품 없음(사용자 스크린샷)
                     '<h3 class="store-web-fold"><button type="button" @click="recOpen = !recOpen"><span>추천 상품</span><i class="ic-v2-control-arrow-down-line" :class="{ \'is-up\': recOpen }"></i></button></h3>' +
                     '<ul v-show="recOpen" class="store-web-rec__list">' +
                       '<li v-for="r in d.recommend" :key="r.name">' +
