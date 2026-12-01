@@ -9,28 +9,52 @@
  * 직접 넣지 않는다.
  */
 
-/* 뒤로/앞으로 활성 여부 계산.
-   브라우저는 "앞으로 갈 곳이 있는지"를 알려주지 않고, 페이지마다 문서가
-   따로라 메모리로도 못 들고 있는다. 그래서 방문 순서를 직접 센다:
-   각 히스토리 엔트리에 replaceState로 번호(idx)를 박아두고, 세션에는
-   지금 번호(cur)와 지금까지 간 제일 끝 번호(max)를 남긴다.
-   - 번호가 이미 박혀 있으면 = 뒤로/앞으로/새로고침으로 돌아온 엔트리
-   - 번호가 없으면 = 새로 이동한 것 → 앞쪽 기록은 잘리므로 max를 지금으로 재설정
-   뒤로는 앞에 뭔가 있을 때(idx > 0), 앞으로는 더 간 적이 있을 때(idx < max) 켜진다. */
+/* 뒤로/앞으로 = 클라이언트가 직접 세는 "페이지 기록" (12-01 사용자 "페이지 개념으로", "로드나인 → 로스트아크 → 로드나인으로 움직이면 앞으로가 켜져야").
+   브라우저 기록(history)은 클릭 이동을 전부 새 칸으로 쌓아서, 방금 있던 페이지를 메뉴 · 게임 항목으로 다시 눌러도 앞으로가 켜지지 않는다.
+   그래서 탭 세션에 페이지 목록(pages)과 지금 위치(pos)를 두고:
+   - 지금 페이지가 목록의 바로 앞 칸과 같으면 = 뒤로 간 것(pos − 1) → 앞으로 켜짐
+   - 바로 뒤 칸과 같으면 = 앞으로 간 것(pos + 1)
+   - 지금 칸과 같으면 = 새로고침 · 같은 페이지(그대로)
+   - 그 밖 = 새 페이지 → 지금 칸 뒤를 자르고 붙임
+   유틸 바 뒤로 · 앞으로 버튼은 목록의 그 칸 주소로 이동하며 갈 위치(go)를 남긴다.
+   페이지 = 파일 + 게임 id(즐겨찾기의 fav- 는 같은 게임). 직전 = history.state에 번호를 박아 브라우저 기록대로 세던 방식(뒤로를 눌러야만 앞으로가 켜짐) */
+var UTILITY_NAV_KEY = 'stove-nav-pages';
+function utilityBarPage() {
+  var file = location.pathname.split('/').pop() || 'app-shell.html';
+  var q = new URLSearchParams(location.search);
+  q.delete('_'); q.delete('t');
+  var id = q.get('id');
+  var rest = q.toString();
+  return { key: file + (id ? '?id=' + id.replace(/^fav-/, '') : ''), url: file + (rest ? '?' + rest : '') };
+}
+function utilityBarNavRead() {
+  try {
+    var v = JSON.parse(sessionStorage.getItem(UTILITY_NAV_KEY) || 'null');
+    if (v && Array.isArray(v.pages) && typeof v.pos === 'number') return v;
+  } catch (e) { /* 깨진 값이면 새로 */ }
+  return { pages: [], pos: -1 };
+}
 function utilityBarNavState() {
-  var state = history.state;
-  var idx;
-  if (state && typeof state.stoveNavIdx === 'number') {
-    idx = state.stoveNavIdx;
-  } else {
-    var prev = parseInt(sessionStorage.getItem('stove-nav-cur'), 10);
-    idx = isNaN(prev) ? 0 : prev + 1;
-    history.replaceState({ stoveNavIdx: idx }, '');
-    sessionStorage.setItem('stove-nav-max', String(idx));
-  }
-  sessionStorage.setItem('stove-nav-cur', String(idx));
-  var max = parseInt(sessionStorage.getItem('stove-nav-max'), 10) || 0;
-  return { canGoBack: idx > 0, canGoForward: idx < max };
+  var nav = utilityBarNavRead();
+  var cur = utilityBarPage();
+  var at = function (i) { return nav.pages[i] && nav.pages[i].key === cur.key; };
+  if (typeof nav.go === 'number' && at(nav.go)) nav.pos = nav.go;   // 유틸 바 뒤로 · 앞으로로 온 것
+  else if (at(nav.pos)) { /* 같은 페이지 — 그대로 */ }
+  else if (at(nav.pos - 1)) nav.pos -= 1;                             // 방금 전 페이지를 다시 누름 = 뒤로
+  else if (at(nav.pos + 1)) nav.pos += 1;                             // 다음 페이지를 다시 누름 = 앞으로
+  else { nav.pages = nav.pages.slice(0, nav.pos + 1); nav.pages.push(cur); nav.pos = nav.pages.length - 1; }
+  delete nav.go;
+  try { sessionStorage.setItem(UTILITY_NAV_KEY, JSON.stringify(nav)); } catch (e) { /* 저장 못 하면 이 페이지에서만 */ }
+  return { canGoBack: nav.pos > 0, canGoForward: nav.pos < nav.pages.length - 1 };
+}
+// 목록의 한 칸(앞 −1 / 뒤 +1)으로 이동
+function utilityBarNavGo(step) {
+  var nav = utilityBarNavRead();
+  var target = nav.pages[nav.pos + step];
+  if (!target) return;
+  nav.go = nav.pos + step;
+  try { sessionStorage.setItem(UTILITY_NAV_KEY, JSON.stringify(nav)); } catch (e) { /* 그래도 이동은 함 — 도착 페이지가 바로 앞 · 뒤 칸 규칙으로 맞춤 */ }
+  location.href = typeof gnbFreshUrl === 'function' ? gnbFreshUrl(target.url) : target.url;
 }
 
 // 아이콘 버튼 + 툴팁 한 벌을 매번 똑같이 쓰므로 템플릿 조각으로 뺐다.
@@ -110,8 +134,8 @@ var UtilityBarComponent = {
       this.canGoBack = nav.canGoBack;
       this.canGoForward = nav.canGoForward;
     },
-    goBack: function () { if (this.canGoBack) history.back(); },
-    goForward: function () { if (this.canGoForward) history.forward(); },
+    goBack: function () { if (this.canGoBack) utilityBarNavGo(-1); },    // 직전 = history.back()
+    goForward: function () { if (this.canGoForward) utilityBarNavGo(1); }, // 직전 = history.forward()
     reload: function () { location.reload(); },
     // 최소화 — 데스크톱 미리보기(main.html)에 알려 창을 작업표시줄로 내린다(js/os-window.js).
     // 미리보기 밖에서 페이지만 열었을 때는 아무 일도 없다.
