@@ -245,25 +245,35 @@
      밝기 마스크 더 가파르게: 위 100% → 25% 지점 35% → 가운데 10% → 아래 30% (모서리 돌자마자 옅어짐)
    8차 값: inset 0 0 0 1px white-50 + inset 0 0 4px 1px white-20, 마스크 100% → 가운데 15% → 아래 45% */
 .game-panel.game-panel--glass::before {
+  /* 12-01 흰 하이라이트(white-60 · white-15 번짐) 뺌 → 가장자리 빛은 .game-panel-edge(패널 밖 겹친 층)로. 직전 = box-shadow inset 0 0 1.5px 0.5px white-60, inset 0 0 0.6rem 0.1rem white-15 + 세로 마스크 */
   z-index: auto;
-  box-shadow:
-    inset 0 0 1.5px 0.5px var(--stds-glob-color-white-60),
-    inset 0 0 0.6rem 0.1rem var(--stds-glob-color-white-15);
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 25%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.3) 100%);
-  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 25%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.3) 100%);
-  mix-blend-mode: overlay; /* 12-01 사용자 "흰 하이라이트가 어색, 오버레이처럼" — 흰색을 얹는 대신 밑 색(테마 · 뒤 화면)을 밝게 끌어올림. 원복 = 이 줄 삭제 */
 }
-/* 위 · 아래 안쪽 흰 빛 — 패널 그림자에서 옮겨 와 같은 오버레이로 (값 그대로 white-8) */
-.game-panel__shine {
+/* 12-01 사용자 "흰색이 아니라 배경 빛이 반영된(채도가 더 올라간) 하이라이트" — 패널과 같은 자리 · 크기 · 모서리로 패널 위(31)에 겹친 층.
+   흰 칠 없이 뒤(흐려진 패널 + 배경)를 밝게 135% · 채도 180% 하고, 가장자리 띠만 남김:
+   띠 = 위아래 0.8 · 좌우 1.2 폭이 안쪽으로 옅어짐 × 세로 세기(위 100% → 25% 35% → 가운데 10% → 아래 30%, 예전 흰 하이라이트 마스크 그대로) */
+.game-panel-edge {
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow:
-    inset 0 1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8),
-    inset 0 -1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8);
-  mix-blend-mode: overlay;
+  left: calc(24rem + 4rem);
+  right: 4rem;
+  bottom: 1.6rem;
+  height: 8.4rem;
+  z-index: 31;
+  border-radius: var(--stds-glob-border-radius-3xl);
   pointer-events: none;
+  -webkit-backdrop-filter: brightness(1.35) saturate(180%);
+  backdrop-filter: brightness(1.35) saturate(180%);
+  -webkit-mask-image:
+    linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 25%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.3) 100%),
+    linear-gradient(180deg, #000 0, transparent 0.8rem, transparent calc(100% - 0.8rem), #000 100%),
+    linear-gradient(90deg, #000 0, transparent 1.2rem, transparent calc(100% - 1.2rem), #000 100%);
+  -webkit-mask-composite: source-in, source-over;
+  mask-image:
+    linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 25%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.3) 100%),
+    linear-gradient(180deg, #000 0, transparent 0.8rem, transparent calc(100% - 0.8rem), #000 100%),
+    linear-gradient(90deg, #000 0, transparent 1.2rem, transparent calc(100% - 1.2rem), #000 100%);
+  mask-composite: intersect, add;
 }
+/* 위 · 아래 안쪽 흰 빛(.game-panel__shine, white-8 오버레이)은 12-01 가장자리 띠(::before)로 대체해 뺌 */
 :root[data-theme="light"] .game-panel.game-panel--glass { --game-panel-mode-layer: var(--stds-glob-color-white-8); --game-panel-base-layer: var(--stds-glob-color-white-8); } /* 18차 라이트: 흰 8% 두 겹(16차 값). 17차 = white-20 한 겹 */
 .game-panel.game-panel--glass::after { background: #1a1a1a; opacity: 0.1; mix-blend-mode: multiply; }
 :root[data-theme="light"] .game-panel.game-panel--glass::after { opacity: 0; } /* 12-01 라이트만 곱하기 막 끔 — 밝은 바탕이 10% 눌려 탁한 회색(사용자 "라이트일 때 탁해"). 다크는 그대로. 원복 = 이 줄 삭제 */   /* linear burn 10% ≈ multiply 10% */

@@ -89,7 +89,6 @@ var GamePanel = {
     '<div v-if="p" ref="panel" class="game-panel" :class="{ \'game-panel--glass\': glass, \'game-panel--page\': glass && !p.theme }" :data-theme="glass ? \'dark\' : null">' + // 글라스(test)는 다크 고정 — 라이트 숨김(11-30 사용자 "라이트테마는 숨겨줘")
       // 글라스 굴절 필터(.game-panel--glass의 backdrop-filter: url(#game-panel-glass)) — 크기 0 숨김
       // 12-01 바깥 테두리 링 — 방향마다 진하기가 다름(사용자 "왼쪽 · 오른쪽 · 위 · 아래 진하기가 달라"), css/game-panel.css .game-panel__rim
-      '<span v-if="glass" class="game-panel__shine" aria-hidden="true"></span>' + // 12-01 위 · 아래 안쪽 흰 빛(오버레이)
       '<span v-if="glass" class="game-panel__rim" aria-hidden="true"></span>' +
       '<svg v-if="glass" class="game-panel__glass-svg" width="0" height="0" aria-hidden="true"><filter id="game-panel-glass" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">' +
         '<feImage v-if="glassMap" :href="glassMap" x="0" y="0" :width="glassW" :height="glassH" preserveAspectRatio="none" result="map"/>' +
@@ -139,7 +138,10 @@ var GamePanel = {
           '<button class="stds-button stds-button-tertiary is-icon-only game-panel__setting" type="button" aria-label="게임 설정"><i class="ic-v2-navigation-setting-fill"></i></button>' +
         '</template>' +
       '</div>' +
-    '</div>',
+    '</div>' +
+    // 12-01 가장자리 빛 — 패널과 같은 자리 · 크기로 패널 위에 겹친 층. 흰 칠 대신 뒤(흐려진 패널 + 배경)를 가장자리 띠에서만 밝게 · 진하게.
+    // 패널 안에 두면 패널 뒤 배경을 못 봄(패널 자체가 뒤 흐림을 가져서) → 바깥 형제로 (css/game-panel.css .game-panel-edge)
+    '<div v-if="p && glass" class="game-panel-edge" aria-hidden="true"></div>',
 };
 
 function mountGamePanel(selector, gameId) {
