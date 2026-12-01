@@ -178,15 +178,14 @@
      거쳐 온 값: Dock 흰 8% 한 겹(5~14차) → 15차 테마 레이어 8% 추가(두 겹) → 16차 다크 검정 8% 두 겹 · 라이트 흰 8% 두 겹(≈15.4%) */
   /* 18차(사용자 12-01 "기존처럼 레이어 두 장으로, 다크는 화이트 8 블랙 8"): 다시 두 겹 — 위 = 테마 레이어 검정 8%, 아래 = Dock 흰 8%(15차 구성).
      라이트는 따로 말이 없어 16차 값(흰 8% 두 겹) 그대로 — 아래 :root[data-theme="light"] 규칙. 17차 값 = 한 겹 다크 black-20 · 라이트 white-20 */
-  --game-panel-mode-layer: transparent; /* 19차(12-01 사용자 "더 깨끗하고 컬러가 반영되는 느낌", Siri 입력창 참고): 검정 8% 겹 뺌 — 흰 8% 한 겹만. 직전 = black-8 */
-  --game-panel-base-layer: var(--stds-glob-color-black-8); /* 20차(12-01 사용자 "다른데" Siri 비교): 흰 안개 대신 뒤 색을 살짝 어둡게 비춤. 직전 = white-8 */
+  --game-panel-mode-layer: var(--stds-glob-color-black-8);
+  --game-panel-base-layer: var(--stds-glob-color-white-8);
   background:
     linear-gradient(var(--game-panel-mode-layer), var(--game-panel-mode-layer)),
     var(--game-panel-base-layer);
-  -webkit-backdrop-filter: blur(0.8rem) saturate(180%); /* 굴절 필터 안 되는 브라우저 — Dock frost 16 */
-  backdrop-filter: blur(0.8rem) saturate(180%);
-  /* 19차: 채도 150% → 180% (뒤 색이 더 살아나게) */
-  backdrop-filter: url(#game-panel-glass) blur(0.8rem) saturate(180%); /* 블러 8 = Dock frost 16(CSS 8). 13차에 16 해 봤다가 사용자 "그 전이 낫다"로 8 복귀(11-30). 채도 150% = 6차 */ /* 6차(사용자 11-30 "탁함" → 채도 150% 추가, Dock 값엔 없음 · 실제 기기 비비드 흉내). 5차 = 채도 없음 */
+  -webkit-backdrop-filter: blur(0.8rem) saturate(150%); /* 굴절 필터 안 되는 브라우저 — Dock frost 16 */
+  backdrop-filter: blur(0.8rem) saturate(150%);
+  backdrop-filter: url(#game-panel-glass) blur(0.8rem) saturate(150%); /* 블러 8 = Dock frost 16(CSS 8). 13차에 16 해 봤다가 사용자 "그 전이 낫다"로 8 복귀(11-30). 채도 150% = 6차 */ /* 6차(사용자 11-30 "탁함" → 채도 150% 추가, Dock 값엔 없음 · 실제 기기 비비드 흉내). 5차 = 채도 없음 */
   /* 패널 위 회색조 시멘틱 → 흰 투명도(4차, 다크). 말풍선(neutral-variant-1) · 큰 버튼(brand)은 그대로 */
   --stds-sem-color-neutral-variant-2: var(--stds-glob-color-white-10);          /* 원래 gray800 #333333 — 설정 · 링크 · 즐겨찾기 바탕 */
   --stds-sem-color-neutral-variant-2-hover: var(--stds-glob-color-white-15);    /* 원래 gray750 */
@@ -199,7 +198,8 @@
   box-shadow:
                                                                      /* 바깥 선은 .game-panel__rim 링으로 (12-01, 방향별 진하기). 거쳐 온 값: 0 0 0 1px black-40 → black-15 */
                                                                      /* 12-01 사용자 "패널 아래 그림자 효과 제거" → 그림자 줄 뺌. 직전 = 0 -1.2rem 2.8rem black-20 (그 전 box-shadow-12 · box-shadow-8) */
-    none; /* 20차: 위 · 아래 안쪽 흰 빛(뿌옇게 만듦) 뺌. 직전 = inset 0 ±1.6rem 1.6rem -1.6rem white-8 두 줄 */
+    inset 0 1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8),  /* #161616 더하기 · 위 (그대로) */
+    inset 0 -1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8); /* #161616 더하기 · 아래 (그대로) — 끝. 안쪽 밝은 선은 8차부터 ::before 링으로 */
 }
 /* Dock 채우기 아래 두 겹 — 콘텐츠(버튼) 밑, 패널 바탕 위 (z-index −1 = 패널 쌓임 안에서 맨 아래) */
 .game-panel.game-panel--glass::before,
@@ -221,12 +221,14 @@
    8차 값: inset 0 0 0 1px white-50 + inset 0 0 4px 1px white-20, 마스크 100% → 가운데 15% → 아래 45% */
 .game-panel.game-panel--glass::before {
   z-index: auto;
-  box-shadow: none; /* 20차: 안쪽 흰 번짐 뺌(테두리 반사광은 .game-panel__rim). 직전 = inset 0 0 1.5px 0.5px white-60, inset 0 0 0.6rem 0.1rem white-15 + 세로 마스크 */
+  box-shadow:
+    inset 0 0 1.5px 0.5px var(--stds-glob-color-white-60),
+    inset 0 0 0.6rem 0.1rem var(--stds-glob-color-white-15);
   -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 25%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.3) 100%);
   mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 25%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.3) 100%);
 }
 :root[data-theme="light"] .game-panel.game-panel--glass { --game-panel-mode-layer: var(--stds-glob-color-white-8); --game-panel-base-layer: var(--stds-glob-color-white-8); } /* 18차 라이트: 흰 8% 두 겹(16차 값). 17차 = white-20 한 겹 */
-.game-panel.game-panel--glass::after { background: #1a1a1a; opacity: 0; mix-blend-mode: multiply; } /* 19차: 탁하게 만들던 곱하기 막 끔(opacity 0.1 → 0) */   /* linear burn 10% ≈ multiply 10% */
+.game-panel.game-panel--glass::after { background: #1a1a1a; opacity: 0.1; mix-blend-mode: multiply; }   /* linear burn 10% ≈ multiply 10% */
 /* 10차(사용자 11-30): 글라스 패널 밑 테마 색 그라데이션 — 패널 아래 16 틈으로 보이는 콘텐츠가 복잡해서.
    패널(30) 바로 밑 층이라 유리가 이 색도 비쳐 받음 */
 .game-panel-fade {
@@ -261,13 +263,6 @@
   inset: -1px;
   padding: 1px;
   border-radius: calc(var(--stds-glob-border-radius-3xl) + 1px);
-  /* 19차(12-01 Siri 참고): 어두운 선 → 밝은 빛 테두리 — 왼쪽 끝 · 위가 가장 밝고(흰 50% · 30%), 아래로 옅어졌다 아래 · 오른쪽 끝에 다시 맺힘(흰 15% · 30%).
-     밝은 화면에선 거의 안 보이고 어두운 · 컬러 화면에선 유리 가장자리처럼 빛남.
-     직전 값(방향별 어두운 선): 90deg black-25 0 → 투명 5% · 95% → black-15 / 180deg black-6 → black-10 */
-  /* 20차(Siri 비교): 둘레는 흰 10% 은은한 선, 왼쪽 위 · 오른쪽 아래 모서리에만 또렷한 반사광(흰 80% · 60%)이 맺혀 가장자리를 따라 옅어짐.
-     19차 값: 90deg white-50 0 → 투명 6% · 94% → white-30 / 180deg white-30 → white-4 50% → white-15 */
-  /* 21차(12-01 사용자 "어두운 테두리는 사용해야 해, 하나도 안 보여"): 바깥 1px = 방향별 어두운 선 다시(19차 직전 값) — 위 black-6 → 아래 black-10, 왼쪽 끝 +black-25 · 오른쪽 끝 +black-15.
-     20차 반사광은 바로 안쪽 한 줄(.game-panel__rim--light)로 옮김 */
   background:
     linear-gradient(90deg, var(--stds-glob-color-black-25) 0, transparent 5%, transparent 95%, var(--stds-glob-color-black-15) 100%),
     linear-gradient(180deg, var(--stds-glob-color-black-6) 0, var(--stds-glob-color-black-10) 100%);
@@ -276,15 +271,7 @@
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   pointer-events: none;
 }
-/* 반사광 줄 — 어두운 선 바로 안쪽 1px: 둘레 흰 10%, 왼쪽 위 · 오른쪽 아래 모서리에 흰 80% · 60% (20차 값, Siri 참고) */
-.game-panel__rim.game-panel__rim--light {
-  inset: 0;
-  border-radius: var(--stds-glob-border-radius-3xl);
-  background:
-    radial-gradient(16rem 6rem at 0 0, var(--stds-glob-color-white-80), transparent),
-    radial-gradient(16rem 6rem at 100% 100%, var(--stds-glob-color-white-60), transparent),
-    linear-gradient(var(--stds-glob-color-white-10), var(--stds-glob-color-white-10));
-}
+/* 12-01 22차: 사용자 "아니다, 전 전으로" → 방향별 어두운 선 상태(커밋 3c58789)로 되돌림. 19 · 20 · 21차(맑게 · Siri 반사광 · 반사광 줄)는 git 이력 23064f4까지 */
 /* 21차(12-01 사용자 "스토어게임에선 게임명 · 버튼들을 블랙 투명도로"): 스토어게임(테마 색 없음 = 페이지가 다크 · 라이트를 따름) 라이트에서만
    패널 위 흰 글자 · 흰 투명 버튼 → 검정 투명도. 다크는 그대로(흰). test 게임(테마 색)은 그대로 */
 :root[data-theme="light"] .game-panel.game-panel--glass.game-panel--page {

@@ -87,7 +87,6 @@ var GamePanel = {
       // 글라스 굴절 필터(.game-panel--glass의 backdrop-filter: url(#game-panel-glass)) — 크기 0 숨김
       // 12-01 바깥 테두리 링 — 방향마다 진하기가 다름(사용자 "왼쪽 · 오른쪽 · 위 · 아래 진하기가 달라"), css/game-panel.css .game-panel__rim
       '<span v-if="glass" class="game-panel__rim" aria-hidden="true"></span>' +
-      '<span v-if="glass" class="game-panel__rim game-panel__rim--light" aria-hidden="true"></span>' + // 21차: 바깥 = 어두운 선(방향별), 그 안쪽 한 줄 = 반사광
       '<svg v-if="glass" class="game-panel__glass-svg" width="0" height="0" aria-hidden="true"><filter id="game-panel-glass" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">' +
         '<feImage v-if="glassMap" :href="glassMap" x="0" y="0" :width="glassW" :height="glassH" preserveAspectRatio="none" result="map"/>' +
         // 굴절 세기 = Dock refraction 0.7 × depth 30 = 가장자리 최대 21px 밀기 → scale 42(최대 밀기 = scale ÷ 2). 14차에 64 해 봤다가 사용자 "그전으로"(11-30) 42 복귀
