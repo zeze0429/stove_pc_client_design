@@ -50,7 +50,10 @@
 .store-web-detail .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .store-web-detail button { font-family: inherit; }
 .store-web-detail ul { margin: 0; padding: 0; list-style: none; }
-.store-web-detail p, .store-web-detail h3, .store-web-detail h4, .store-web-detail dl, .store-web-detail dd { margin: 0; }
+.store-web-detail p, .store-web-detail h3, .store-web-detail h4, .store-web-detail h5, .store-web-detail dl, .store-web-detail dd { margin: 0; } /* 12-01 h5 추가(AI 후기 요약) */
+/* 위 p 여백 0이 아래 p의 위치 조정(가격 -2, 카드 가격 +4)을 덮던 것 — 같은 무게로 다시 (12-01) */
+.store-web-detail .store-web-rec__price { margin-top: -0.2rem; }
+.store-web-detail .store-web-card__price { margin-top: 0.4rem; }
 .store-web-detail a { color: inherit; text-decoration: none; }
 
 /* ---- breadcrumb: text-sm 13/22, 사이 4, 화살표 16 ---- */
@@ -388,3 +391,221 @@
 .store-web-detail__report { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.2rem 0.8rem; margin-top: 4rem !important; text-align: center; font-size: 1.4rem; line-height: 2rem; letter-spacing: -0.042rem; font-weight: 500; color: var(--stds-sem-color-on-surface-elevation-4); }
 .store-web-detail__report span { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
 .store-web-detail__report button { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-decoration: underline; cursor: pointer; }
+
+/* =============================================================
+   12-01 나흘벅(store.onstove.com/ko/games/1027)에서 더 나온 부품 — 데이터가 있을 때만 그림
+   ============================================================= */
+.store-web-detail__top { display: flex; flex-direction: column; gap: 4rem; } /* 커버 ↔ 상품 브리핑 40 (웹 md:gap-y-40) */
+
+/* 평가 — 추천율 · 후기 수 (밑줄, 사이 점 2) */
+.store-web-buy__reviews--eval button { display: flex; align-items: center; gap: 0.3rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; }
+.store-web-buy__reviews--eval i:not(.store-web-buy__dot) { font-size: 1.6rem; color: var(--stds-sem-color-on-surface-elevation-2); }
+.store-web-buy__reviews--eval span { text-decoration: underline; text-underline-offset: 2px; }
+.store-web-buy__dot { flex: none; width: 0.2rem; height: 0.2rem; border-radius: var(--stds-glob-border-radius-full); background: var(--stds-sem-color-inverse-elevation-1); }
+
+/* 상품 종류 뱃지 (DLC · UTILITY) — 높이 22 · 좌우 6, 보라→파랑 그라데이션(웹 고정 헥스), Inter 11 Bold */
+.store-web-badges { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.store-web-badge { display: inline-flex; align-items: center; justify-content: center; height: 2.2rem; padding: 0 0.6rem; border-radius: var(--stds-glob-border-radius-full); background: linear-gradient(to left, #3363D9, #6A1EC7); font-family: Inter, stds-font-kr, sans-serif; font-size: 1.1rem; line-height: 1.8rem; letter-spacing: -0.022rem; font-weight: 700; color: var(--stds-glob-color-white); }
+.store-web-rec__text { gap: 0.2rem; }
+.store-web-rec__text > div:last-child { min-width: 0; }
+
+/* 가로 줄 화살표 36 — 줄에 마우스를 올리면 보임 (웹 opacity 0 → group-hover 1) */
+.store-web-group { position: relative; }
+.store-web-arrow {
+  position: absolute; top: 50%; z-index: 2; transform: translateY(-50%);
+  display: flex; align-items: center; justify-content: center;
+  width: 3.6rem; height: 3.6rem; padding: 0; border: 0; border-radius: var(--stds-glob-border-radius-full);
+  background: var(--stds-sem-color-neutral-variant-2); color: var(--stds-sem-color-on-surface-elevation-2);
+  box-shadow: 0 0 0.8rem rgba(0, 0, 0, 0.1); /* 웹 고정 값 */
+  opacity: 0; transition: opacity 0.15s; cursor: pointer;
+}
+.store-web-arrow i { font-size: 1.6rem; }
+.store-web-group:hover > .store-web-arrow, .store-web-group:focus-within > .store-web-arrow { opacity: 1; }
+.store-web-arrow.is-off { visibility: hidden; }
+.store-web-arrow--prev { left: -1.2rem; }
+.store-web-arrow--next { right: -1.2rem; }
+@media (hover: hover) { .store-web-arrow:hover { background: var(--stds-sem-color-neutral-variant-2-hover); } }
+.store-web-arrow:active { background: var(--stds-sem-color-neutral-variant-2-pressed); }
+:root[data-theme="light"] .store-web-arrow { background: var(--stds-sem-color-neutral-variant-3); }
+@media (hover: hover) { :root[data-theme="light"] .store-web-arrow:hover { background: var(--stds-sem-color-neutral-variant-3-hover); } }
+
+/* AI 아이콘 · Beta · 정보(i) · 도움 피드백 */
+.store-web-ai-icon { display: inline-flex; flex: none; width: 2.4rem; height: 2.4rem; }
+.store-web-ai-icon svg, .store-web-beta svg { display: block; width: 100%; height: 100%; }
+.store-web-ai-icon--sm { width: 1.6rem; height: 1.6rem; }
+.store-web-beta { display: inline-flex; flex: none; width: 2.4rem; height: 1.2rem; margin-left: -0.2rem; color: var(--stds-sem-color-on-surface-elevation-4); }
+.store-web-beta--sm { width: 2.2rem; height: 1.1rem; }
+.store-web-info-btn { display: flex; flex: none; align-items: center; justify-content: center; width: 1.6rem; height: 1.6rem; padding: 0; border: 0; background: none; color: var(--stds-sem-color-on-surface-elevation-4); cursor: pointer; }
+.store-web-info-btn i { font-size: 1.6rem; }
+.store-web-feedback { display: flex; align-items: center; justify-content: flex-end; gap: 0.8rem; }
+.store-web-feedback p { font-size: 1.2rem; line-height: 1.8rem; letter-spacing: -0.024rem; color: var(--stds-sem-color-on-surface-elevation-4); }
+.store-web-feedback > div { display: flex; flex: none; gap: 0.4rem; }
+.store-web-feedback button { display: flex; align-items: center; justify-content: center; width: 2.4rem; height: 2.4rem; padding: 0; border: 0; border-radius: var(--stds-glob-border-radius-lg); background: none; color: var(--stds-sem-color-on-surface-elevation-4); cursor: pointer; }
+.store-web-feedback button i { font-size: 1.6rem; }
+@media (hover: hover) { .store-web-feedback button:hover { background: var(--stds-sem-color-interaction-hover); } }
+.store-web-feedback button:active { background: var(--stds-sem-color-interaction-pressed); }
+
+/* ---- 상품 브리핑 — 상자 surface-variant-2 · 모서리 28 · 안쪽 24, 제목줄 ↔ 내용 8 ---- */
+.store-web-brief { position: relative; display: flex; flex-direction: column; gap: 0.8rem; width: 100%; padding: 2.4rem; border-radius: 2.8rem; background: var(--stds-sem-color-surface-variant-2); }
+.store-web-brief__head { display: flex; align-items: center; gap: 0.4rem; }
+.store-web-brief__head h3 {
+  font-size: 1.8rem; line-height: 2.6rem; letter-spacing: -0.054rem; font-weight: 700; word-break: break-all; color: var(--stds-sem-color-on-surface-elevation-1); /* md title6 */
+  /* 웹 shine — 제목 글자에 분홍 · 하늘 빛이 한 번 지나감 (1.5s) */
+  --store-web-shine-base: var(--stds-sem-color-on-surface-elevation-1);
+  background-image: linear-gradient(90deg, var(--store-web-shine-base) 0, var(--store-web-shine-base) 28.6%, color-mix(in srgb, #f592b1 72%, var(--store-web-shine-base)) 42.9%, color-mix(in srgb, #a9bef5 72%, var(--store-web-shine-base)) 57.1%, var(--store-web-shine-base) 71.4%, var(--store-web-shine-base) 100%);
+  background-size: 350% 100%; background-position: 100% 50%; background-repeat: no-repeat;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.store-web-brief.is-in .store-web-brief__head h3 { animation: store-web-shine 1.5s cubic-bezier(0.45, 0, 0.25, 1) both; }
+@keyframes store-web-shine { from { background-position: 100% 50%; } to { background-position: 0% 50%; } }
+.store-web-reveal { opacity: 0; transform: translateY(0.2rem); }
+.store-web-brief.is-in .store-web-reveal { opacity: 1; transform: none; transition: opacity 1s cubic-bezier(0.22, 1, 0.36, 1), transform 1s cubic-bezier(0.22, 1, 0.36, 1); transition-delay: calc(0.16s * var(--reveal-index, 0)); }
+@media (prefers-reduced-motion: reduce) { .store-web-reveal { opacity: 1; transform: none; } .store-web-brief__head h3 { animation: none !important; background: none; -webkit-text-fill-color: currentColor; } }
+.store-web-brief__body { display: flex; flex-direction: column; gap: 1.6rem; }
+.store-web-brief__main { display: flex; flex-direction: column; gap: 2rem; }
+.store-web-brief__points { display: flex; flex-direction: column; gap: 0.2rem; }
+.store-web-brief__points li { display: flex; gap: 0.8rem; padding-left: 1rem; font-size: 1.4rem; line-height: 2.4rem; letter-spacing: -0.042rem; color: var(--stds-sem-color-on-surface-elevation-1); }
+.store-web-brief__points li > span:last-child { flex: 1; min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
+.store-web-brief__bullet { display: flex; flex: none; align-items: center; width: 0.4rem; height: 2.4rem; }
+.store-web-brief__bullet span { width: 0.4rem; height: 0.4rem; border-radius: var(--stds-glob-border-radius-full); background: var(--stds-glob-color-white-15); }
+:root[data-theme="light"] .store-web-brief__bullet span { background: var(--stds-glob-color-black-15); }
+/* 카드 줄 — 상자 안쪽 여백까지 넘쳐 보이고(-24), 오른쪽 32 흐림 + 8 바탕 */
+.store-web-brief__row { margin: 0 -2.4rem; }
+.store-web-brief__scroll { margin: -0.8rem 0; padding: 0.8rem 2.4rem; overflow: hidden; }
+.store-web-brief__scroll ul { display: flex; gap: 1.2rem; }
+.store-web-brief__scroll li { flex: none; width: 24rem; }
+.store-web-brief__card {
+  box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; height: 12.8rem; padding: 1.6rem 2rem; border-radius: var(--stds-glob-border-radius-3xl);
+  /* 웹 고정 그라데이션(주황 · 분홍 · 하늘 10%) + #F1F5FB 5% + #292929 — 라이트는 아래 */
+  background: linear-gradient(152.3deg, rgba(252,68,32,0.1) 4.33%, rgba(255,140,168,0.1) 34.12%, rgba(169,190,245,0.1) 55.7%), linear-gradient(rgba(241,245,251,0.05), rgba(241,245,251,0.05)), linear-gradient(#292929, #292929);
+}
+:root[data-theme="light"] .store-web-brief__card { background: linear-gradient(152.3deg, rgba(252,68,32,0.05) 4.33%, rgba(255,140,168,0.05) 34.12%, rgba(169,190,245,0.05) 55.7%), linear-gradient(#f1f5fb, #f1f5fb); }
+.store-web-brief__card.is-stat { background: var(--stds-sem-color-surface-elevation-3); box-shadow: 0 0 0.8rem rgba(0, 0, 0, 0.08); }
+:root[data-theme="light"] .store-web-brief__card.is-stat { background: var(--stds-sem-color-surface-elevation-2); }
+.store-web-brief__label { font-size: 1.2rem; line-height: 1.8rem; letter-spacing: -0.024rem; font-weight: 500; color: #8d9ecc; } /* 웹 고정 헥스 (라이트 #566ea2) */
+:root[data-theme="light"] .store-web-brief__label { color: #566ea2; }
+.store-web-brief__text { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; word-break: break-all; font-size: 1.3rem; line-height: 2.2rem; letter-spacing: -0.0325rem; font-weight: 500; color: var(--stds-sem-color-on-surface-elevation-1); }
+.store-web-brief__stat { display: flex; align-items: flex-end; gap: 0.8rem; }
+.store-web-brief__stat p { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 0.2rem; }
+.store-web-brief__stat p span { font-size: 1.2rem; line-height: 1.8rem; letter-spacing: -0.024rem; color: var(--stds-sem-color-on-surface-elevation-4); }
+.store-web-brief__stat strong { font-size: 1.6rem; line-height: 2.4rem; letter-spacing: -0.048rem; font-weight: 700; color: var(--stds-sem-color-on-surface-elevation-1); }
+.store-web-brief__bars { display: flex; flex: none; gap: 1rem; }
+.store-web-brief__bars > span { position: relative; width: 1rem; height: 4.8rem; overflow: hidden; border-radius: var(--stds-glob-border-radius-full); background: var(--stds-sem-color-inverse-elevation-5); }
+.store-web-brief__bars > span > span { position: absolute; left: 0; right: 0; bottom: 0; border-radius: var(--stds-glob-border-radius-full); background: linear-gradient(180deg, #a9bef5 0%, #ff8ca8 84.12%, #fe757c 140.2%); transition: height 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+.store-web-brief__fade { position: absolute; top: 0; bottom: 0; right: 0; z-index: 1; display: flex; pointer-events: none; }
+.store-web-brief__fade span:first-child { width: 3.2rem; background: linear-gradient(to left, var(--stds-sem-color-surface-variant-2), transparent); }
+.store-web-brief__fade span:last-child { width: 0.8rem; background: var(--stds-sem-color-surface-variant-2); }
+
+/* ---- 한 줄 상품(DLC · 추천 상품과 같은 모양) — 높이 88 · 안쪽 8 · 썸네일 72 ---- */
+.store-web-row { position: relative; display: flex; align-items: center; gap: 1.2rem; height: 8.8rem; padding: 0.8rem; box-sizing: border-box; border-radius: var(--stds-glob-border-radius-2xl); }
+.store-web-row:has(> a:active) { background: var(--stds-sem-color-interaction-pressed); }
+.store-web-row__link { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.store-web-row__thumb { width: 7.2rem; aspect-ratio: 1; border-radius: var(--stds-glob-border-radius-2xl); }
+.store-web-dlc { border-radius: 2.8rem; background: var(--stds-sem-color-surface-variant-1); padding: 1.6rem; }
+.store-web-dlc__scroll { overflow: hidden; }
+.store-web-dlc__scroll > ul { display: flex; gap: 0.8rem; }
+.store-web-dlc__page { flex: none; width: max(38.6rem, calc((100% - 0.8rem) / 2)); }
+.store-web-dlc__page > ul { display: flex; flex-direction: column; }
+
+/* ---- 이 상품이 포함된 컬렉션 — 카드 max(398, (100%-20)/2) · 사이 16 ---- */
+.store-web-head__help { display: flex; flex: none; align-items: center; justify-content: center; width: 2rem; height: 2rem; padding: 0; border: 0; background: none; color: var(--stds-sem-color-inverse-elevation-1); cursor: pointer; }
+.store-web-head__help i { font-size: 2rem; }
+.store-web-cols__scroll { overflow: hidden; }
+.store-web-cols__scroll > ul { display: flex; gap: 1.6rem; }
+.store-web-col { flex: none; width: max(39.8rem, calc((100% - 2rem) / 2)); }
+.store-web-col__box { box-sizing: border-box; display: flex; flex-direction: column; gap: 2rem; height: 100%; padding: 2.4rem; border-radius: 2.8rem; background: var(--stds-sem-color-surface-variant-1); }
+.store-web-col__top { display: flex; flex-direction: column; gap: 1.6rem; }
+.store-web-col__media { position: relative; }
+.store-web-col__thumb { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--stds-glob-border-radius-3xl); }
+.store-web-col__thumb::after { content: ''; position: absolute; inset: 0; z-index: 1; border: 1px solid var(--stds-sem-color-inverse-elevation-5); border-radius: inherit; pointer-events: none; }
+.store-web-col__thumb > span { position: absolute; inset: 0.1rem; border-radius: inherit; background: var(--stds-sem-color-surface-variant-1); }
+.store-web-col__thumb img { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s linear; }
+.store-web-col__thumb:hover img { transform: scale(1.05); }
+.store-web-col__chip {
+  position: absolute; left: 1.6rem; top: 1.6rem; display: flex; align-items: center; gap: 0.2rem; padding: 0.4rem 0.6rem; border: 0; border-radius: var(--stds-glob-border-radius-full);
+  background: color-mix(in srgb, var(--stds-glob-color-gray500) 50%, transparent); -webkit-backdrop-filter: blur(2rem); backdrop-filter: blur(2rem);
+  font-size: 1.1rem; line-height: 1.8rem; letter-spacing: -0.022rem; font-weight: 500; color: var(--stds-glob-color-white); cursor: pointer;
+}
+.store-web-col__chip > i { font-size: 1.6rem; }
+.store-web-col__chip span { display: flex; align-items: center; }
+.store-web-col__chip span i { font-size: 1.2rem; }
+.store-web-col__row { display: flex; align-items: center; gap: 0.8rem; }
+.store-web-col__text { position: relative; display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 0.2rem; }
+.store-web-col__text > a { position: absolute; inset: 0; }
+.store-web-col__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.6rem; line-height: 2.4rem; letter-spacing: -0.048rem; font-weight: 700; color: var(--stds-sem-color-on-surface-elevation-1); }
+.store-web-col__price { display: flex; gap: 0.2rem; font-size: 1.6rem; line-height: 2.4rem; letter-spacing: -0.048rem; font-weight: 700; color: var(--stds-sem-color-on-surface-elevation-1); }
+.store-web-col__price span { white-space: nowrap; }
+.store-web-col__price .store-web-card__disc { color: var(--stds-sem-color-brand-primary); }
+.store-web-col__btns { display: flex; flex: none; align-items: center; gap: 0.8rem; }
+.store-web-col__btns button { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 0.4rem; height: 3.2rem; padding: 0; border: 0; border-radius: var(--stds-glob-border-radius-full); background: var(--stds-sem-color-neutral-variant-2); color: var(--stds-sem-color-on-surface-elevation-2); cursor: pointer; }
+.store-web-col__btns i { font-size: 1.6rem; }
+.store-web-col__like { width: 3.2rem; }
+.store-web-col__cart { min-width: 8.8rem; padding: 0 1.2rem !important; }
+.store-web-col__cart span { font-size: 1.2rem; line-height: 1.3rem; letter-spacing: -0.024rem; font-weight: 500; white-space: nowrap; }
+@media (hover: hover) { .store-web-col__btns button:hover { background: var(--stds-sem-color-neutral-variant-2-hover); } }
+.store-web-col__btns button:active { background: var(--stds-sem-color-neutral-variant-2-pressed); }
+.store-web-col__items { margin: 0 -0.8rem; height: 14.8rem; overflow: hidden; } /* 두 줄(68 · 사이 12)만 보임 */
+.store-web-col__items ul { display: flex; flex-direction: column; gap: 1.2rem; will-change: transform; }
+.store-web-col__item { position: relative; display: flex; align-items: center; gap: 1.2rem; height: 6.8rem; padding: 0 0.8rem; border-radius: var(--stds-glob-border-radius-2xl); }
+.store-web-col__item-thumb { width: 5.6rem; aspect-ratio: 1; border-radius: var(--stds-glob-border-radius-xl); }
+.store-web-col__item-text { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 0.2rem; }
+.store-web-col__item-text p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.4rem; line-height: 2.4rem; letter-spacing: -0.042rem; font-weight: 700; color: var(--stds-sem-color-on-surface-elevation-1); }
+
+/* ---- 상품 후기 (있을 때) ---- */
+.store-web-reviews__summary { display: flex; justify-content: center; gap: 3.2rem; padding: 3.2rem; border-radius: var(--stds-glob-border-radius-2xl); background: var(--stds-sem-color-inverse-elevation-8); }
+@container page (min-width: 1440px) { .store-web-reviews__summary { gap: 4rem; padding: 3.2rem 4rem; } }
+.store-web-reviews__rate { display: flex; flex: 1; min-width: 0; flex-direction: column; align-items: center; justify-content: center; }
+.store-web-reviews__rate-icon { display: flex; flex: none; align-items: center; justify-content: center; width: 4.8rem; height: 4.8rem; border-radius: var(--stds-glob-border-radius-full); background: color-mix(in srgb, var(--stds-glob-color-blue500) 16%, transparent); } /* 웹 blue500 16% (라이트 8%) */
+:root[data-theme="light"] .store-web-reviews__rate-icon { background: color-mix(in srgb, var(--stds-glob-color-blue500) 8%, transparent); }
+.store-web-reviews__rate-icon i { font-size: 2.4rem; color: var(--stds-sem-color-brand-blue); }
+.store-web-reviews__rate strong { margin-top: 1.2rem; width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-align: center; font-size: 2rem; line-height: 3rem; letter-spacing: -0.06rem; font-weight: 700; color: var(--stds-sem-color-on-surface-elevation-1); }
+.store-web-reviews__rate p { width: 100%; text-align: center; font-size: 1.4rem; line-height: 2.4rem; letter-spacing: -0.042rem; color: var(--stds-sem-color-on-surface-elevation-3); }
+.store-web-reviews__divider { border-left: 1px solid var(--stds-sem-color-inverse-elevation-4); }
+.store-web-reviews__bytime { display: flex; flex: 1; min-width: 0; flex-direction: column; justify-content: center; gap: 1.2rem; }
+.store-web-reviews__bytime > p { font-size: 1.4rem; line-height: 2.4rem; letter-spacing: -0.042rem; font-weight: 500; color: var(--stds-sem-color-on-surface-elevation-1); }
+.store-web-reviews__bytime dl { display: grid; grid-template-columns: max-content minmax(0, 16rem) 4.2rem; align-items: center; gap: 0.4rem 1.6rem; font-size: 1.3rem; line-height: 2.2rem; letter-spacing: -0.0325rem; }
+.store-web-reviews__bytime dt { white-space: nowrap; color: var(--stds-sem-color-on-surface-elevation-4); }
+.store-web-reviews__bar { height: 0.6rem; overflow: hidden; border-radius: var(--stds-glob-border-radius-full); background: var(--stds-sem-color-inverse-elevation-5); }
+.store-web-reviews__bar span { display: block; height: 100%; border-radius: inherit; background: var(--stds-sem-color-brand-blue); }
+.store-web-reviews__pct { white-space: nowrap; font-weight: 700; color: var(--stds-sem-color-on-surface-elevation-2); }
+.store-web-reviews__wrap { display: flex; flex-direction: column; gap: 2rem; }
+.store-web-reviews__title { display: flex; align-items: center; gap: 1.2rem; }
+.store-web-reviews__title h4 { display: flex; flex: 1; min-width: 0; gap: 0.4rem; font-size: 1.8rem; line-height: 2.6rem; letter-spacing: -0.054rem; font-weight: 700; color: var(--stds-sem-color-on-surface-elevation-1); }
+.store-web-reviews__sort { display: flex; flex: none; align-items: center; gap: 0.2rem; padding: 0; border: 0; background: none; font-size: 1.4rem; line-height: 2rem; letter-spacing: -0.042rem; font-weight: 500; color: var(--stds-sem-color-on-surface-elevation-3); cursor: pointer; }
+.store-web-reviews__sort i { font-size: 1.2rem; }
+.store-web-reviews__ai { display: flex; flex-direction: column; gap: 0.8rem; margin-top: -0.8rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--stds-sem-color-inverse-elevation-5); } /* 제목줄과는 12 (웹 gap-12) */
+.store-web-reviews__ai-head { display: flex; align-items: center; gap: 0.4rem; }
+.store-web-reviews__ai-head h5 { font-size: 1.4rem; line-height: 2.4rem; letter-spacing: -0.042rem; font-weight: 700; color: var(--stds-sem-color-on-surface-elevation-1); }
+.store-web-reviews__ai-body { display: flex; flex-direction: column; gap: 1.2rem; }
+.store-web-reviews__chips { display: flex; gap: 0.6rem; overflow: hidden; }
+.store-web-reviews__chips li { flex: none; }
+.store-web-chip { display: inline-flex; align-items: center; max-width: 100%; height: 3.2rem; padding: 0 1.2rem; border: 0; border-radius: var(--stds-glob-border-radius-full); background-color: var(--stds-sem-color-neutral-variant-2); font-size: 1.2rem; line-height: 1.8rem; letter-spacing: -0.024rem; font-weight: 500; color: var(--stds-sem-color-on-surface-elevation-2); cursor: pointer; }
+@media (hover: hover) { .store-web-chip:hover { background-image: linear-gradient(var(--stds-sem-color-interaction-hover), var(--stds-sem-color-interaction-hover)); } }
+.store-web-chip:active { background-image: linear-gradient(var(--stds-sem-color-interaction-hover), var(--stds-sem-color-interaction-hover)); }
+.store-web-reviews__list { display: flex; flex-direction: column; gap: 2rem; }
+.store-web-reviews__list > ul { display: flex; flex-direction: column; gap: 2rem; }
+.store-web-review { display: flex; gap: 1.2rem; }
+.store-web-review__avatar { position: relative; flex: none; width: 3.2rem; height: 3.2rem; overflow: hidden; border-radius: var(--stds-glob-border-radius-full); }
+.store-web-review__avatar::after { content: ''; position: absolute; inset: 0; border: 1px solid var(--stds-sem-color-inverse-variant-3); border-radius: inherit; }
+.store-web-review__avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.store-web-review__main { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 0.8rem; padding-bottom: 1.6rem; }
+.store-web-review__top { display: flex; flex-direction: column; gap: 0.4rem; }
+.store-web-review__headrow { display: flex; align-items: center; gap: 0.8rem; }
+.store-web-review__who { display: flex; flex: 1; min-width: 0; flex-direction: column; font-size: 1.3rem; line-height: 2.2rem; letter-spacing: -0.0325rem; }
+.store-web-review__who p:first-child { display: flex; align-items: center; gap: 0.4rem; font-weight: 500; }
+.store-web-review__who p:first-child button { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; text-align: left; color: var(--stds-sem-color-on-surface-elevation-1); cursor: pointer; }
+.store-web-review__meta { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.4rem; color: var(--stds-sem-color-on-surface-elevation-4); }
+.store-web-review__dot { width: 0.2rem; height: 0.2rem; border-radius: var(--stds-glob-border-radius-full); background: var(--stds-sem-color-on-surface-elevation-4); }
+.store-web-review__more { display: flex; flex: none; align-items: center; justify-content: center; width: 1.6rem; height: 1.6rem; padding: 0; border: 0; background: none; color: var(--stds-sem-color-on-surface-elevation-4); cursor: pointer; }
+.store-web-review__more i { font-size: 1.6rem; }
+.store-web-review__body { font-size: 1.4rem; line-height: 2.4rem; letter-spacing: -0.042rem; color: var(--stds-sem-color-on-surface-elevation-1); word-break: break-all; }
+.store-web-review__body img { width: 10rem; height: 10rem; } /* 이모티콘 100 — 웹처럼 글줄 안 그림(줄 높이 108) */
+.store-web-review__actions { display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; }
+.store-web-review__reply { display: flex; flex: none; align-items: center; justify-content: center; gap: 0.4rem; padding: 0.6rem 1.2rem; border: 1px solid var(--stds-sem-color-border); border-radius: var(--stds-glob-border-radius-lg); background: none; font-size: 1.2rem; line-height: 1.8rem; letter-spacing: -0.024rem; font-weight: 500; color: var(--stds-sem-color-on-surface-elevation-4); cursor: pointer; }
+.store-web-review__reply i { font-size: 1.6rem; }
+@media (hover: hover) { .store-web-review__reply:hover { background: var(--stds-sem-color-interaction-hover); } }
+.store-web-review__actions > div { display: flex; gap: 1.2rem; }
+.store-web-review__actions > div button { display: flex; align-items: center; gap: 0.2rem; padding: 0; border: 0; background: none; font-size: 1.3rem; line-height: 2.2rem; letter-spacing: -0.0325rem; color: var(--stds-sem-color-on-surface-elevation-4); cursor: pointer; }
+.store-web-review__actions > div i { font-size: 1.6rem; }
+.store-web-reviews__more { display: flex; align-items: center; justify-content: center; gap: 0.4rem; width: 100%; padding: 1.2rem 1.2rem 1.2rem 2rem; border: 0; border-radius: var(--stds-glob-border-radius-lg); background: var(--stds-sem-color-neutral-variant-2); font-size: 1.4rem; line-height: 2rem; letter-spacing: -0.042rem; font-weight: 500; color: var(--stds-sem-color-on-surface-elevation-2); cursor: pointer; }
+.store-web-reviews__more i { font-size: 2rem; }

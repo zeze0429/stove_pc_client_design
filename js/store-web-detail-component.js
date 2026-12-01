@@ -11,6 +11,17 @@
  *   mountStoreWebDetail('#game-detail-mount', 'ghostrunner')
  */
 var STORE_WEB_DETAIL_DIR = 'assets/game-detail/';
+// AI 아이콘(별) · Beta 글자 — 웹 상품 브리핑 · AI 후기 요약 SVG 그대로 (12-01 나흘벅)
+function storeWebAiIcon(id) {
+  var f = 'swd-ai-' + id;
+  return '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+    '<path d="M20.6157 12.6222L17.9311 13.9642C16.2143 14.8229 14.8223 16.2149 13.9637 17.9316L12.6216 20.6163C12.3654 21.1287 11.6346 21.1287 11.3784 20.6163L10.0363 17.9316C9.17768 16.2149 7.78569 14.8229 6.06894 13.9642L3.38431 12.6222C2.8719 12.366 2.8719 11.6352 3.38431 11.3789L6.06894 10.0369C7.78569 9.17826 9.17768 7.78627 10.0363 6.06952L11.3784 3.38431C11.6346 2.8719 12.3654 2.8719 12.6216 3.38431L13.9637 6.06894C14.8223 7.78569 16.2143 9.17768 17.9311 10.0363L20.6157 11.3784C21.1281 11.6346 21.1281 12.366 20.6157 12.6222Z" fill="url(#' + f + '-fill)"/>' +
+    '<mask id="' + f + '-mask" maskUnits="userSpaceOnUse" x="3" y="3" width="18" height="18" style="mask-type:alpha"><path d="M20.6157 12.6222L17.9311 13.9642C16.2143 14.8229 14.8223 16.2149 13.9637 17.9316L12.6216 20.6163C12.3654 21.1287 11.6346 21.1287 11.3784 20.6163L10.0363 17.9316C9.17768 16.2149 7.78569 14.8229 6.06894 13.9642L3.38431 12.6222C2.8719 12.366 2.8719 11.6352 3.38431 11.3789L6.06894 10.0369C7.78569 9.17826 9.17768 7.78627 10.0363 6.06952L11.3784 3.38431C11.6346 2.8719 12.3654 2.8719 12.6216 3.38431L13.9637 6.06894C14.8223 7.78569 16.2143 9.17768 17.9311 10.0363L20.6157 11.3784C21.1281 11.6346 21.1281 12.366 20.6157 12.6222Z" fill="#3363D9"/></mask>' +
+    '<g mask="url(#' + f + '-mask)"><ellipse cx="7.6544" cy="8.5847" rx="10.7478" ry="6.10012" transform="rotate(-40 7.6544 8.5847)" fill="url(#' + f + '-shine)" fill-opacity="0.6"/></g>' +
+    '<defs><linearGradient id="' + f + '-fill" x1="7.5" y1="6.75" x2="19.7906" y2="19.5004" gradientUnits="userSpaceOnUse"><stop stop-color="#FC4420"/><stop offset="0.324687" stop-color="#FF8CA8"/><stop offset="0.572115" stop-color="#A9BEF5"/></linearGradient>' +
+    '<linearGradient id="' + f + '-shine" x1="14.7141" y1="11.3268" x2="8.48945" y2="10.1925" gradientUnits="userSpaceOnUse"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient></defs></svg>';
+}
+var STORE_WEB_BETA = '<svg viewBox="0 0.18 24 12" overflow="visible" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Beta"><path d="M7.22954 0.18C8.06208 0.180093 8.61499 0.423004 8.88872 0.911445C9.16248 1.39713 9.20987 1.93063 9.02349 2.50813C8.84292 3.07367 8.52462 3.52691 8.06744 3.87336C7.61038 4.21967 7.14746 4.43307 6.6729 4.51301C7.37161 4.58409 7.84331 4.84724 8.09087 5.30305C8.33845 5.75914 8.35621 6.31933 8.14361 6.98566C7.91648 7.70226 7.47954 8.34484 6.83892 8.91047C6.19533 9.47605 5.43814 9.76004 4.56451 9.76008C3.67335 9.75708 3.09318 9.42258 2.82525 8.75324L1.73345 12.18H0.621146L3.46392 3.24543C3.69108 2.53467 3.96191 1.97436 4.27935 1.5716C4.59676 1.16901 5.02786 0.837042 5.56939 0.573555C6.11384 0.310098 6.66759 0.18 7.22954 0.18ZM21.6231 3.48957C23.3936 3.48957 23.5423 4.71819 23.2745 5.8968L22.7735 8.09699C22.657 8.60637 22.5673 9.10739 22.5499 9.50715H21.5967L21.6817 8.76691H21.6465C21.2184 9.22882 20.5019 9.64289 19.6778 9.64289C18.5072 9.64281 18.0999 8.80532 18.292 7.95246C18.6153 6.531 20.036 5.75224 22.2667 5.76398L22.293 5.64191C22.4036 5.15617 22.4702 4.27961 21.2881 4.27961C20.7495 4.27967 20.1495 4.44865 19.6836 4.71809L19.6055 4.01398C20.1559 3.69718 20.8952 3.48961 21.6231 3.48957ZM12.5899 3.48957C14.4798 3.48957 14.5962 5.18014 14.3516 6.26105C14.3021 6.48025 14.2382 6.64953 14.2032 6.7591H10.1377C9.83208 8.20413 10.607 8.80207 11.6583 8.80207C12.4124 8.80204 12.8962 8.66913 13.3301 8.49738L13.336 9.26398C12.9283 9.43573 12.2493 9.62821 11.3292 9.62824C9.54695 9.62824 8.75456 8.43817 9.1563 6.66145C9.55817 4.88757 10.9037 3.48962 12.5899 3.48957ZM17.2793 3.62434H18.7852L18.6016 4.43879H17.0958L16.3741 7.61066C16.2082 8.33904 16.3191 8.75324 16.9043 8.75324C17.1779 8.75321 17.3906 8.71748 17.5303 8.67902L17.3965 9.48176C17.1752 9.56762 16.8365 9.62727 16.4317 9.62727C15.9427 9.62716 15.5848 9.47007 15.3985 9.17707C15.1713 8.86017 15.1826 8.33882 15.3399 7.64582L16.0684 4.43586H15.171L15.3545 3.62141H16.252L16.5723 2.21125L17.6641 1.93293L17.2793 3.62434ZM6.87798 1.11555C6.49366 1.11558 6.12387 1.21884 5.77447 1.42609C5.42499 1.6334 5.17788 1.86183 5.03228 2.11652C4.8867 2.36823 4.71461 2.81211 4.51372 3.4427L3.70415 5.98957C3.47408 6.71514 3.35448 7.24861 3.34283 7.58918C3.33414 7.92968 3.44783 8.23763 3.68951 8.51301C3.9283 8.78835 4.26343 8.92414 4.69146 8.92414C5.20959 8.92405 5.67556 8.74423 6.09185 8.38313C6.50828 8.02186 6.79988 7.57727 6.9688 7.04426C7.10857 6.60592 7.12243 6.21202 7.01177 5.86555C6.90107 5.51902 6.70342 5.28192 6.41802 5.15754C6.13269 5.0332 5.71925 4.97104 5.18072 4.97102H5.01763L5.27935 4.14484C6.04234 4.14484 6.63934 4.00809 7.07329 3.73859C7.50705 3.46914 7.80474 3.07885 7.96783 2.56965C8.09888 2.158 8.06035 1.81092 7.85357 1.53254C7.64683 1.25431 7.32053 1.11555 6.87798 1.11555ZM21.9229 6.50617C20.8295 6.51176 19.618 6.75826 19.3741 7.83137C19.2169 8.52425 19.5961 8.85285 20.1348 8.85285C20.8889 8.85265 21.4774 8.3669 21.7569 7.86652C21.818 7.75705 21.8703 7.63516 21.8936 7.5257L22.126 6.50715L21.9229 6.50617ZM12.336 4.25324C11.2731 4.25332 10.5797 5.25119 10.3262 5.99152H13.3995L13.4249 5.87141C13.5556 5.19308 13.4507 4.25324 12.336 4.25324Z" fill="currentColor" stroke="currentColor" stroke-width="0.36"/></svg>';
 
 var STORE_WEB_DETAIL_DATA = {
   ghostrunner: {
@@ -96,6 +107,7 @@ var STORE_WEB_DETAIL_DATA = {
       ['백영웅전 디지털 디럭스 컬렉션', 'RPG', '₩90,450', '-10%', ''],
       ['블러드스테인드: 리추얼 오브 더 나이트 - 미리암의 전체 의상 번들', '액션', '₩6,720', '-34%', ''],
     ],
+    othersExt: { 16: 'jpg', 24: 'jpg' }, // 받은 원본이 jfif라 jpg (나머지 webp)
     links: [{ icon: 'ic-v2-object-help-center-fill', label: '고객센터' }],
     system: {
       min: [
@@ -144,6 +156,10 @@ function mountStoreWebDetail(selector, key) {
         descOpen: false,
         otherPage: 0,
         otherCols: 4,
+        rows: { brief: { prev: false, next: false }, dlc: { prev: false, next: false }, cols: { prev: false, next: false } }, // 가로 줄(브리핑 카드 · DLC · 컬렉션) 화살표
+        colRoll: [], // 컬렉션 카드 포함 상품 롤링 — 칸마다 { k: 몇 칸 올렸나, anim }
+        colHover: false,
+        briefIn: false, // 상품 브리핑 등장 모션(웹 is-shining · is-revealed)
         anchorFixed: false, // 왼쪽 상단 탭(소개 · 연관 상품 · 후기) — 위치 표시줄이 머리 아래로 들어가면 보임
         anchorActive: 'info',
         // 웹 섹션 키(rn) 그대로. idx = 왼쪽 본문 섹션 순서(.store-web-detail__section). 2번(관련 링크 · 시스템 · 판매자 = achievement)은 웹에서도 탭 없음
@@ -153,6 +169,10 @@ function mountStoreWebDetail(selector, key) {
     computed: {
       descHtml: function () { return this.d.descHtml.split('{dir}').join(STORE_WEB_DETAIL_DIR + this.d.dir); },
       otherPages: function () { return Math.ceil(this.d.others.length / this.otherCols); },
+      // 시스템 요구 사항 칸 — 데이터 cols(나흘벅: 최소만) 또는 min · rec(고스트러너)
+      sysCols: function () { var y = this.d.system; return y.cols || [['최소', y.min], ['권장', y.rec]]; },
+      pr: function () { return this.d.productReviews; },
+      imgDir: function () { return STORE_WEB_DETAIL_DIR + this.d.dir; },
       // 점 — 웹(swiper dynamic bullets)처럼 3개만 꽉 찬 크기, 바로 옆 0.8333, 나머지 0.6667, 창 5칸(50)
       dotStart: function () { return Math.max(0, Math.min(this.otherPage - 1, this.otherPages - 3)); },
     },
@@ -178,6 +198,13 @@ function mountStoreWebDetail(selector, key) {
       this._onScroll = function () { self.anchorUpdate(); }; // 스크롤마다 바로 (rAF는 창이 가려지면 멈춰서 안 씀)
       this._scroller.addEventListener('scroll', this._onScroll, { passive: true });
       this.anchorUpdate();
+      this.$nextTick(function () { self.rowUpdate('brief'); self.rowUpdate('dlc'); self.rowUpdate('cols'); });
+      // 컬렉션 포함 상품 롤링 — 웹 ROLLING_INTERVAL 3450 · ROLLING_DURATION 450, 3개 이상일 때만, 컬렉션 줄에 마우스가 있으면 멈춤
+      if (this.d.collections) {
+        this.colRoll = this.d.collections.map(function () { return { k: 0, anim: false }; });
+        this._colTimer = setInterval(function () { if (!self.colHover) self.colRoll.forEach(function (r, i) { if (self.d.collections[i].items.length > 2) { r.anim = true; r.k += 1; } }); }, 3450);
+      }
+      setTimeout(function () { self.briefIn = true; }, 50);
     },
     methods: {
       img: function (file) { return STORE_WEB_DETAIL_DIR + this.d.dir + file; },
@@ -241,6 +268,30 @@ function mountStoreWebDetail(selector, key) {
         // 내려가면서 스토어 네비가 숨어 머리 높이가 바뀌면 한 번 더 맞춤 (웹 onGnbHeightChange · pending 1초)
         this._anchorTimer = setTimeout(function () { if (self.gnbHeight() !== gnb) go(); }, 700);
       },
+      aiIcon: function (id) { return storeWebAiIcon(id); },
+      betaIcon: function () { return STORE_WEB_BETA; },
+      // ---- 가로 줄 화살표 (웹 IndieSwiperArrowButton: 처음엔 이전 숨김, 끝엔 다음 숨김, 줄에 마우스를 올려야 보임) ----
+      rowEl: function (k) { var r = this.$refs['row-' + k]; return Array.isArray(r) ? r[0] : r; },
+      rowUpdate: function (k) {
+        var el = this.rowEl(k); if (!el) return;
+        this.rows[k] = { prev: el.scrollLeft > 1, next: el.scrollLeft + el.clientWidth < el.scrollWidth - 1 };
+      },
+      rowGo: function (k, dir) {
+        var el = this.rowEl(k); if (!el) return;
+        var li = el.querySelector('li'), gap = { brief: 12, dlc: 8, cols: 16 }[k];
+        el.scrollBy({ left: dir * ((li ? li.offsetWidth : 240) + gap), behavior: 'smooth' });
+      },
+      // 컬렉션 포함 상품 — 목록 + 앞 2개 복제(끝에서 이어 보이게), 한 칸 = 68 + 12
+      colItems: function (c) { return c.items.length > 2 ? c.items.concat(c.items.slice(0, 2)) : c.items.slice(0, 2); },
+      colStyle: function (i) {
+        var r = this.colRoll[i]; if (!r) return null;
+        return { transform: 'translateY(' + (-r.k * 8) + 'rem)', transition: r.anim ? 'transform 450ms ease-in-out' : 'none' };
+      },
+      colEnd: function (i) {
+        var r = this.colRoll[i]; if (r && r.k >= this.d.collections[i].items.length) { r.anim = false; r.k = 0; }
+      },
+      // 다른 상품 그림 — other-01.webp … (고스트러너 17 · 25번만 jpg)
+      otherImg: function (i) { var ext = (this.d.othersExt && this.d.othersExt[i]) || 'webp'; return this.img('other-' + (i < 9 ? '0' : '') + (i + 1) + '.' + ext); },
       coverNext: function () { this.coverGo(this.cover === this.d.cover.length - 1 ? 0 : this.cover + 1); },
       visibleThumbs: function () {
         var el = this.$refs.thumbs;
@@ -290,6 +341,7 @@ function mountStoreWebDetail(selector, key) {
       clearTimeout(this._coverTimer);
       if (this._scroller) this._scroller.removeEventListener('scroll', this._onScroll);
       clearTimeout(this._anchorTimer);
+      clearInterval(this._colTimer);
     },
     template:
       '<div class="store-web-detail">' +
@@ -331,6 +383,28 @@ function mountStoreWebDetail(selector, key) {
                   '<button type="button" class="store-web-round" :class="{ \'is-disabled\': cover === d.cover.length - 1 }" @click="coverGo(cover + 1)"><i class="ic-v2-control-arrow-right-line"></i><span class="sr-only">다음</span></button>' +
                 '</div>' +
               '</div>' +
+              // ======== 상품 브리핑 (AI 요약) — 커버 아래 40, 나흘벅 ========
+              '<div v-if="d.brief" class="store-web-brief" :class="{ \'is-in\': briefIn }">' +
+                '<div class="store-web-brief__head"><span class="store-web-ai-icon" v-html="aiIcon(\'brief\')"></span><h3>상품 브리핑</h3><span class="store-web-beta" v-html="betaIcon()"></span><button type="button" class="store-web-info-btn"><i class="ic-v2-state-info-circle-line"></i><span class="sr-only">About AI summary</span></button></div>' +
+                '<div class="store-web-brief__body">' +
+                  '<div class="store-web-brief__main">' +
+                    '<ul class="store-web-brief__points store-web-reveal"><li v-for="p in d.brief.points" :key="p"><span class="store-web-brief__bullet"><span></span></span><span>{{ p }}</span></li></ul>' +
+                    '<div class="store-web-brief__row store-web-group store-web-reveal" style="--reveal-index: 1">' +
+                      '<div ref="row-brief" class="store-web-brief__scroll" @scroll="rowUpdate(\'brief\')"><ul>' +
+                        '<li v-for="c in d.brief.cards" :key="c.label"><div class="store-web-brief__card" :class="{ \'is-stat\': c.bars }">' +
+                          '<p class="store-web-brief__label">{{ c.label }}</p>' +
+                          '<div v-if="c.bars" class="store-web-brief__stat"><p><span>{{ c.sub }}</span><strong>{{ c.avg }}</strong></p><div class="store-web-brief__bars" aria-hidden="true"><span v-for="(h, j) in c.bars" :key="j"><span :style="{ height: briefIn ? h : 0, transitionDelay: (0.25 + 0.12 * j) + \'s\' }"></span></span></div></div>' +
+                          '<p v-else class="store-web-brief__text">{{ c.text }}</p>' +
+                        '</div></li>' +
+                      '</ul></div>' +
+                      '<div class="store-web-brief__fade" aria-hidden="true"><span></span><span></span></div>' +
+'<button type="button" class="store-web-arrow store-web-arrow--prev" :class="{ \'is-off\': !rows.brief.prev }" @click="rowGo(\'brief\', -1)"><i class="ic-v2-control-arrow-left-line"></i><span class="sr-only">이전</span></button>' +
+'<button type="button" class="store-web-arrow store-web-arrow--next" :class="{ \'is-off\': !rows.brief.next }" @click="rowGo(\'brief\', 1)"><i class="ic-v2-control-arrow-right-line"></i><span class="sr-only">다음</span></button>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="store-web-feedback store-web-reveal" style="--reveal-index: 2"><p>AI 요약 정보가 도움이 되었나요?</p><div><button type="button"><i class="ic-v2-community-thumbs-up-line"></i><span class="sr-only">Helpful</span></button><button type="button"><i class="ic-v2-community-thumbs-down-line"></i><span class="sr-only">Not helpful</span></button></div></div>' +
+                '</div>' +
+              '</div>' +
             '</div>' +
 
             // ======== 오른쪽 (구매 · 기본 정보 · 추천 상품) — 화면 위 140에 붙어 따라옴 ========
@@ -342,7 +416,9 @@ function mountStoreWebDetail(selector, key) {
                       // 보유 뱃지 — 웹 IndieProductCardBadge(ownershipFirst, variant inline): 높이 20 · 좌우 6 · brand-blue · Inter 11 Bold
                       '<div v-if="d.purchased" class="store-web-buy__badges"><div><span class="store-web-owned"><span>In Library</span></span></div></div>' +
                       '<h3>{{ d.title }}</h3>' +
-                      '<p class="store-web-buy__reviews"><span><i class="ic-v2-community-reply-line"></i><span>{{ d.reviews }}</span></span></p>' +
+                      // 평가가 있으면 추천율 · 후기 수 (웹 IndieProductPurchaseEvaluation, 나흘벅), 없으면 후기 수만(비활성, 고스트러너)
+                      '<p v-if="d.evaluation" class="store-web-buy__reviews store-web-buy__reviews--eval"><button type="button"><i class="ic-v2-community-thumbs-up-fill"></i><span>{{ d.evaluation.rate }}</span></button><i class="store-web-buy__dot" aria-hidden="true"></i><button type="button"><i class="ic-v2-community-reply-line"></i><span>{{ d.evaluation.reviews }}</span></button></p>' +
+                      '<p v-else class="store-web-buy__reviews"><span><i class="ic-v2-community-reply-line"></i><span>{{ d.reviews }}</span></span></p>' +
                     '</div>' +
                     '<div class="store-web-buy__price">{{ d.price }}</div>' +
                   '</div>' +
@@ -387,7 +463,7 @@ function mountStoreWebDetail(selector, key) {
                       '<li v-for="r in d.recommend" :key="r.name">' +
                         '<a href="#" class="store-web-rec__link" @click.prevent></a>' +
                         '<div class="store-web-thumb store-web-rec__thumb"><span></span><img :src="img(r.thumb)" alt="" /></div>' +
-                        '<div class="store-web-rec__text"><p class="store-web-rec__name">{{ r.name }}</p><p class="store-web-rec__price">{{ r.price }}</p></div>' +
+                        '<div class="store-web-rec__text">' + '<div v-if="r.badge" class="store-web-badges"><span class="store-web-badge">{{ r.badge }}</span></div>' + '<div><p class="store-web-rec__name">{{ r.name }}</p><p class="store-web-rec__price">{{ r.price }}</p></div></div>' +
                         '<div class="store-web-rec__btns">' +
                           '<button type="button"><i class="ic-v2-community-like-line"></i><span class="sr-only">찜</span></button>' +
                           '<button type="button"><i class="ic-v2-navigation-cart-fill"></i><span class="sr-only">장바구니</span></button>' +
@@ -418,6 +494,7 @@ function mountStoreWebDetail(selector, key) {
                     '<div class="store-web-head"><h3>새소식</h3><button type="button" class="store-web-more"><span>전체보기</span><i class="ic-v2-control-arrow-right-line"></i></button></div>' +
                     '<ul class="store-web-posts">' +
                       '<li v-for="n in d.news" :key="n.title"><a href="#" @click.prevent>' +
+                        '<div v-if="n.thumb" class="store-web-thumb store-web-posts__thumb"><span></span><img :src="img(n.thumb)" alt="" /></div>' +
                         '<div class="store-web-posts__text">' +
                           '<div class="store-web-posts__main"><p class="store-web-posts__title">{{ n.title }}</p><p class="store-web-posts__body">{{ n.body }}</p></div>' +
                           '<div class="store-web-posts__meta"><span v-if="n.author">{{ n.author }}</span><span>{{ n.date }}</span></div>' +
@@ -429,12 +506,55 @@ function mountStoreWebDetail(selector, key) {
 
                 // 창작자/배급사의 다른 상품
                 '<section class="store-web-detail__section">' +
+                  // DLC 및 추가 상품 — 세 줄씩 한 장(386 · 사이 8), 나흘벅
+                  '<div v-if="d.dlc">' +
+                    '<div class="store-web-head"><h3>DLC 및 추가 상품</h3></div>' +
+                    '<div class="store-web-dlc store-web-group">' +
+                      '<div ref="row-dlc" class="store-web-dlc__scroll" @scroll="rowUpdate(\'dlc\')"><ul>' +
+                        '<li v-for="(page, pi) in d.dlc" :key="pi" class="store-web-dlc__page"><ul>' +
+                          '<li v-for="x in page" :key="x.name" class="store-web-row">' +
+                            '<a href="#" class="store-web-row__link" @click.prevent></a>' +
+                            '<div class="store-web-thumb store-web-row__thumb"><span></span><img :src="img(x.thumb)" alt="" /></div>' +
+                            '<div class="store-web-rec__text">' + '<div v-if="x.badge" class="store-web-badges"><span class="store-web-badge">{{ x.badge }}</span></div>' + '<div><p class="store-web-rec__name">{{ x.name }}</p><p class="store-web-rec__price">{{ x.price }}</p></div></div>' +
+                            '<div class="store-web-rec__btns"><button type="button"><i class="ic-v2-community-like-line"></i><span class="sr-only">찜</span></button><button type="button"><i class="ic-v2-navigation-cart-fill"></i><span class="sr-only">장바구니</span></button></div>' +
+                          '</li>' +
+                        '</ul></li>' +
+                      '</ul></div>' +
+'<button type="button" class="store-web-arrow store-web-arrow--prev" :class="{ \'is-off\': !rows.dlc.prev }" @click="rowGo(\'dlc\', -1)"><i class="ic-v2-control-arrow-left-line"></i><span class="sr-only">이전</span></button>' +
+'<button type="button" class="store-web-arrow store-web-arrow--next" :class="{ \'is-off\': !rows.dlc.next }" @click="rowGo(\'dlc\', 1)"><i class="ic-v2-control-arrow-right-line"></i><span class="sr-only">다음</span></button>' +
+                    '</div>' +
+                  '</div>' +
+                  // 이 상품이 포함된 컬렉션 — 카드 398(사이 16), 포함 상품 3개 이상이면 3.45초마다 한 칸씩 위로 (웹 롤링)
+                  '<div v-if="d.collections">' +
+                    '<div class="store-web-head"><div class="store-web-head__row"><h3>이 상품이 포함된 컬렉션</h3><button type="button" class="store-web-head__help"><i class="ic-v2-state-info-circle-fill"></i><span class="sr-only">Help</span></button></div></div>' +
+                    '<div class="store-web-cols store-web-group" @mouseenter="colHover = true" @mouseleave="colHover = false">' +
+                      '<div ref="row-cols" class="store-web-cols__scroll" @scroll="rowUpdate(\'cols\')"><ul>' +
+                        '<li v-for="(c, ci) in d.collections" :key="c.name" class="store-web-col"><div class="store-web-col__box">' +
+                          '<div class="store-web-col__top">' +
+                            '<div class="store-web-col__media"><a href="#" class="store-web-col__thumb" @click.prevent><span></span><img :src="img(c.img)" alt="" /></a>' +
+                              '<button v-if="c.items.length > 2" type="button" class="store-web-col__chip"><i class="ic-v2-object-game-fill"></i><span>총 {{ c.items.length }}개 상품<i class="ic-v2-control-arrow-right-line"></i></span></button>' +
+                            '</div>' +
+                            '<div class="store-web-col__row">' +
+                              '<div class="store-web-col__text"><a href="#" @click.prevent></a><p class="store-web-col__name">{{ c.name }}</p><p class="store-web-col__price"><span v-if="c.disc" class="store-web-card__disc">{{ c.disc }}</span><span>{{ c.price }}</span></p></div>' +
+                              '<div class="store-web-col__btns"><button type="button" class="store-web-col__like" aria-label="찜"><i class="ic-v2-community-like-line"></i></button><button type="button" class="store-web-col__cart"><i class="ic-v2-navigation-cart-fill"></i><span>장바구니</span></button></div>' +
+                            '</div>' +
+                          '</div>' +
+                          '<div class="store-web-col__items"><ul :style="colStyle(ci)" @transitionend.self="colEnd(ci)">' +
+                            '<li v-for="(x, xi) in colItems(c)" :key="xi" class="store-web-col__item"><div class="store-web-thumb store-web-col__item-thumb"><span></span><img :src="img(x.thumb)" alt="" /></div>' +
+                              '<div class="store-web-col__item-text">' + '<div v-if="x.badge" class="store-web-badges"><span class="store-web-badge">{{ x.badge }}</span></div>' + '<p>{{ x.name }}</p></div></li>' +
+                          '</ul></div>' +
+                        '</div></li>' +
+                      '</ul></div>' +
+'<button type="button" class="store-web-arrow store-web-arrow--prev" :class="{ \'is-off\': !rows.cols.prev }" @click="rowGo(\'cols\', -1)"><i class="ic-v2-control-arrow-left-line"></i><span class="sr-only">이전</span></button>' +
+'<button type="button" class="store-web-arrow store-web-arrow--next" :class="{ \'is-off\': !rows.cols.next }" @click="rowGo(\'cols\', 1)"><i class="ic-v2-control-arrow-right-line"></i><span class="sr-only">다음</span></button>' +
+                    '</div>' +
+                  '</div>' +
                   '<div>' +
                     '<div class="store-web-head"><h3>창작자/배급사의 다른 상품</h3></div>' +
                     '<div ref="others" class="store-web-others">' +
                       '<ul class="store-web-others__track" :style="{ transform: otherShift() }">' +
                         '<li v-for="(o, i) in d.others" :key="i" class="store-web-card">' +
-                          '<div class="store-web-thumb store-web-card__img"><span></span><img :src="img(\'other-\' + (i < 9 ? \'0\' : \'\') + (i + 1) + (i === 16 || i === 24 ? \'.jpg\' : \'.webp\'))" alt="" loading="lazy" /></div>' +
+                          '<div class="store-web-thumb store-web-card__img"><span></span><img :src="otherImg(i)" alt="" loading="lazy" /></div>' +
                           '<div class="store-web-card__info"><div class="store-web-card__clip">' +
                             '<p class="store-web-card__name">{{ o[0] }}</p>' +
                             '<div class="store-web-card__slide"><div class="store-web-card__move">' +
@@ -475,7 +595,7 @@ function mountStoreWebDetail(selector, key) {
                     '<div class="store-web-head"><h3>시스템 요구 사항</h3></div>' +
                     '<div class="store-web-box store-web-sys">' +
                       '<div class="store-web-sys__cols">' +
-                        '<div v-for="col in [[\'최소\', d.system.min], [\'권장\', d.system.rec]]" :key="col[0]" class="store-web-sys__col">' +
+                        '<div v-for="col in sysCols" :key="col[0]" class="store-web-sys__col">' +
                           '<h4>{{ col[0] }}</h4>' +
                           '<dl><div v-for="r in col[1]" :key="r[0]"><dt>{{ r[0] }}</dt><dd>{{ r[1] }}</dd></div></dl>' +
                         '</div>' +
@@ -494,7 +614,7 @@ function mountStoreWebDetail(selector, key) {
                     '<div class="store-web-head"><h3>추천 리뷰&amp;공략</h3><button type="button" class="store-web-more"><span>전체보기</span><i class="ic-v2-control-arrow-right-line"></i></button></div>' +
                     '<ul class="store-web-posts">' +
                       '<li v-for="r in d.reviewsList" :key="r.date"><a href="#" @click.prevent>' +
-                        '<div class="store-web-thumb store-web-posts__thumb"><span></span><img :src="img(r.thumb)" alt="" /></div>' +
+                        '<div v-if="r.thumb" class="store-web-thumb store-web-posts__thumb"><span></span><img :src="img(r.thumb)" alt="" /></div>' +
                         '<div class="store-web-posts__text">' +
                           '<div class="store-web-posts__main"><p class="store-web-posts__title">{{ r.title }}</p><p class="store-web-posts__body">{{ r.body }}</p></div>' +
                           '<div class="store-web-posts__meta"><span v-if="r.author">{{ r.author }}</span><span>{{ r.date }}</span></div>' +
@@ -504,7 +624,36 @@ function mountStoreWebDetail(selector, key) {
                   '</div>' +
                   '<section>' +
                     '<div class="store-web-head"><div class="store-web-head__row"><h3>상품 후기</h3><a href="#" class="store-web-head__link" @click.prevent><span>상품 후기 제공 기준</span><i class="ic-v2-control-web-link-line"></i></a></div></div>' +
-                    '<div class="store-web-box store-web-empty"><div class="store-web-empty__in"><div>' +
+                    // 후기가 있으면 요약 + AI 후기 요약 + 목록(웹 첫 10개) + 더보기 (나흘벅)
+                    '<div v-if="pr" class="store-web-box store-web-reviews">' +
+                      '<div class="store-web-reviews__summary">' +
+                        '<div class="store-web-reviews__rate"><span class="store-web-reviews__rate-icon"><i class="ic-v2-community-thumbs-up-fill"></i></span><strong>{{ pr.rate }}</strong><p>{{ pr.count }}</p></div>' +
+                        '<span class="store-web-reviews__divider" aria-hidden="true"></span>' +
+                        '<div class="store-web-reviews__bytime"><p>플레이 시간별 추천 비율</p><dl><template v-for="t in pr.byTime" :key="t[0]"><dt>{{ t[0] }}</dt><dd class="store-web-reviews__bar" aria-hidden="true"><span :style="{ width: t[1] }"></span></dd><dd class="store-web-reviews__pct">{{ t[1] }}</dd></template></dl></div>' +
+                      '</div>' +
+                      '<div class="store-web-reviews__wrap">' +
+                        '<div class="store-web-reviews__title"><h4>후기 <span>{{ pr.total }}</span></h4><button type="button" class="store-web-reviews__sort">{{ pr.sort }}<i class="ic-v2-control-arrow-down-line"></i></button></div>' +
+                        '<div class="store-web-reviews__ai">' +
+                          '<div class="store-web-reviews__ai-head"><span class="store-web-ai-icon store-web-ai-icon--sm" v-html="aiIcon(\'review\')"></span><h5>AI 후기 요약</h5><span class="store-web-beta store-web-beta--sm" v-html="betaIcon()"></span><button type="button" class="store-web-info-btn"><i class="ic-v2-state-info-circle-line"></i><span class="sr-only">About AI summary</span></button></div>' +
+                          '<div class="store-web-reviews__ai-body"><ul class="store-web-reviews__chips"><li v-for="c in pr.chips" :key="c"><button type="button" class="store-web-chip">{{ c }}</button></li></ul>' +
+                          '<div class="store-web-feedback"><p>AI 요약 정보가 도움이 되었나요?</p><div><button type="button"><i class="ic-v2-community-thumbs-up-line"></i><span class="sr-only">Helpful</span></button><button type="button"><i class="ic-v2-community-thumbs-down-line"></i><span class="sr-only">Not helpful</span></button></div></div>' +
+                          '</div>' +
+                        '</div>' +
+                        '<div class="store-web-reviews__list"><ul>' +
+                          '<li v-for="(r, ri) in pr.list" :key="ri" class="store-web-review"><span class="store-web-review__avatar"><img :src="img(r.avatar)" alt="" /></span>' +
+                            '<div class="store-web-review__main"><div class="store-web-review__top">' +
+                              '<div class="store-web-review__headrow"><div class="store-web-review__who"><p><button type="button">{{ r.nick }}</button></p><p class="store-web-review__meta"><template v-if="r.play"><span>{{ r.play }}</span><span class="store-web-review__dot" aria-hidden="true"></span></template><span>{{ r.date }}</span></p></div>' +
+                                '<button type="button" class="store-web-review__more"><i class="ic-v2-navigation-option-vertical-fill"></i><span class="sr-only">더보기</span></button></div>' +
+                              '<div class="store-web-review__body" v-html="r.html.split(\'{dir}\').join(imgDir)"></div>' +
+                            '</div>' +
+                            '<div class="store-web-review__actions"><button type="button" class="store-web-review__reply"><i class="ic-v2-community-reply-line"></i>댓글</button><div><button type="button"><i class="ic-v2-community-thumbs-up-line"></i><span class="sr-only">Helpful</span>0</button><button type="button"><i class="ic-v2-community-thumbs-down-line"></i><span class="sr-only">Not helpful</span>0</button></div></div>' +
+                            '</div>' +
+                          '</li>' +
+                        '</ul>' +
+                        '<button type="button" class="store-web-reviews__more">더보기<i class="ic-v2-control-arrow-down-line"></i></button></div>' +
+                      '</div>' +
+                    '</div>' +
+                    '<div v-else class="store-web-box store-web-empty"><div class="store-web-empty__in"><div>' +
                       '<span class="store-web-empty__icon"><i class="ic-v2-community-thumbs-up-fill"></i></span>' +
                       '<p>아직 상품 평가와 후기가 없어요.<br>상품 이용 후 첫 번째 후기를 남겨보세요!</p>' +
                     '</div></div></div>' +

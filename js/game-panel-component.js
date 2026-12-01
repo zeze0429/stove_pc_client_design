@@ -41,7 +41,8 @@ function gamePanelInfo(id) {
   var g = typeof gameInfo === 'function' ? gameInfo(key) : null;
   if (!g) return null;
   var stove = typeof GAME_DETAIL_DATA !== 'undefined' ? GAME_DETAIL_DATA[key] : null;
-  var store = typeof STORE_DETAIL_DATA !== 'undefined' ? STORE_DETAIL_DATA[key] : null;
+  var store = (typeof STORE_DETAIL_DATA !== 'undefined' && STORE_DETAIL_DATA[key]) ||
+    (typeof STORE_WEB_DETAIL_DATA !== 'undefined' && STORE_WEB_DETAIL_DATA[key]) || null; // 12-01 온스토브 재현 상세(나흘벅)도 스토어게임
   // 12-01 사용자 "스토어게임에서 장바구니 · PC방 무료 플레이는 미노출, 설치 관련만" → 스토어게임도 설치(owned).
   // 직전 = store ? (g.badges.indexOf('multiplay') >= 0 ? 'pcbang' : 'cart') — pcbang · cart 템플릿은 남겨 둠
   var type = stove || store ? 'owned' : null;
