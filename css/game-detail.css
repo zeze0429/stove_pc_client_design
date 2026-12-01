@@ -154,6 +154,34 @@
 }
 :root.game-detail-utility-themed[data-theme="light"] .utility-bar.is-scrolled .utility-bar-pc-cafe__badge--dark { display: block; }
 :root.game-detail-utility-themed[data-theme="light"] .utility-bar.is-scrolled .utility-bar-pc-cafe__badge--light { display: none; }
+/* 12-01 test(<html>.game-detail-utility-themed = test 게임만): 유틸 바 버튼 호버 · 프레스 배경 = 하단 게임 패널 글라스 스타일(css/game-panel.css .game-panel--glass) 그대로.
+   사용자 "유틸영역 호버 영역값 지금 패널스타일(글라스)로 테스트 · 호버 프레스만" — selected · disabled는 원래대로. 굴절(SVG 필터)은 패널 크기 전용 지도라 뺌.
+   프레스 = 글라스 위에 원래 pressed 색 한 겹. 원복 = 이 묶음 삭제 (원래 = utility-bar.css interaction-hover · interaction-pressed 단색) */
+.game-detail-utility-themed :is(.utility-bar-icon-btn, .utility-bar-pc-cafe):not(.is-disabled):not(.is-selected):is(:hover, :active) {
+  isolation: isolate;
+  background: var(--stds-glob-color-black-20); /* 패널 모드 레이어(다크) */
+  -webkit-backdrop-filter: blur(0.8rem) saturate(150%);
+  backdrop-filter: blur(0.8rem) saturate(150%);
+  box-shadow:
+    0 0 0 1px var(--stds-glob-color-black-40),
+    inset 0 1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8),
+    inset 0 -1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8);
+}
+.game-detail-utility-themed :is(.utility-bar-icon-btn, .utility-bar-pc-cafe):not(.is-disabled):not(.is-selected):active {
+  background: linear-gradient(var(--stds-sem-color-interaction-pressed), var(--stds-sem-color-interaction-pressed)), var(--stds-glob-color-black-20);
+}
+.game-detail-utility-themed :is(.utility-bar-icon-btn, .utility-bar-pc-cafe):not(.is-disabled):not(.is-selected):is(:hover, :active)::before,
+.game-detail-utility-themed :is(.utility-bar-icon-btn, .utility-bar-pc-cafe):not(.is-disabled):not(.is-selected):is(:hover, :active)::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+}
+.game-detail-utility-themed :is(.utility-bar-icon-btn, .utility-bar-pc-cafe):not(.is-disabled):not(.is-selected):is(:hover, :active)::before { /* 가장자리 하이라이트 — 패널 ::before와 같은 값 */
+  box-shadow: inset 0 0 1.5px 0.5px var(--stds-glob-color-white-60), inset 0 0 0.6rem 0.1rem var(--stds-glob-color-white-15);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.35) 25%, rgba(0,0,0,.1) 50%, rgba(0,0,0,.3) 100%);
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.35) 25%, rgba(0,0,0,.1) 50%, rgba(0,0,0,.3) 100%);
+}
+.game-detail-utility-themed :is(.utility-bar-icon-btn, .utility-bar-pc-cafe):not(.is-disabled):not(.is-selected):is(:hover, :active)::after { /* 패널 ::after와 같음 — 시안 헥스 */
+  z-index: -1; background: #1a1a1a; opacity: .1; mix-blend-mode: multiply;
+}
 
 /* 유틸리티 바(48) + 40 아래에서 시작 */
 .game-detail__contents { position: relative; padding: calc(8.8rem + var(--utility-notice-h, 0px)) var(--page-gutter) 10rem; } /* 최하단 100 — 라이브러리 · 다운로드 관리 · 이벤트와 같음 (사용자 11-18) */
