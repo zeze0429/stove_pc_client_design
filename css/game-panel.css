@@ -179,7 +179,7 @@
   /* 18차(사용자 12-01 "기존처럼 레이어 두 장으로, 다크는 화이트 8 블랙 8"): 다시 두 겹 — 위 = 테마 레이어 검정 8%, 아래 = Dock 흰 8%(15차 구성).
      라이트는 따로 말이 없어 16차 값(흰 8% 두 겹) 그대로 — 아래 :root[data-theme="light"] 규칙. 17차 값 = 한 겹 다크 black-20 · 라이트 white-20 */
   --game-panel-mode-layer: transparent; /* 19차(12-01 사용자 "더 깨끗하고 컬러가 반영되는 느낌", Siri 입력창 참고): 검정 8% 겹 뺌 — 흰 8% 한 겹만. 직전 = black-8 */
-  --game-panel-base-layer: var(--stds-glob-color-white-8);
+  --game-panel-base-layer: var(--stds-glob-color-black-8); /* 20차(12-01 사용자 "다른데" Siri 비교): 흰 안개 대신 뒤 색을 살짝 어둡게 비춤. 직전 = white-8 */
   background:
     linear-gradient(var(--game-panel-mode-layer), var(--game-panel-mode-layer)),
     var(--game-panel-base-layer);
@@ -199,8 +199,7 @@
   box-shadow:
                                                                      /* 바깥 선은 .game-panel__rim 링으로 (12-01, 방향별 진하기). 거쳐 온 값: 0 0 0 1px black-40 → black-15 */
                                                                      /* 12-01 사용자 "패널 아래 그림자 효과 제거" → 그림자 줄 뺌. 직전 = 0 -1.2rem 2.8rem black-20 (그 전 box-shadow-12 · box-shadow-8) */
-    inset 0 1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8),  /* #161616 더하기 · 위 (그대로) */
-    inset 0 -1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8); /* #161616 더하기 · 아래 (그대로) — 끝. 안쪽 밝은 선은 8차부터 ::before 링으로 */
+    none; /* 20차: 위 · 아래 안쪽 흰 빛(뿌옇게 만듦) 뺌. 직전 = inset 0 ±1.6rem 1.6rem -1.6rem white-8 두 줄 */
 }
 /* Dock 채우기 아래 두 겹 — 콘텐츠(버튼) 밑, 패널 바탕 위 (z-index −1 = 패널 쌓임 안에서 맨 아래) */
 .game-panel.game-panel--glass::before,
@@ -222,9 +221,7 @@
    8차 값: inset 0 0 0 1px white-50 + inset 0 0 4px 1px white-20, 마스크 100% → 가운데 15% → 아래 45% */
 .game-panel.game-panel--glass::before {
   z-index: auto;
-  box-shadow:
-    inset 0 0 1.5px 0.5px var(--stds-glob-color-white-60),
-    inset 0 0 0.6rem 0.1rem var(--stds-glob-color-white-15);
+  box-shadow: none; /* 20차: 안쪽 흰 번짐 뺌(테두리 반사광은 .game-panel__rim). 직전 = inset 0 0 1.5px 0.5px white-60, inset 0 0 0.6rem 0.1rem white-15 + 세로 마스크 */
   -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 25%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.3) 100%);
   mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 25%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.3) 100%);
 }
@@ -267,9 +264,12 @@
   /* 19차(12-01 Siri 참고): 어두운 선 → 밝은 빛 테두리 — 왼쪽 끝 · 위가 가장 밝고(흰 50% · 30%), 아래로 옅어졌다 아래 · 오른쪽 끝에 다시 맺힘(흰 15% · 30%).
      밝은 화면에선 거의 안 보이고 어두운 · 컬러 화면에선 유리 가장자리처럼 빛남.
      직전 값(방향별 어두운 선): 90deg black-25 0 → 투명 5% · 95% → black-15 / 180deg black-6 → black-10 */
+  /* 20차(Siri 비교): 둘레는 흰 10% 은은한 선, 왼쪽 위 · 오른쪽 아래 모서리에만 또렷한 반사광(흰 80% · 60%)이 맺혀 가장자리를 따라 옅어짐.
+     19차 값: 90deg white-50 0 → 투명 6% · 94% → white-30 / 180deg white-30 → white-4 50% → white-15 */
   background:
-    linear-gradient(90deg, var(--stds-glob-color-white-50) 0, transparent 6%, transparent 94%, var(--stds-glob-color-white-30) 100%),
-    linear-gradient(180deg, var(--stds-glob-color-white-30) 0, var(--stds-glob-color-white-4) 50%, var(--stds-glob-color-white-15) 100%);
+    radial-gradient(16rem 6rem at 0 0, var(--stds-glob-color-white-80), transparent),
+    radial-gradient(16rem 6rem at 100% 100%, var(--stds-glob-color-white-60), transparent),
+    linear-gradient(var(--stds-glob-color-white-10), var(--stds-glob-color-white-10));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
