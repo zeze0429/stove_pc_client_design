@@ -156,11 +156,40 @@ function mountStoreWebDetail(selector, key) {
       this.measure();
       this._onResize = function () { self.measure(); };
       window.addEventListener('resize', this._onResize);
+      // 영상 끝남 감지 — 유튜브 embed가 보내는 상태 메시지(playerState 0 = 끝)
+      this._onMessage = function (e) {
+        if (!/youtube\.com$/.test((e.origin || '').replace(/^https?:\/\//, ''))) return;
+        var m; try { m = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (err) { return; }
+        if (!m) return;
+        var ended = (m.event === 'onStateChange' && m.info === 0) || (m.event === 'infoDelivery' && m.info && m.info.playerState === 0);
+        if (!ended || !self.d.cover[self.cover].video) return;
+        // 지금 보이는 영상이 보낸 것만 — 끝남 신호가 onStateChange · infoDelivery로 두 번 와서 다음 영상을 건너뛰던 것 막음
+        var f = self.$el.querySelector('.store-web-cover__slide.is-active iframe');
+        if (f && e.source === f.contentWindow) self.coverNext();
+      };
+      window.addEventListener('message', this._onMessage);
+      this.coverSchedule();
     },
     methods: {
       img: function (file) { return STORE_WEB_DETAIL_DIR + this.d.dir + file; },
       // 12-01 사용자 "영상은 자동재생" → autoplay=1 (음소거라 브라우저가 허용). 직전 = '?mute=1&rel=0'
-      ytSrc: function (id) { return 'https://www.youtube.com/embed/' + id + '?autoplay=1&mute=1&rel=0&playsinline=1'; },
+      // enablejsapi = 끝났는지 알려 받으려고 (다음 슬라이드로)
+      ytSrc: function (id) { return 'https://www.youtube.com/embed/' + id + '?autoplay=1&mute=1&rel=0&playsinline=1&enablejsapi=1&origin=' + encodeURIComponent(location.origin); },
+      ytListen: function (e) {
+        var w = e.target && e.target.contentWindow;
+        if (!w) return;
+        w.postMessage(JSON.stringify({ event: 'listening', id: 'store-web-cover', channel: 'widget' }), '*');
+        w.postMessage(JSON.stringify({ event: 'command', func: 'addEventListener', args: ['onStateChange'], id: 'store-web-cover', channel: 'widget' }), '*');
+      },
+      // 12-01 사용자 "일정 시간 지나면 다음 영상 · 이미지로 계속 롤링" — 웹(IndieProductCoverPlayerScreen) 그대로:
+      // 이미지는 5초(autoplay delay 5000, 버튼 · 썸네일을 눌러도 멈추지 않음) / 영상은 끝까지 재생한 뒤 다음, 마지막 다음은 처음으로
+      coverSchedule: function () {
+        var self = this;
+        clearTimeout(this._coverTimer);
+        if (this.d.cover[this.cover].video) return; // 영상은 끝날 때 넘어감
+        this._coverTimer = setTimeout(function () { self.coverNext(); }, 5000);
+      },
+      coverNext: function () { this.coverGo(this.cover === this.d.cover.length - 1 ? 0 : this.cover + 1); },
       visibleThumbs: function () {
         var el = this.$refs.thumbs;
         return el && el.clientWidth > 500 ? 5 : 4; // 썸네일 칸 100 + 사이 12 → 442 = 4칸, 554 = 5칸
@@ -177,6 +206,7 @@ function mountStoreWebDetail(selector, key) {
       coverGo: function (i) {
         this.cover = Math.max(0, Math.min(this.d.cover.length - 1, i));
         this.keepThumb();
+        this.coverSchedule();
       },
       keepThumb: function () {
         var n = this.visibleThumbs();
@@ -202,7 +232,11 @@ function mountStoreWebDetail(selector, key) {
         return 0.6667;
       },
     },
-    beforeUnmount: function () { window.removeEventListener('resize', this._onResize); },
+    beforeUnmount: function () {
+      window.removeEventListener('resize', this._onResize);
+      window.removeEventListener('message', this._onMessage);
+      clearTimeout(this._coverTimer);
+    },
     template:
       '<div class="store-web-detail">' +
         '<store-nav-bar class="store-web-detail__nav" :selected="null" overlay></store-nav-bar>' +
@@ -218,7 +252,7 @@ function mountStoreWebDetail(selector, key) {
               '<div class="store-web-cover">' +
                 '<div class="store-web-cover__main">' +
                   '<div v-for="(c, i) in d.cover" :key="i" class="store-web-cover__slide" :class="{ \'is-active\': i === cover }">' +
-                    '<iframe v-if="c.video && i === cover" :src="ytSrc(c.video)" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>' +
+                    '<iframe v-if="c.video && i === cover" :src="ytSrc(c.video)" @load="ytListen" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>' +
                     '<img v-else-if="c.src" :src="img(c.src)" alt="" />' +
                   '</div>' +
                 '</div>' +
