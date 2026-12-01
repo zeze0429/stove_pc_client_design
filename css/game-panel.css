@@ -239,6 +239,7 @@
   background:
     linear-gradient(0deg, var(--stds-glob-color-black-30) 0, var(--stds-glob-color-black-30) 1.6rem, transparent),
     linear-gradient(0deg, var(--game-panel-theme) 0, var(--game-panel-theme) 1.6rem, transparent);
+  opacity: 0.9; /* 12-01 사용자 "패널 아래 그라디언트 투명도를 90으로" — 직전 = 100%(opacity 없음) */
   pointer-events: none;
 }
 .game-panel__glass-svg { position: absolute; width: 0; height: 0; overflow: hidden; }
