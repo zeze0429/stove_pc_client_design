@@ -161,8 +161,7 @@
 .game-detail-utility-themed :is(.utility-bar-icon-btn, .utility-bar-pc-cafe, .utility-bar-profile):not(.is-disabled):not(.is-selected):is(:hover, :active) {
   isolation: isolate;
   background: var(--stds-glob-color-black-20); /* 패널 모드 레이어(다크) */
-  -webkit-backdrop-filter: blur(0.8rem) saturate(150%);
-  backdrop-filter: blur(0.8rem) saturate(150%);
+  /* 12-01 흐림은 ::after로 옮김 — 버튼 자체에 backdrop-filter가 있으면 안쪽 ::before(배경색 하이라이트)가 버튼 뒤 화면을 못 봄. 직전 = 여기 blur(0.8rem) saturate(150%) */
   box-shadow:
     0 0 0 1px var(--stds-glob-color-black-40),
     inset 0 1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8),
@@ -178,13 +177,23 @@
 .game-detail-utility-themed :is(.utility-bar-icon-btn, .utility-bar-pc-cafe, .utility-bar-profile):not(.is-disabled):not(.is-selected):is(:hover, :active)::after {
   content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
 }
-.game-detail-utility-themed :is(.utility-bar-icon-btn, .utility-bar-pc-cafe, .utility-bar-profile):not(.is-disabled):not(.is-selected):is(:hover, :active)::before { /* 가장자리 하이라이트 — 패널 ::before와 같은 값 */
-  box-shadow: inset 0 0 1.5px 0.5px var(--stds-glob-color-white-60), inset 0 0 0.6rem 0.1rem var(--stds-glob-color-white-15);
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.35) 25%, rgba(0,0,0,.1) 50%, rgba(0,0,0,.3) 100%);
-  mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.35) 25%, rgba(0,0,0,.1) 50%, rgba(0,0,0,.3) 100%);
+.game-detail-utility-themed :is(.utility-bar-icon-btn, .utility-bar-pc-cafe, .utility-bar-profile):not(.is-disabled):not(.is-selected):is(:hover, :active)::before {
+  /* 12-01 사용자 "유틸 버튼 영역도 같은 값으로" — 하단 글라스 패널의 배경색 하이라이트(.game-panel-edge)와 같은 값: 흰 칠 대신 뒤를 밝기 180% · 채도 250%.
+     모양 = 모서리를 따라 도는 1px 링(버튼이 작아 패널처럼 양끝을 지우면 다 사라짐) × 세로 세기(위 100% → 아래 30%, 직전 흰 하이라이트 마스크 그대로).
+     직전 = box-shadow inset 0 0 1.5px 0.5px white-60, inset 0 0 0.6rem 0.1rem white-15 + 세로 마스크 */
+  padding: 1px;
+  -webkit-backdrop-filter: brightness(1.8) saturate(250%);
+  backdrop-filter: brightness(1.8) saturate(250%);
+  -webkit-mask: linear-gradient(180deg, #000 0%, rgba(0,0,0,.35) 25%, rgba(0,0,0,.1) 50%, rgba(0,0,0,.3) 100%), linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: source-in, xor;
+  mask: linear-gradient(180deg, #000 0%, rgba(0,0,0,.35) 25%, rgba(0,0,0,.1) 50%, rgba(0,0,0,.3) 100%) intersect, linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
-.game-detail-utility-themed :is(.utility-bar-icon-btn, .utility-bar-pc-cafe, .utility-bar-profile):not(.is-disabled):not(.is-selected):is(:hover, :active)::after { /* 패널 ::after와 같음 — 시안 헥스 */
-  z-index: -1; background: #1a1a1a; opacity: .1; mix-blend-mode: multiply;
+.game-detail-utility-themed :is(.utility-bar-icon-btn, .utility-bar-pc-cafe, .utility-bar-profile):not(.is-disabled):not(.is-selected):is(:hover, :active)::after {
+  /* 패널의 흐림 + 곱하기 막을 한 층에 — 흐림 · 채도 = 원래 버튼 값, 곱하기 #1a1a1a 10% = 밝기 91%(0.9 + 0.1 × 26/255, 같은 결과).
+     직전 = 버튼 자체 backdrop-filter + 이 층 background #1a1a1a · opacity .1 · mix-blend-mode multiply */
+  z-index: -1;
+  -webkit-backdrop-filter: blur(0.8rem) saturate(150%) brightness(0.91);
+  backdrop-filter: blur(0.8rem) saturate(150%) brightness(0.91);
 }
 
 /* 유틸리티 바(48) + 40 아래에서 시작 */
