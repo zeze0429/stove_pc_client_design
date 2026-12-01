@@ -250,8 +250,16 @@
   box-shadow:
     inset 0 0 1.5px 0.5px var(--stds-glob-color-white-60),
     inset 0 0 0.6rem 0.1rem var(--stds-glob-color-white-15);
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 25%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.3) 100%);
-  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 25%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.3) 100%);
+  /* 12-01 사용자 "흰 하이라이트가 코너까지 가지 말고 위 · 아래로만" → 가로 마스크를 곱함: 양끝 2rem(모서리 곡선 20)까지 0 → 4rem에서 100%.
+     직전 = 세로 마스크만 (모서리를 돌아 양끝까지 이어짐) */
+  -webkit-mask-image:
+    linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 25%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.3) 100%),
+    linear-gradient(90deg, transparent 0, transparent 2rem, #000 4rem, #000 calc(100% - 4rem), transparent calc(100% - 2rem), transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 25%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.3) 100%),
+    linear-gradient(90deg, transparent 0, transparent 2rem, #000 4rem, #000 calc(100% - 4rem), transparent calc(100% - 2rem), transparent 100%);
+  mask-composite: intersect;
 }
 :root[data-theme="light"] .game-panel.game-panel--glass { --game-panel-mode-layer: var(--stds-glob-color-white-8); --game-panel-base-layer: var(--stds-glob-color-white-8); } /* 18차 라이트: 흰 8% 두 겹(16차 값). 17차 = white-20 한 겹 */
 .game-panel.game-panel--glass::after { background: #1a1a1a; opacity: 0.1; mix-blend-mode: multiply; }
