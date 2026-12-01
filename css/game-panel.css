@@ -196,7 +196,7 @@
      0.5px 외곽선은 1배 화면에서 반투명 1px로 나와 거의 안 보임 → Figma처럼 또렷한 1px 두 줄(어두운 바깥 · 밝은 안쪽) + 아래로 번지는 빛 2px로 바꿈.
      6차 값: 외곽 0 0 0 0.5px black-25 / 안쪽 0 ±2.5px 1.5px −2.5px white-50 */
   box-shadow:
-    0 0 0 1px var(--stds-glob-color-black-15),                      /* 바깥 선 1px — 12-01 사용자 "밝은 화면에선 거의 안 띄게, 자연스럽게"(애플 참고) → 검정 40% → 15%. 직전 = black-40 (Dock 0.5 · 25% linear burn) */
+                                                                     /* 바깥 선은 .game-panel__rim 링으로 (12-01, 방향별 진하기). 거쳐 온 값: 0 0 0 1px black-40 → black-15 */
                                                                      /* 12-01 사용자 "패널 아래 그림자 효과 제거" → 그림자 줄 뺌. 직전 = 0 -1.2rem 2.8rem black-20 (그 전 box-shadow-12 · box-shadow-8) */
     inset 0 1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8),  /* #161616 더하기 · 위 (그대로) */
     inset 0 -1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8); /* #161616 더하기 · 아래 (그대로) — 끝. 안쪽 밝은 선은 8차부터 ::before 링으로 */
@@ -255,6 +255,22 @@
 }
 /* 12-01 스토어게임(테마 색 없음) — 페이드 = 페이지 바탕 그대로, 검정 30% 레이어 없음 (사용자 "블랙 레이어 제거"). 직전 = 검정 30% + background-variant-1 */
 .game-panel-fade.game-panel-fade--page { background: var(--stds-sem-color-background-variant-1); }
+/* 12-01 바깥 테두리 링 1px — 한 색 선 대신 방향마다 진하기가 다름 (사용자 "단순히 블랙 15가 아니라 왼쪽 · 오른쪽 · 위 · 아래 진하기가 달라", 애플 글라스 참고)
+   위 = 가장 옅게(검정 6%, 안쪽 밝은 링이 있는 쪽) → 아래 검정 10%, 왼쪽 끝 검정 25% · 오른쪽 끝 검정 15% 가 더해짐(빛이 왼쪽 위에서 오는 느낌).
+   그리는 법: 패널보다 1px 큰 상자에 그라데이션 두 겹을 깔고 안쪽(content-box)을 마스크로 뚫어 1px 링만 남김 */
+.game-panel__rim {
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: calc(var(--stds-glob-border-radius-3xl) + 1px);
+  background:
+    linear-gradient(90deg, var(--stds-glob-color-black-25) 0, transparent 5%, transparent 95%, var(--stds-glob-color-black-15) 100%),
+    linear-gradient(180deg, var(--stds-glob-color-black-6) 0, var(--stds-glob-color-black-10) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
 .game-panel__glass-svg { position: absolute; width: 0; height: 0; overflow: hidden; }
 :root[data-theme="light"] .game-panel.game-panel--glass:not([data-theme="dark"]) {
   /* 4차 라이트: 버튼 바탕은 흰 투명도(바탕보다 밝은 회색이라), 글자는 검정 투명도 */
