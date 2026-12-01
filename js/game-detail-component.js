@@ -315,6 +315,7 @@ var GAME_DETAIL_TEST_LAYOUT = {
   titleBadgesAbove: true, // 뱃지(NEW · UPDATE · 점검)를 게임명 오른쪽 → 위 줄로 ("옆에 붙은 뉴, 업데이트 뱃지는 위로") = 게임명 줄 --inline 빼기(11-23 전 원래 배치)
 };
 GAME_DETAIL_DATA['lostark-test'] = Object.assign({}, GAME_DETAIL_DATA.lostark, GAME_DETAIL_TEST_LAYOUT, {
+  couponFit: true, // 12-01 사용자 "1280 프레임에서 좌측 배너 끝 = 쿠폰 끝" — 쿠폰 높이 100 → 107(.game-detail-coupon--fit). test만, 원복 = 이 줄 삭제
   thumbnailBannerHidden: true, // 11-30 사용자 "로스트아크의 썸네일 배너는 숨겨줘" — test만(원본 lostark는 그대로). 줄만 지우면 다시 보임
   // 11-27 배경 = 로스트아크 공식 Artwork(lostark.game.onstove.com/Artwork?page=1 '카다룸 제도' 2026.03.18) 원본 3840×2160 다운로드 파일명 그대로.
   //   하단 위주로 자름(사용자 "이미지 하단위주로 잘라") — 위 640(하늘 · 오른쪽 위 SEASON3 로고) · 아래 75(© Smilegate 글자) 제거 → 3840×1445. 원복 = 이 줄 삭제
@@ -893,7 +894,7 @@ function mountGameDetail(selector, gameId) {
               '</section>' +
 
               // 16 쿠폰 (MD — 티켓 모양 + 로고 탭 + NEW 리본) — 로스트아크 한정
-              '<a v-if="d.coupon && rv(\'coupon\')" :style="rs(\'coupon\')" class="game-detail-coupon" href="#" @click.prevent>' +
+              '<a v-if="d.coupon && rv(\'coupon\')" :style="rs(\'coupon\')" class="game-detail-coupon" :class="{ \'game-detail-coupon--fit\': d.couponFit }" href="#" @click.prevent>' +
                 '<span class="game-detail-coupon__ticket" :style="couponMask"><img :src="img(\'right-md-img.png\')" alt="" /></span>' +
                 '<span class="game-detail-coupon__border"><span class="game-detail-coupon__border-start" :style="{ backgroundImage: \'url(\' + img(\'right-md-border.svg\') + \')\' }"></span></span>' +
                 '<span class="game-detail-coupon__title stds-title8 fw-bold">{{ d.coupon.title }}</span>' +

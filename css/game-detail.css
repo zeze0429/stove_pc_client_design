@@ -753,6 +753,14 @@
   opacity: 0.28; /* 묶음 0.4 × 그림 0.7 */
   transform: translate(-50%, -50%) rotate(-90deg);
 }
+/* 12-01 test(데이터 couponFit, LOST ARK(test)): 1280 프레임에서 쿠폰 아래 = 왼쪽 배너 이미지 아래(604)가 되게 높이 100 → 107 (사용자).
+   이미지는 cover로 비율 유지한 채 커짐, 로고는 가운데 그대로(50% · 50%). 티켓 홈 · 테두리 · 탭 svg는 높이만 늘어남(preserveAspectRatio none). 원복 = 이 묶음 삭제 */
+.game-detail-coupon--fit,
+.game-detail-coupon--fit .game-detail-coupon__ticket,
+.game-detail-coupon--fit .game-detail-coupon__border,
+.game-detail-coupon--fit .game-detail-coupon__tab { height: 10.7rem; }
+.game-detail-coupon--fit .game-detail-coupon__ticket { -webkit-mask-size: 27.3rem 100%, calc(100% - 4rem) 100%; mask-size: 27.3rem 100%, calc(100% - 4rem) 100%; }
+.game-detail-coupon--fit .game-detail-coupon__border-start { background-size: 27.3rem 100%; }
 .game-detail-coupon__new {
   position: absolute;
   right: 6.1rem; /* 시안 MD · LG 모두 카드 오른쪽에서 61 */
