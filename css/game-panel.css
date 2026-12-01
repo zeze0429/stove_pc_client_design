@@ -197,7 +197,7 @@
      6차 값: 외곽 0 0 0 0.5px black-25 / 안쪽 0 ±2.5px 1.5px −2.5px white-50 */
   box-shadow:
     0 0 0 1px var(--stds-glob-color-black-40),                      /* 바깥 어두운 선 1px (Dock 0.5 · 25% linear burn) */
-    var(--stds-glob-box-shadow-8),                                   /* 12-01 사용자 "하단에 그림자, 살짝 떨어져 보이게" — 0 8 24 black-15. 원복 = 이 줄 삭제 */
+    var(--stds-glob-box-shadow-12),                                  /* 12-01 사용자 "하단에 그림자, 살짝 떨어져 보이게" → "더 진하게" = 0 12 28 black-20 (직전 box-shadow-8 = 0 8 24 black-15). 원복 = 이 줄 삭제 */
     inset 0 1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8),  /* #161616 더하기 · 위 (그대로) */
     inset 0 -1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8); /* #161616 더하기 · 아래 (그대로) — 끝. 안쪽 밝은 선은 8차부터 ::before 링으로 */
 }
