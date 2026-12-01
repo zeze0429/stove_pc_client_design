@@ -37,6 +37,10 @@
   backdrop-filter: blur(0.8rem) saturate(150%);
   /* 12-01 사용자 "패널 상단 라인 제거, 면으로만" → 위 1px 빛 선 뺌. 직전 = inset 0 1px 0 white-10 (라이트 white-60) */
 }
+/* 12-01 사용자 "이것도 해줘야지" — 게임명 · 즐겨찾기도 테스트 글라스와 같은 흰 투명도(다크 · 라이트 같음) */
+.game-panel:not(.game-panel--glass) .game-panel__name { color: var(--stds-glob-color-white-90); } /* 테스트 = white-90 (직전 on-surface-elevation-1 테마색) */
+.game-panel:not(.game-panel--glass) .game-panel__favorite,
+:root[data-theme="light"] .game-panel:not(.game-panel--glass) .game-panel__title .game-panel__favorite { background: var(--game-panel-btn-bg); color: var(--stds-glob-color-white-20); } /* 바탕 white-10 · 별 white-20 (테스트와 같음) */
 .game-panel:not(.game-panel--glass) .game-panel__actions .stds-button-tertiary {
   --stds-sem-color-neutral-variant-2: var(--game-panel-btn-bg);
   --stds-sem-color-neutral-variant-2-hover: var(--game-panel-btn-bg-hover);
@@ -78,7 +82,7 @@
   color: var(--stds-glob-color-white-20); /* 시안 별 = 흰 20% (즐겨찾기 안 한 상태) — 흰 20%에 맞는 시멘틱이 없어 라이트는 검정 20% (아래) */
   cursor: pointer;
 }
-.game-panel__favorite i { font-size: 1.6rem; }
+.game-panel__favorite i { font-size: 1.6rem; transform: translateY(-1px); } /* 12-01 시각 보정(사용자 "별이 내려와 보여") — 별 꼭짓점 원의 중심이 아이콘 칸 가운데보다 약 1px 아래(글리프 실측: 16px에서 9.0 vs 8) → 1px 올림 */
 :root[data-theme="light"] .game-panel:not([data-theme="dark"]) .game-panel__favorite { color: var(--stds-glob-color-black-20); }
 .game-panel__name {
   flex: 1 1 0;
