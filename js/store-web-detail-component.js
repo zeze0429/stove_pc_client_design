@@ -159,7 +159,8 @@ function mountStoreWebDetail(selector, key) {
     },
     methods: {
       img: function (file) { return STORE_WEB_DETAIL_DIR + this.d.dir + file; },
-      ytSrc: function (id) { return 'https://www.youtube.com/embed/' + id + '?mute=1&rel=0'; },
+      // 12-01 사용자 "영상은 자동재생" → autoplay=1 (음소거라 브라우저가 허용). 직전 = '?mute=1&rel=0'
+      ytSrc: function (id) { return 'https://www.youtube.com/embed/' + id + '?autoplay=1&mute=1&rel=0&playsinline=1'; },
       visibleThumbs: function () {
         var el = this.$refs.thumbs;
         return el && el.clientWidth > 500 ? 5 : 4; // 썸네일 칸 100 + 사이 12 → 442 = 4칸, 554 = 5칸
