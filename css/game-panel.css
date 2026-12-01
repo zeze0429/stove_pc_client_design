@@ -275,15 +275,16 @@
   z-index: 31;
   border-radius: var(--stds-glob-border-radius-3xl);
   pointer-events: none;
-  -webkit-backdrop-filter: brightness(2.2) saturate(250%);
-  backdrop-filter: brightness(2.2) saturate(250%);
+  /* 12-01 사용자 "조금 약하게, 두께도 더 얇게": 밝기 2.2 → 1.8, 선 = 가장자리에서 바로 옅어져 4px에서 0 (직전 1px 또렷 → 7px 번짐) */
+  -webkit-backdrop-filter: brightness(1.8) saturate(250%);
+  backdrop-filter: brightness(1.8) saturate(250%);
   -webkit-mask-image:
-    linear-gradient(180deg, #000 0, #000 1px, rgba(0, 0, 0, 0.4) 2px, rgba(0, 0, 0, 0.15) 4px, transparent 7px, transparent calc(100% - 7px), rgba(0, 0, 0, 0.15) calc(100% - 4px), rgba(0, 0, 0, 0.4) calc(100% - 2px), #000 calc(100% - 1px), #000 100%),
+    linear-gradient(180deg, #000 0, rgba(0, 0, 0, 0.35) 1px, rgba(0, 0, 0, 0.1) 2.5px, transparent 4px, transparent calc(100% - 4px), rgba(0, 0, 0, 0.1) calc(100% - 2.5px), rgba(0, 0, 0, 0.35) calc(100% - 1px), #000 100%),
     linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 25%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.3) 100%),
     linear-gradient(90deg, transparent 0, transparent 2rem, #000 4rem, #000 calc(100% - 4rem), transparent calc(100% - 2rem), transparent 100%);
   -webkit-mask-composite: source-in, source-in;
   mask-image:
-    linear-gradient(180deg, #000 0, #000 1px, rgba(0, 0, 0, 0.4) 2px, rgba(0, 0, 0, 0.15) 4px, transparent 7px, transparent calc(100% - 7px), rgba(0, 0, 0, 0.15) calc(100% - 4px), rgba(0, 0, 0, 0.4) calc(100% - 2px), #000 calc(100% - 1px), #000 100%),
+    linear-gradient(180deg, #000 0, rgba(0, 0, 0, 0.35) 1px, rgba(0, 0, 0, 0.1) 2.5px, transparent 4px, transparent calc(100% - 4px), rgba(0, 0, 0, 0.1) calc(100% - 2.5px), rgba(0, 0, 0, 0.35) calc(100% - 1px), #000 100%),
     linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 25%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.3) 100%),
     linear-gradient(90deg, transparent 0, transparent 2rem, #000 4rem, #000 calc(100% - 4rem), transparent calc(100% - 2rem), transparent 100%);
   mask-composite: intersect, intersect;
