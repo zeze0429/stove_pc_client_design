@@ -19,17 +19,20 @@ var GAME_PANEL_INSTALL_SIZE = '504.64MB'; // 설치 툴팁 용량 — 시안 값
 
 // 글라스 굴절 맵 — 패널 크기 그대로의 변위 지도(SVG). 빨강 = 가로, 초록 = 세로 밀기(128 = 그대로).
 // 가장자리 30 안에서만(Apple Dock depth 30) 안쪽으로 당겨 뒤 그림이 렌즈처럼 휘어 보이게(애플 Liquid Glass 흉내). 크롬 계열만 적용(backdrop-filter url).
-function gamePanelGlassMap(w, h) {
+// topOnly(12-01 기존 게임 바): 바닥 · 양옆이 화면 끝에 붙어 있어 그쪽 굴절은 당겨 올 화면이 없어 흐림이 약해짐(사용자 "패널 하단에도 블러") → 위 가장자리만 굴절
+function gamePanelGlassMap(w, h, topOnly) {
   var e = Math.min(30, h / 2); // 굴절 폭 = Apple Dock Glass depth 30 (4차 40 · 3차 28)
-  function stops(len, ch) {
+  function stops(len, ch, startOnly) {
     var c = function (v) { return ch === 'r' ? 'rgb(' + v + ',0,0)' : 'rgb(0,' + v + ',0)'; };
     var a = e / len;
+    if (startOnly === 'none') return '<stop offset="0" stop-color="' + c(128) + '"/><stop offset="1" stop-color="' + c(128) + '"/>'; // 밀지 않음
+    if (startOnly) return '<stop offset="0" stop-color="' + c(255) + '"/><stop offset="' + (a * 0.35) + '" stop-color="' + c(196) + '"/><stop offset="' + a + '" stop-color="' + c(128) + '"/><stop offset="1" stop-color="' + c(128) + '"/>';
     return '<stop offset="0" stop-color="' + c(255) + '"/><stop offset="' + (a * 0.35) + '" stop-color="' + c(196) + '"/><stop offset="' + a + '" stop-color="' + c(128) + '"/>' +
       '<stop offset="' + (1 - a) + '" stop-color="' + c(128) + '"/><stop offset="' + (1 - a * 0.35) + '" stop-color="' + c(60) + '"/><stop offset="1" stop-color="' + c(0) + '"/>';
   }
   var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '"><defs>' +
-    '<linearGradient id="x" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="' + w + '" y2="0">' + stops(w, 'r') + '</linearGradient>' +
-    '<linearGradient id="y" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="' + h + '">' + stops(h, 'g') + '</linearGradient></defs>' +
+    '<linearGradient id="x" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="' + w + '" y2="0">' + stops(w, 'r', topOnly ? 'none' : false) + '</linearGradient>' +
+    '<linearGradient id="y" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="' + h + '">' + stops(h, 'g', topOnly) + '</linearGradient></defs>' +
     '<rect width="100%" height="100%" fill="url(#x)"/><rect width="100%" height="100%" fill="url(#y)" style="mix-blend-mode:screen"/></svg>';
   return 'data:image/svg+xml,' + encodeURIComponent(svg);
 }
@@ -68,7 +71,7 @@ var GamePanel = {
   computed: {
     p: function () { return gamePanelInfo(this.gameId); },
     glass: function () { return !!(this.p && this.p.glass); },
-    glassMap: function () { return this.glassW ? gamePanelGlassMap(this.glassW, this.glassH) : ''; },
+    glassMap: function () { return this.glassW ? gamePanelGlassMap(this.glassW, this.glassH, !this.glass) : ''; }, // 기존 게임 바 = 위 가장자리만 굴절
   },
   mounted: function () {
     var self = this;
