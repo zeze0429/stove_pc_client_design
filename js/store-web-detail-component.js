@@ -208,7 +208,12 @@ function mountStoreWebDetail(selector, key) {
         var main = this._scroller, crumb = this.$refs.crumb;
         if (!main || !crumb) return;
         var top = main.getBoundingClientRect().top, c = crumb.getBoundingClientRect();
-        this.anchorFixed = c.height > 0 && c.bottom - top <= this.gnbHeight();
+        // 12-01 사용자 "나타나는 시점 다시" — 웹은 머리 바탕이 꽉 차서 머리 아래끝 기준이지만, 클라이언트 스토어 네비는 알약(52) 아래 8이 비어
+        // 위치 표시줄이 그 틈으로 보이는데 탭이 먼저 떴음 → 위치 표시줄이 알약 뒤로 다 숨었을 때(알약 아래끝 = 머리 - 8) 보이게. 네비가 숨으면 유틸리티 바 아래끝.
+        // 직전 = c.bottom - top <= this.gnbHeight()
+        var nav = this.$el.querySelector('.store-nav');
+        var edge = nav && !nav.classList.contains('is-hidden') ? this.gnbHeight() - 8 : this.gnbHeight();
+        this.anchorFixed = c.height > 0 && c.bottom - top <= edge;
         var notice = parseFloat(getComputedStyle(this.$el).getPropertyValue('--utility-notice-h')) || 0;
         var line = 48 + notice + 68 + 40 + 20 + 2; // 웹: 머리 최대 높이 + 탭 40 + 섹션 사이 20 + 2
         if (main.scrollHeight - main.scrollTop - main.clientHeight <= 2) { this.anchorActive = this.anchorTabs[this.anchorTabs.length - 1].key; return; }
