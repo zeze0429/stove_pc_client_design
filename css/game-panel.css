@@ -244,7 +244,7 @@
     var(--game-panel-theme);
   -webkit-mask-image: linear-gradient(0deg, #000 0, #000 1.6rem, rgba(0,0,0,.92) 2.8rem, rgba(0,0,0,.75) 4.2rem, rgba(0,0,0,.52) 5.6rem, rgba(0,0,0,.28) 7rem, rgba(0,0,0,.1) 8.4rem, transparent 10rem);
   mask-image: linear-gradient(0deg, #000 0, #000 1.6rem, rgba(0,0,0,.92) 2.8rem, rgba(0,0,0,.75) 4.2rem, rgba(0,0,0,.52) 5.6rem, rgba(0,0,0,.28) 7rem, rgba(0,0,0,.1) 8.4rem, transparent 10rem);
-  opacity: 0.9; /* 12-01 사용자 "패널 아래 그라디언트 투명도를 90으로" — 직전 = 100%(opacity 없음) */
+  /* opacity 0.9 → 다시 100%(12-01 사용자 "패널 아래 여백 투명도 다시 100으로"). 그 사이 값 = opacity: 0.9 */
   pointer-events: none;
 }
 .game-panel__glass-svg { position: absolute; width: 0; height: 0; overflow: hidden; }
