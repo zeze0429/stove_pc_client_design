@@ -42,13 +42,15 @@ function gamePanelInfo(id) {
   if (!g) return null;
   var stove = typeof GAME_DETAIL_DATA !== 'undefined' ? GAME_DETAIL_DATA[key] : null;
   var store = typeof STORE_DETAIL_DATA !== 'undefined' ? STORE_DETAIL_DATA[key] : null;
-  var type = stove ? 'owned' : store ? (g.badges.indexOf('multiplay') >= 0 ? 'pcbang' : 'cart') : null;
+  // 12-01 사용자 "스토어게임에서 장바구니 · PC방 무료 플레이는 미노출, 설치 관련만" → 스토어게임도 설치(owned).
+  // 직전 = store ? (g.badges.indexOf('multiplay') >= 0 ? 'pcbang' : 'cart') — pcbang · cart 템플릿은 남겨 둠
+  var type = stove || store ? 'owned' : null;
   if (!type) return null;
   return {
     type: type,
     name: g.name,
     thumb: g.thumb,
-    link: type === 'owned' && g.badges.indexOf('link') >= 0,
+    link: !!stove && g.badges.indexOf('link') >= 0, // 링크 ON은 스토브게임만 (12-01 스토어게임 설치로 바뀌며)
     glass: GAME_PANEL_GLASS && !!((stove && stove.glassPanel) || (store && store.glassPanel)), // 12-01 스토어게임(PC방 무료 플레이 패널)도 데이터 glassPanel로 켬
     theme: (stove && stove.backgroundGradient) || null, // 게임 테마 색 — 글라스 패널 밑 그라데이션(.game-panel-fade)
     installSize: (stove && stove.installSize) || GAME_PANEL_INSTALL_SIZE,
