@@ -247,9 +247,10 @@
    8차 값: inset 0 0 0 1px white-50 + inset 0 0 4px 1px white-20, 마스크 100% → 가운데 15% → 아래 45% */
 .game-panel.game-panel--glass::before {
   z-index: auto;
+  /* 12-01 흰 칠 꺼 둠 → 같은 모양의 빛을 .game-panel-edge(배경색을 밝게 · 진하게)가 그림. 원복 = 아래 box-shadow 주석 풀고 .game-panel-edge 지우기
   box-shadow:
     inset 0 0 1.5px 0.5px var(--stds-glob-color-white-60),
-    inset 0 0 0.6rem 0.1rem var(--stds-glob-color-white-15);
+    inset 0 0 0.6rem 0.1rem var(--stds-glob-color-white-15); */
   /* 12-01 사용자 "흰 하이라이트가 코너까지 가지 말고 위 · 아래로만" → 가로 마스크를 곱함: 양끝 2rem(모서리 곡선 20)까지 0 → 4rem에서 100%.
      직전 = 세로 마스크만 (모서리를 돌아 양끝까지 이어짐) */
   -webkit-mask-image:
@@ -260,6 +261,32 @@
     linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 25%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.3) 100%),
     linear-gradient(90deg, transparent 0, transparent 2rem, #000 4rem, #000 calc(100% - 4rem), transparent calc(100% - 2rem), transparent 100%);
   mask-composite: intersect;
+}
+/* 12-01 가장자리 빛(사용자 "보라 색면 위에 하이라이트가 닿으면 채도 높은 보랏빛이 나오길") — 패널과 같은 자리 · 크기로 패널 위(31)에 겹친 층.
+   흰색을 칠하지 않고 뒤(흐려진 패널 + 배경)를 밝기 · 채도만 끌어올림 → 보라 위에선 밝은 보랏빛, 회색 위에선 밝은 회색 선.
+   모양 = 직전 흰 하이라이트와 같음: 가장자리 1px 또렷 → 안쪽 7px까지 번짐 × 세로 세기(위 100% → 아래 30%) × 양끝 모서리 2rem까지 0 · 4rem부터 100%.
+   직전 시험(7c346dc, 되돌림) = 넓은 띠 0.8rem · 밝기 135% · 채도 180% — 너무 흐려 선으로 안 보였음 */
+.game-panel-edge {
+  position: absolute;
+  left: calc(24rem + 4rem);
+  right: 4rem;
+  bottom: 1.6rem;
+  height: 8.4rem;
+  z-index: 31;
+  border-radius: var(--stds-glob-border-radius-3xl);
+  pointer-events: none;
+  -webkit-backdrop-filter: brightness(2.2) saturate(250%);
+  backdrop-filter: brightness(2.2) saturate(250%);
+  -webkit-mask-image:
+    linear-gradient(180deg, #000 0, #000 1px, rgba(0, 0, 0, 0.4) 2px, rgba(0, 0, 0, 0.15) 4px, transparent 7px, transparent calc(100% - 7px), rgba(0, 0, 0, 0.15) calc(100% - 4px), rgba(0, 0, 0, 0.4) calc(100% - 2px), #000 calc(100% - 1px), #000 100%),
+    linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 25%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.3) 100%),
+    linear-gradient(90deg, transparent 0, transparent 2rem, #000 4rem, #000 calc(100% - 4rem), transparent calc(100% - 2rem), transparent 100%);
+  -webkit-mask-composite: source-in, source-in;
+  mask-image:
+    linear-gradient(180deg, #000 0, #000 1px, rgba(0, 0, 0, 0.4) 2px, rgba(0, 0, 0, 0.15) 4px, transparent 7px, transparent calc(100% - 7px), rgba(0, 0, 0, 0.15) calc(100% - 4px), rgba(0, 0, 0, 0.4) calc(100% - 2px), #000 calc(100% - 1px), #000 100%),
+    linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 25%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.3) 100%),
+    linear-gradient(90deg, transparent 0, transparent 2rem, #000 4rem, #000 calc(100% - 4rem), transparent calc(100% - 2rem), transparent 100%);
+  mask-composite: intersect, intersect;
 }
 :root[data-theme="light"] .game-panel.game-panel--glass { --game-panel-mode-layer: var(--stds-glob-color-white-8); --game-panel-base-layer: var(--stds-glob-color-white-8); } /* 18차 라이트: 흰 8% 두 겹(16차 값). 17차 = white-20 한 겹 */
 .game-panel.game-panel--glass::after { background: #1a1a1a; opacity: 0.1; mix-blend-mode: multiply; }

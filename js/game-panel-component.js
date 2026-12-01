@@ -138,7 +138,10 @@ var GamePanel = {
           '<button class="stds-button stds-button-tertiary is-icon-only game-panel__setting" type="button" aria-label="게임 설정"><i class="ic-v2-navigation-setting-fill"></i></button>' +
         '</template>' +
       '</div>' +
-    '</div>',
+    '</div>' +
+    // 12-01 가장자리 빛(사용자 "보라 색면 위에 하이라이트가 닿으면 채도 높은 보랏빛") — 흰 하이라이트 선과 같은 모양 · 자리에서 흰색 대신 뒤를 밝게 · 진하게.
+    // 패널 안에 두면 패널 뒤 배경을 못 봄(패널 자체가 뒤 흐림을 가져서) → 패널 바깥 형제로 겹침 (css/game-panel.css .game-panel-edge)
+    '<div v-if="p && glass" class="game-panel-edge" aria-hidden="true"></div>',
 };
 
 function mountGamePanel(selector, gameId) {
