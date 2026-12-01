@@ -234,10 +234,10 @@
   background: var(--stds-sem-color-neutral-variant-2); color: var(--stds-sem-color-on-surface-elevation-2); cursor: pointer;
 }
 .store-web-rec__btns i { font-size: 1.6rem; }
-@media (hover: hover) { .store-web-rec__btns button:hover { background: var(--stds-sem-color-neutral-variant-2-hover); } }
-.store-web-rec__btns button:active { background: var(--stds-sem-color-neutral-variant-2-pressed); }
-:root[data-theme="light"] .store-web-rec__btns button { overflow: hidden; }
-:root[data-theme="light"] .store-web-rec__btns button::before { content: ''; position: absolute; inset: 0; z-index: 99; background: var(--stds-sem-color-inverse-elevation-5); } /* 웹 inds-btn-light-add-layer */
+@media (hover: hover) { .store-web-rec__btns button:hover { background-color: var(--stds-sem-color-neutral-variant-2-hover); } }
+.store-web-rec__btns button:active { background-color: var(--stds-sem-color-neutral-variant-2-pressed); } /* 바탕색만 — DLC 줄 덧칠 유지 */
+:root[data-theme="light"] .store-web-rec__list .store-web-rec__btns button { overflow: hidden; } /* 12-01 오른쪽 추천 상품만(웹 inds-btn-light-add-layer) — DLC 줄엔 없음 */
+:root[data-theme="light"] .store-web-rec__list .store-web-rec__btns button::before { content: ''; position: absolute; inset: 0; z-index: 99; background: var(--stds-sem-color-inverse-elevation-5); } /* 웹 inds-btn-light-add-layer */
 @container page (min-width: 1440px) {
   .store-web-rec__list li { gap: 1.2rem; }
   .store-web-rec__thumb { width: 7.2rem; }
@@ -498,7 +498,10 @@
 
 /* ---- 한 줄 상품(DLC · 추천 상품과 같은 모양) — 높이 88 · 안쪽 8 · 썸네일 72 ---- */
 .store-web-row { position: relative; display: flex; align-items: center; gap: 1.2rem; height: 8.8rem; padding: 0.8rem; box-sizing: border-box; border-radius: var(--stds-glob-border-radius-2xl); }
+@media (hover: hover) { .store-web-row:hover { background: var(--stds-sem-color-interaction-hover); } } /* 12-01 웹 [@media(hover:hover)]:hover:bg-interaction-hover (사용자 "적용 안 됐어") */
 .store-web-row:has(> a:active) { background: var(--stds-sem-color-interaction-pressed); }
+/* DLC 줄 버튼 — 바탕 neutral-variant-2 위 inverse-elevation-6 한 겹 (웹 bg-[linear-gradient(inverse-elevation-6)]), 호버 · 프레스는 바탕색만 */
+.store-web-row .store-web-rec__btns button { background-image: linear-gradient(var(--stds-sem-color-inverse-elevation-6), var(--stds-sem-color-inverse-elevation-6)); }
 .store-web-row__link { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
 .store-web-row__thumb { width: 7.2rem; aspect-ratio: 1; border-radius: var(--stds-glob-border-radius-2xl); }
 .store-web-dlc { border-radius: 2.8rem; background: var(--stds-sem-color-surface-variant-1); padding: 1.6rem; }
