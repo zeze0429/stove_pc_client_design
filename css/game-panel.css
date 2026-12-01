@@ -33,8 +33,10 @@
   --game-panel-btn-bg: var(--stds-glob-color-white-10);
   --game-panel-btn-bg-hover: var(--stds-glob-color-white-15);
   --game-panel-btn-bg-pressed: var(--stds-glob-color-white-20);
-  -webkit-backdrop-filter: blur(0.8rem) saturate(150%);
-  backdrop-filter: blur(0.8rem) saturate(150%);
+  /* 12-01 사용자 "굴절이랑 블러 더" → 테스트 글라스와 같은 굴절 필터(#game-panel-glass, 가장자리 30 안에서 렌즈처럼 휨) + 흐림 8 → 16. 직전 = blur(0.8rem) saturate(150%) */
+  -webkit-backdrop-filter: blur(1.6rem) saturate(150%); /* 굴절 안 되는 브라우저 */
+  backdrop-filter: blur(1.6rem) saturate(150%);
+  backdrop-filter: url(#game-panel-glass) blur(1.6rem) saturate(150%);
   /* 12-01 사용자 "패널 상단 라인 제거, 면으로만" → 위 1px 빛 선 뺌. 직전 = inset 0 1px 0 white-10 (라이트 white-60) */
 }
 /* 12-01 사용자 "이것도 해줘야지" — 게임명 · 즐겨찾기도 테스트 글라스와 같은 흰 투명도(다크 · 라이트 같음) */

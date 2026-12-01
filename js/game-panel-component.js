@@ -72,7 +72,7 @@ var GamePanel = {
   },
   mounted: function () {
     var self = this;
-    if (!this.glass || !this.$refs.panel || typeof ResizeObserver === 'undefined') return;
+    if (!this.$refs.panel || typeof ResizeObserver === 'undefined') return; // 12-01 기존 게임 바도 굴절 — 크기 재기는 모든 패널 (직전 = 글라스만)
     this._ro = new ResizeObserver(function () {
       var el = self.$refs.panel; if (!el) return;
       self.glassW = Math.round(el.offsetWidth); self.glassH = Math.round(el.offsetHeight);
@@ -90,7 +90,7 @@ var GamePanel = {
       // 글라스 굴절 필터(.game-panel--glass의 backdrop-filter: url(#game-panel-glass)) — 크기 0 숨김
       // 12-01 바깥 테두리 링 — 방향마다 진하기가 다름(사용자 "왼쪽 · 오른쪽 · 위 · 아래 진하기가 달라"), css/game-panel.css .game-panel__rim
       '<span v-if="glass" class="game-panel__rim" aria-hidden="true"></span>' +
-      '<svg v-if="glass" class="game-panel__glass-svg" width="0" height="0" aria-hidden="true"><filter id="game-panel-glass" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">' +
+      '<svg class="game-panel__glass-svg" width="0" height="0" aria-hidden="true"><filter id="game-panel-glass" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">' +
         '<feImage v-if="glassMap" :href="glassMap" x="0" y="0" :width="glassW" :height="glassH" preserveAspectRatio="none" result="map"/>' +
         // 굴절 세기 = Dock refraction 0.7 × depth 30 = 가장자리 최대 21px 밀기 → scale 42(최대 밀기 = scale ÷ 2). 14차에 64 해 봤다가 사용자 "그전으로"(11-30) 42 복귀
         // 분산(dispersion 0.2) = 빨강 · 파랑 채널만 굴절을 ±10% 다르게 → 가장자리에 살짝 색 번짐
