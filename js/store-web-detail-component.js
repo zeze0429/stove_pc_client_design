@@ -35,7 +35,7 @@ var STORE_WEB_DETAIL_DATA = {
       { dt: '이용 등급', more: '청소년이용불가' },
       { dt: '지원 언어', more: '한국어 외 11개' },
     ],
-    shareTip: '친구와 함께 플레이하세요!',
+    shareTip: '', // 12-01 사용자 "이건 제거해줘" — 공유 말풍선 숨김. 웹 문구 = '친구와 함께 플레이하세요!'
     recommend: [
       { name: '더 게스트 (The Guest)', price: '₩10,500', thumb: 'rec-guest.png' },
       { name: '오브젝트 인 스페이스 (Objects In Space)', price: '₩26,000', thumb: 'rec-space.png' },
@@ -276,7 +276,7 @@ function mountStoreWebDetail(selector, key) {
                       '<button type="button" class="stds-button stds-button-tertiary"><i class="ic-v2-navigation-community-line"></i><span>커뮤니티</span></button>' +
                       '<div class="store-web-info__share">' +
                         '<button type="button" class="stds-button stds-button-tertiary"><i class="ic-v2-community-share-line"></i><span>공유하기</span></button>' +
-                        '<div class="store-web-tip">' +
+                        '<div v-if="d.shareTip" class="store-web-tip">' +
                           '<div class="store-web-tip__body">{{ d.shareTip }}</div>' +
                           '<svg class="store-web-tip__tail" xmlns="http://www.w3.org/2000/svg" width="20" height="12" viewBox="0 0 20 12" fill="none" aria-hidden="true"><path d="M15.134 0H0.045013L1.29573e-05 9.491C-0.00398704 10.291 0.919013 10.74 1.54601 10.243C1.54601 10.243 10.142 5.016 14.294 0.959L14.609 0.627L15.135 0L15.134 0Z" fill="currentColor"></path></svg>' +
                         '</div>' +
