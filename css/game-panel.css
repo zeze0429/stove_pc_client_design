@@ -28,10 +28,21 @@
    모양 · 위치 · 바탕색(background-variant-3)은 그대로, 바탕만 80%로 비치고 뒤를 흐림 8 · 채도 150%(테스트 글라스와 같은 값), 위 가장자리 1px 빛 선.
    원복 = 이 두 규칙 삭제 (직전 = background-variant-3 불투명, 흐림 · 선 없음) */
 .game-panel:not(.game-panel--glass) {
-  background: color-mix(in srgb, var(--stds-sem-color-background-variant-3) 60%, transparent); /* 12-01 사용자 "투명도 더 내려" → 80% → 60% */
+  background: color-mix(in srgb, var(--stds-sem-color-background-variant-3) 40%, transparent); /* 12-01 사용자 "투명도 더 내려" → 80% → 60% → 40% */
+  /* 12-01 사용자 "버튼들도 테스트 항목처럼" — 링크 · 설정(3차 버튼) 바탕 · 아이콘을 테스트 글라스와 같은 흰 투명도로 (다크 · 라이트 같음). 직전 = 테마 neutral-variant-2 · on-surface-elevation-2 */
+  --game-panel-btn-bg: var(--stds-glob-color-white-10);
+  --game-panel-btn-bg-hover: var(--stds-glob-color-white-15);
+  --game-panel-btn-bg-pressed: var(--stds-glob-color-white-20);
   -webkit-backdrop-filter: blur(0.8rem) saturate(150%);
   backdrop-filter: blur(0.8rem) saturate(150%);
   box-shadow: inset 0 1px 0 var(--stds-glob-color-white-10); /* 다크: 위 가장자리 흰 10% */
+}
+.game-panel:not(.game-panel--glass) .game-panel__actions .stds-button-tertiary {
+  --stds-sem-color-neutral-variant-2: var(--game-panel-btn-bg);
+  --stds-sem-color-neutral-variant-2-hover: var(--game-panel-btn-bg-hover);
+  --stds-sem-color-neutral-variant-2-pressed: var(--game-panel-btn-bg-pressed);
+  --stds-sem-color-on-surface-elevation-1: var(--stds-glob-color-white-90); /* 링크 그림 (테스트 = white-90) */
+  --stds-sem-color-on-surface-elevation-2: var(--stds-glob-color-white-80); /* 설정 아이콘 (테스트 = white-80) */
 }
 :root[data-theme="light"] .game-panel:not(.game-panel--glass) { box-shadow: inset 0 1px 0 var(--stds-glob-color-white-60); } /* 라이트: 밝은 회색 바 위라 흰 60% */
 
