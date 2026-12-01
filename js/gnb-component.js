@@ -111,6 +111,14 @@ function gnbSaveFavorites() {
     }));
   } catch (e) { /* 저장 못 하면 이 페이지에서만 유지 */ }
 }
+// 12-01 그룹 접힘(스토브게임 · 즐겨찾기)도 페이지를 옮겨도 유지 — 사용자 "의도해서 닫은 건 계속 유지". 즐겨찾기 목록과 같은 탭 세션 저장. 직전 = 페이지마다 처음(펼침)으로
+var GNB_COLLAPSED_KEY = 'stove-proto-gnb-collapsed';
+function gnbReadCollapsed() {
+  try { var v = JSON.parse(sessionStorage.getItem(GNB_COLLAPSED_KEY) || 'null'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; }
+}
+function gnbSaveCollapsed(map) {
+  try { sessionStorage.setItem(GNB_COLLAPSED_KEY, JSON.stringify(map)); } catch (e) { /* 저장 못 하면 이 페이지에서만 */ }
+}
 (function gnbRestoreFavorites() {
   try {
     var saved = JSON.parse(sessionStorage.getItem(GNB_FAVORITES_KEY) || 'null');
@@ -338,7 +346,7 @@ var GnbComponent = {
       tooltipLeft: 0,
       tooltipTop: 0,
       tooltipWidth: 0,
-      collapsedGroups: {},
+      collapsedGroups: gnbReadCollapsed(),
       showScrollbar: false,
       showTopBtn: false,
       thumbHeight: 0,
@@ -641,6 +649,7 @@ var GnbComponent = {
     },
     toggleGroup: function (group) {
       this.collapsedGroups[group.id] = !this.collapsedGroups[group.id];
+      gnbSaveCollapsed(this.collapsedGroups);
       this.$nextTick(this.updateThumb);
       // 접기/펼치기로 선택된 항목이 사라지거나 위치가 크게 바뀔 수 있어
       // 스프링 없이 즉시 재배치(또는 대상이 없으면 인디케이터 숨김)
