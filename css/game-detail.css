@@ -160,10 +160,8 @@
 /* 11-27 test(데이터 contentsAtFadeStart): 콘텐츠 시작 = 그라데이션 중간 31.2rem(게임 색 50% 단계 — 위 그라데이션 31.20rem 값과 같음).
    사용자 "그정도로 내려줘"(절반 덮이는 자리). 직전 = 24rem(본격적으로 짙어지는 자리) · 48rem(영상 끝) · 14.4rem(그라데이션 시작), 기본 = 8.8rem */
 .game-detail__contents--fade-start { padding-top: calc(31.2rem + var(--utility-notice-h, 0px) - var(--game-detail-contents-shift, 0px)); }
-/* --game-detail-contents-shift = test(글라스 게임 패널) 콘텐츠 올림 — 12-01 사용자 "고정으로 해줘": 10.8rem 고정 → 콘텐츠 시작 312 → 204.
-   1280×800에서 왼쪽 첫 배너 이미지 아래 = 패널 위 − 16(LOST ARK(test) 기준, 로드나인(test)은 −18). 창 높이가 달라도 그대로.
-   직전 = js 자동 맞춤(gamePanelFitContents, 창 크기마다 다시 잼 — 1280×800에서 LOST ARK(test) 108 · 로드나인(test) 106) */
-.game-detail__contents--fade-start { --game-detail-contents-shift: 10.8rem; }
+/* --game-detail-contents-shift = test(글라스 게임 패널): js/game-panel-component.js gamePanelFitContents가 창 크기마다 잼 —
+   왼쪽 첫 배너 이미지 아래 = 패널 위 − 16 고정(아래 인디케이터 · 화살표는 패널 뒤). + 올림 · − 내림 (12-01 사용자). 직전 = 10.8rem 고정(창 높이 무관) */
 
 /* ---- 게임명 (1100:15051) ---- */
 .game-detail-title { display: flex; align-items: flex-end; gap: 1.6rem; height: 7rem; } /* 시안 70 — 글자 상자(72)가 살짝 넘친다.
