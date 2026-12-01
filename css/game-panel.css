@@ -24,6 +24,17 @@
   background: var(--stds-sem-color-background-variant-3); /* 시안 gray940(다크 고정) → 다크 gray940 · 라이트 gray100 */
 }
 
+/* 12-01 기존 게임(바닥에 붙은 꽉 찬 바, 글라스 패널 아닌 것)에 글라스 효과만 시험 (사용자 "채워져 있는 건 변경하지 말고 글라스 효과만", 선택: 바탕을 살짝 비치게)
+   모양 · 위치 · 바탕색(background-variant-3)은 그대로, 바탕만 80%로 비치고 뒤를 흐림 8 · 채도 150%(테스트 글라스와 같은 값), 위 가장자리 1px 빛 선.
+   원복 = 이 두 규칙 삭제 (직전 = background-variant-3 불투명, 흐림 · 선 없음) */
+.game-panel:not(.game-panel--glass) {
+  background: color-mix(in srgb, var(--stds-sem-color-background-variant-3) 80%, transparent);
+  -webkit-backdrop-filter: blur(0.8rem) saturate(150%);
+  backdrop-filter: blur(0.8rem) saturate(150%);
+  box-shadow: inset 0 1px 0 var(--stds-glob-color-white-10); /* 다크: 위 가장자리 흰 10% */
+}
+:root[data-theme="light"] .game-panel:not(.game-panel--glass) { box-shadow: inset 0 1px 0 var(--stds-glob-color-white-60); } /* 라이트: 밝은 회색 바 위라 흰 60% */
+
 /* ---- 왼쪽: 썸네일 · 즐겨찾기 · 게임명 ---- */
 .game-panel__info { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 1.6rem; }
 .game-panel__thumb {
