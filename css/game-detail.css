@@ -162,8 +162,14 @@
   isolation: isolate;
   background: var(--stds-glob-color-black-20); /* 패널 모드 레이어(다크) */
   /* 12-01 흐림은 ::after로 옮김 — 버튼 자체에 backdrop-filter가 있으면 안쪽 ::before(배경색 하이라이트)가 버튼 뒤 화면을 못 봄. 직전 = 여기 blur(0.8rem) saturate(150%) */
+  /* 12-01 사용자 "어두운 라인이 상하좌우 다 똑같아" → 패널 바깥 링(.game-panel__rim)처럼 방향마다 진하기 다르게:
+     바탕 한 바퀴 black-6(패널 위) + 아래 초승달 black-4(≈10%, 패널 아래) + 왼쪽 초승달 black-20(≈25%) + 오른쪽 초승달 black-10(≈15%).
+     1px 밀린 그림자는 둥근 모양을 따라 그쪽 끝에서 1px → 반대쪽으로 0이 돼 패널 링의 좌우 끝 진함과 같은 모양. 직전 = 0 0 0 1px black-40 한 색 */
   box-shadow:
-    0 0 0 1px var(--stds-glob-color-black-40),
+    -1px 0 0 0 var(--stds-glob-color-black-20),
+    1px 0 0 0 var(--stds-glob-color-black-10),
+    0 1px 0 0 var(--stds-glob-color-black-4),
+    0 0 0 1px var(--stds-glob-color-black-6),
     inset 0 1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8),
     inset 0 -1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8);
 }
@@ -181,12 +187,20 @@
   /* 12-01 사용자 "유틸 버튼 영역도 같은 값으로" — 하단 글라스 패널의 배경색 하이라이트(.game-panel-edge)와 같은 값: 흰 칠 대신 뒤를 밝기 180% · 채도 250%.
      모양 = 모서리를 따라 도는 1px 링(버튼이 작아 패널처럼 양끝을 지우면 다 사라짐) × 세로 세기(위 100% → 아래 30%, 직전 흰 하이라이트 마스크 그대로).
      직전 = box-shadow inset 0 0 1.5px 0.5px white-60, inset 0 0 0.6rem 0.1rem white-15 + 세로 마스크 */
-  padding: 1px;
   -webkit-backdrop-filter: brightness(1.8) saturate(250%);
   backdrop-filter: brightness(1.8) saturate(250%);
-  -webkit-mask: linear-gradient(180deg, #000 0%, rgba(0,0,0,.35) 25%, rgba(0,0,0,.1) 50%, rgba(0,0,0,.3) 100%), linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: source-in, xor;
-  mask: linear-gradient(180deg, #000 0%, rgba(0,0,0,.35) 25%, rgba(0,0,0,.1) 50%, rgba(0,0,0,.3) 100%) intersect, linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  /* 12-01 사용자 "하이라이트가 딱딱하게 떨어져" → 1px 링(padding + content-box 빼기) 대신 패널 빛과 같은 번짐: 가장자리 픽셀마다 68% · 27% · 11% · 3%
+     (패널 마스크 100% → 1px 35% → 2.5px 10% → 4px 0 을 픽셀 평균). 모양 = 호버 때 원(32, 아이콘 · 프로필) / PC방 84×32 모서리 8 — SVG 동심 선 4개 */
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.35) 25%, rgba(0,0,0,.1) 50%, rgba(0,0,0,.3) 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15.5' fill='none' stroke='%23000' stroke-opacity='0.68'/%3E%3Ccircle cx='16' cy='16' r='14.5' fill='none' stroke='%23000' stroke-opacity='0.27'/%3E%3Ccircle cx='16' cy='16' r='13.5' fill='none' stroke='%23000' stroke-opacity='0.11'/%3E%3Ccircle cx='16' cy='16' r='12.5' fill='none' stroke='%23000' stroke-opacity='0.03'/%3E%3C/svg%3E");
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.35) 25%, rgba(0,0,0,.1) 50%, rgba(0,0,0,.3) 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15.5' fill='none' stroke='%23000' stroke-opacity='0.68'/%3E%3Ccircle cx='16' cy='16' r='14.5' fill='none' stroke='%23000' stroke-opacity='0.27'/%3E%3Ccircle cx='16' cy='16' r='13.5' fill='none' stroke='%23000' stroke-opacity='0.11'/%3E%3Ccircle cx='16' cy='16' r='12.5' fill='none' stroke='%23000' stroke-opacity='0.03'/%3E%3C/svg%3E");
+  mask-composite: intersect;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+.game-detail-utility-themed .utility-bar-pc-cafe:not(.is-disabled):not(.is-selected):is(:hover, :active)::before {
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.35) 25%, rgba(0,0,0,.1) 50%, rgba(0,0,0,.3) 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='32' viewBox='0 0 84 32'%3E%3Crect x='0.5' y='0.5' width='83' height='31' rx='7.5' fill='none' stroke='%23000' stroke-opacity='0.68'/%3E%3Crect x='1.5' y='1.5' width='81' height='29' rx='6.5' fill='none' stroke='%23000' stroke-opacity='0.27'/%3E%3Crect x='2.5' y='2.5' width='79' height='27' rx='5.5' fill='none' stroke='%23000' stroke-opacity='0.11'/%3E%3Crect x='3.5' y='3.5' width='77' height='25' rx='4.5' fill='none' stroke='%23000' stroke-opacity='0.03'/%3E%3C/svg%3E");
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.35) 25%, rgba(0,0,0,.1) 50%, rgba(0,0,0,.3) 100%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='32' viewBox='0 0 84 32'%3E%3Crect x='0.5' y='0.5' width='83' height='31' rx='7.5' fill='none' stroke='%23000' stroke-opacity='0.68'/%3E%3Crect x='1.5' y='1.5' width='81' height='29' rx='6.5' fill='none' stroke='%23000' stroke-opacity='0.27'/%3E%3Crect x='2.5' y='2.5' width='79' height='27' rx='5.5' fill='none' stroke='%23000' stroke-opacity='0.11'/%3E%3Crect x='3.5' y='3.5' width='77' height='25' rx='4.5' fill='none' stroke='%23000' stroke-opacity='0.03'/%3E%3C/svg%3E");
 }
 .game-detail-utility-themed :is(.utility-bar-icon-btn, .utility-bar-pc-cafe, .utility-bar-profile):not(.is-disabled):not(.is-selected):is(:hover, :active)::after {
   /* 패널의 흐림 + 곱하기 막을 한 층에 — 흐림 · 채도 = 원래 버튼 값, 곱하기 #1a1a1a 10% = 밝기 91%(0.9 + 0.1 × 26/255, 같은 결과).
