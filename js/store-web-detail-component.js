@@ -215,7 +215,7 @@ function mountStoreWebDetail(selector, key) {
         var notice = parseFloat(getComputedStyle(this.$el).getPropertyValue('--utility-notice-h')) || 0;
         var edge = 48 + notice + 68 - 8;
         this.anchorFixed = c.height > 0 && c.bottom - top <= edge;
-        var line = 48 + notice + 68 + 40 + 20 + 2; // 웹: 머리 최대 높이 + 탭 40 + 섹션 사이 20 + 2
+        var line = edge + 40 + 20 + 2; // 웹: 머리 최대 높이 + 탭 40 + 섹션 사이 20 + 2 (탭이 알약 아래끝 108에 붙으므로 108 기준, 12-01)
         if (main.scrollHeight - main.scrollTop - main.clientHeight <= 2) { this.anchorActive = this.anchorTabs[this.anchorTabs.length - 1].key; return; }
         var secs = this.$el.querySelectorAll('.store-web-detail__section'), act = this.anchorTabs[0].key;
         this.anchorTabs.forEach(function (t) { var el = secs[t.idx]; if (el && el.getBoundingClientRect().top - top <= line) act = t.key; });
@@ -230,7 +230,8 @@ function mountStoreWebDetail(selector, key) {
         var go = function () {
           var el = self.$el.querySelectorAll('.store-web-detail__section')[t.idx];
           if (!el) return;
-          var y = main.scrollTop + el.getBoundingClientRect().top - main.getBoundingClientRect().top - (self.gnbHeight() + 40 + 20); // 탭 아래 20
+          var nav = self.$el.querySelector('.store-nav'), barTop = self.gnbHeight() - (nav && !nav.classList.contains('is-hidden') ? 8 : 0); // 탭 붙는 자리
+          var y = main.scrollTop + el.getBoundingClientRect().top - main.getBoundingClientRect().top - (barTop + 40 + 20); // 탭 아래 20
           main.scrollTo({ top: y, behavior: 'smooth' });
           return y;
         };
