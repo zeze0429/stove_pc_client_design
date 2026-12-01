@@ -160,13 +160,12 @@
 /* 11-27 test(데이터 contentsAtFadeStart): 콘텐츠 시작 = 그라데이션 중간 31.2rem(게임 색 50% 단계 — 위 그라데이션 31.20rem 값과 같음).
    사용자 "그정도로 내려줘"(절반 덮이는 자리). 직전 = 24rem(본격적으로 짙어지는 자리) · 48rem(영상 끝) · 14.4rem(그라데이션 시작), 기본 = 8.8rem */
 .game-detail__contents--fade-start { padding-top: calc(31.2rem + var(--utility-notice-h, 0px) - var(--game-detail-contents-shift, 0px)); }
-/* --game-detail-contents-shift = test(글라스 게임 패널) 콘텐츠 올림 — 12-01 사용자 "고정으로 해줘": 10.8rem 고정 → 콘텐츠 시작 312 → 204.
+/* --game-detail-contents-shift = test(글라스 게임 패널) 콘텐츠 올림 — 12-01 사용자 "고정으로 해줘": 6rem 고정 → 콘텐츠 시작 312 → 252.
    기준 = 최소 창 1280×800에서만 왼쪽 배너 아래 인디케이터 · 화살표 줄이 패널 뒤로 숨게(사용자 12-01 "최소 사이즈일 때만 가려지면 돼" — 큰 창에선 보여도 됨).
-   1280×800에서 왼쪽 첫 배너 이미지 아래 = 패널 위 − 16(LOST ARK(test) 기준, 로드나인(test)은 −18). 창 높이가 달라도 그대로.
+   1280×800 · 점검 띠 없는 일반 상태에서 왼쪽 첫 배너 이미지 아래 = 패널 위 − 16. 창 높이가 달라도 그대로.
    직전 = js 자동 맞춤(gamePanelFitContents, 창 크기마다 다시 잼 — 1280×800에서 LOST ARK(test) 108 · 로드나인(test) 106) */
-.game-detail__contents--fade-start { --game-detail-contents-shift: 6rem; } /* 일반 상태 → 상단 여백 252 */
-.game-detail__contents--fade-start:has(.game-detail-notice-banner--strip) { --game-detail-contents-shift: 10.8rem; } /* 점검 공지 띠(위 20 + 28 = 48) 있을 때 → 204, 배너 위치는 같음 */
-/* 12-01 정정: 10.8rem 하나로 고정했더니 점검 띠 없는 일반 상태에선 배너가 48 위 → 1280×800에서 인디케이터가 보임(사용자 화면). 직전 = 10.8rem 하나 */
+.game-detail__contents--fade-start { --game-detail-contents-shift: 6rem; } /* 상단 여백 252 — 점검 띠와 상관없이 항상 같음(띠 생기면 그만큼 콘텐츠가 내려감, 사용자 12-01) */
+/* 12-01 정정 이력: 10.8rem(204) 하나 → 일반 252 · 점검 띠 있을 때 204(:has로 배너 위치 맞춤) → 지금(항상 252) */
 
 /* ---- 게임명 (1100:15051) ---- */
 .game-detail-title { display: flex; align-items: flex-end; gap: 1.6rem; height: 7rem; } /* 시안 70 — 글자 상자(72)가 살짝 넘친다.
