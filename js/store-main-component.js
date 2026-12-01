@@ -48,6 +48,7 @@ var StoreNavBar = {
   props: {
     selected: { type: String, default: 'recommend' },
     overlay: { type: Boolean, default: false },
+    hideFrom: { type: Number, default: 132 }, // 이 스크롤 위치부터 내리면 숨음 (12-01 스토어 상세 웹 재현은 더 일찍 — js/store-web-detail-component.js)
   },
   data: function () {
     return {
@@ -78,7 +79,7 @@ var StoreNavBar = {
     this.lastScroll = 0;
     this.onScroll = function () {
       var y = self.scroller.scrollTop;
-      if (y < 132) self.navHidden = false;
+      if (y < self.hideFrom) self.navHidden = false;
       else if (y > self.lastScroll + 2) self.navHidden = true;
       else if (y < self.lastScroll - 2) self.navHidden = false;
       self.lastScroll = y;

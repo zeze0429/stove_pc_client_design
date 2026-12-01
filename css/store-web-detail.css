@@ -18,7 +18,7 @@
 .store-web-detail:has(.store-nav.is-hidden) { --store-web-gnb: calc(4.8rem + var(--utility-notice-h, 0px)); } /* 네비가 숨으면 머리 = 유틸리티 바만 (웹 64) */
 
 /* ---- 상단 탭 (소개 · 연관 상품 · 후기) — 웹 ProductDetail anchor nav: 머리 바로 아래 · 위 8 + 탭 32 = 40, 왼쪽 열 폭(왼쪽 끝까지 바탕) ---- */
-.store-web-anchor { position: sticky; top: var(--store-web-gnb); z-index: 29; height: 0; transition: top 0.2s linear; } /* 자리는 차지하지 않음 (웹 fixed) */
+.store-web-anchor { position: sticky; top: var(--store-web-gnb); z-index: 31; /* 네비(30) 위 — 네비가 숨으며 올라갈 때 탭이 덮음 (12-01, 직전 29) */ height: 0; transition: top 0.2s linear; } /* 자리는 차지하지 않음 (웹 fixed) */
 .store-web-anchor__grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(30rem, calc((100% - 4rem) * 0.3), 39.2rem);

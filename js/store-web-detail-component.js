@@ -211,10 +211,10 @@ function mountStoreWebDetail(selector, key) {
         // 12-01 사용자 "나타나는 시점 다시" — 웹은 머리 바탕이 꽉 차서 머리 아래끝 기준이지만, 클라이언트 스토어 네비는 알약(52) 아래 8이 비어
         // 위치 표시줄이 그 틈으로 보이는데 탭이 먼저 떴음 → 위치 표시줄이 알약 뒤로 다 숨었을 때(알약 아래끝 = 머리 - 8) 보이게. 네비가 숨으면 유틸리티 바 아래끝.
         // 직전 = c.bottom - top <= this.gnbHeight()
-        var nav = this.$el.querySelector('.store-nav');
-        var edge = nav && !nav.classList.contains('is-hidden') ? this.gnbHeight() - 8 : this.gnbHeight();
-        this.anchorFixed = c.height > 0 && c.bottom - top <= edge;
+        // 네비가 숨든 말든 같은 자리(네비 보일 때 알약 아래끝 108)를 기준으로 — 네비가 탭과 같은 시점에 숨으므로 (12-01)
         var notice = parseFloat(getComputedStyle(this.$el).getPropertyValue('--utility-notice-h')) || 0;
+        var edge = 48 + notice + 68 - 8;
+        this.anchorFixed = c.height > 0 && c.bottom - top <= edge;
         var line = 48 + notice + 68 + 40 + 20 + 2; // 웹: 머리 최대 높이 + 탭 40 + 섹션 사이 20 + 2
         if (main.scrollHeight - main.scrollTop - main.clientHeight <= 2) { this.anchorActive = this.anchorTabs[this.anchorTabs.length - 1].key; return; }
         var secs = this.$el.querySelectorAll('.store-web-detail__section'), act = this.anchorTabs[0].key;
@@ -291,7 +291,8 @@ function mountStoreWebDetail(selector, key) {
     },
     template:
       '<div class="store-web-detail">' +
-        '<store-nav-bar class="store-web-detail__nav" :selected="null" overlay></store-nav-bar>' +
+        // 12-01 사용자 "네비가 더 빨리 사라지고, 사라지면서 탭이 그 위를 덮어야" → 탭이 나타나는 스크롤(46)부터 내리면 네비 숨김 (스토어 메인은 132 그대로)
+        '<store-nav-bar class="store-web-detail__nav" :selected="null" overlay :hide-from="46"></store-nav-bar>' +
         // 상단 탭 — 머리 바로 아래 붙음(높이 0 자리에서 sticky), 왼쪽 열 폭만 바탕
         '<div v-show="anchorFixed" class="store-web-anchor"><div class="store-web-anchor__grid"><div class="store-web-anchor__bar"><ul>' +
           '<li v-for="t in anchorTabs" :key="t.key"><button type="button" :data-text="t.label" :class="{ \'is-active\': anchorActive === t.key }" @click="anchorGo(t.key)">{{ t.label }}</button></li>' +
