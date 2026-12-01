@@ -131,6 +131,7 @@ var STORE_WEB_DETAIL_DATA = {
 
 function mountStoreWebDetail(selector, key) {
   var data = STORE_WEB_DETAIL_DATA[key];
+  document.documentElement.classList.add('store-web-detail-page'); // 게임 상세용 유틸리티 바 흰 아이콘 규칙 제외 (css/game-detail.css, 12-01)
 
   var app = Vue.createApp({
     data: function () {
