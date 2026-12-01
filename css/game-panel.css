@@ -228,7 +228,8 @@
   mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 25%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.3) 100%);
 }
 :root[data-theme="light"] .game-panel.game-panel--glass { --game-panel-mode-layer: var(--stds-glob-color-white-8); --game-panel-base-layer: var(--stds-glob-color-white-8); } /* 18차 라이트: 흰 8% 두 겹(16차 값). 17차 = white-20 한 겹 */
-.game-panel.game-panel--glass::after { background: #1a1a1a; opacity: 0.1; mix-blend-mode: multiply; }   /* linear burn 10% ≈ multiply 10% */
+.game-panel.game-panel--glass::after { background: #1a1a1a; opacity: 0.1; mix-blend-mode: multiply; }
+:root[data-theme="light"] .game-panel.game-panel--glass::after { opacity: 0; } /* 12-01 라이트만 곱하기 막 끔 — 밝은 바탕이 10% 눌려 탁한 회색(사용자 "라이트일 때 탁해"). 다크는 그대로. 원복 = 이 줄 삭제 */   /* linear burn 10% ≈ multiply 10% */
 /* 10차(사용자 11-30): 글라스 패널 밑 테마 색 그라데이션 — 패널 아래 16 틈으로 보이는 콘텐츠가 복잡해서.
    패널(30) 바로 밑 층이라 유리가 이 색도 비쳐 받음 */
 .game-panel-fade {
