@@ -28,6 +28,7 @@ var GAME_CATALOG = {
   tales: { name: '테일즈런너', genre: 'Racing', ext: 'jpg' },
   'atom-rpg': { name: '아톰 RPG 트루도그라드 디럭스 컬렉션', genre: 'RPG', type: 'collection', badges: ['link', 'multiplay'] },
   ghostrunner: { name: '고스트러너: 컴플리트 에디션', genre: '액션', badges: ['multiplay'] }, // 11-30 PC방 무료 뱃지(사용자 "고스트러너에 붙여줘")
+  naheulbeuk: { name: '던전 오브 나흘벅: 더 아뮬렛 오브 카오스', genre: 'RPG', ext: 'jpg' }, // 12-01 사용자 추가(store.onstove.com/ko/games/1027), 썸네일 = 스토어 titleImageSquare(TEH.jpg)
   'deluvian-winds': { name: '딜루비안 윈즈 (Diluvian Winds)', genre: '시뮬레이션' },
   scarf: { name: '스카프 (Scarf)', genre: '어드벤처', ext: 'jpg' },
   'floppy-knight': { name: '플로피 나이트 (Floppy Knights)', genre: '전략' },

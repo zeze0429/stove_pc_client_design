@@ -67,10 +67,11 @@ var GNB_GAME_GROUPS = [
   {
     id: 'favorites',
     title: '즐겨찾기',
-    count: 23,
+    count: 24, // 12-01 나흘벅 추가로 23 → 24
     collapsed: false,
     games: [
-      { id: 'fav-ghostrunner', game: 'ghostrunner' }, // 첫 줄 = 고스트러너 (사용자 11-24, 플로피 나이트와 자리 바꿈)
+      { id: 'fav-naheulbeuk', game: 'naheulbeuk' }, // 12-01 첫 줄 = 던전 오브 나흘벅 (사용자 "첫번째로, 고스트러너는 두번째")
+      { id: 'fav-ghostrunner', game: 'ghostrunner' }, // 두 번째 = 고스트러너 (12-01부터, 그 전 첫 줄 — 사용자 11-24)
       { id: 'fav-hwayeonwol', game: 'hwayeonwol' },
       { id: 'fav-lostark', game: 'lostark' },
       { id: 'fav-rodnine', game: 'rodnine' },
@@ -99,7 +100,7 @@ var GNB_GAME_GROUPS = [
 
 // 즐겨찾기는 페이지를 옮겨도 유지 — 사이드바 게임을 누르면 상세 페이지로 이동(새로 로드)하므로
 // 추가 · 제거 · 순서 변경한 목록을 탭 세션(sessionStorage)에 두고 로드할 때 되살린다. 새 탭이면 처음 목록
-var GNB_FAVORITES_KEY = 'stove-proto-favorites';
+var GNB_FAVORITES_KEY = 'stove-proto-favorites-2'; // 12-01 목록에 게임 추가 → 열려 있는 탭의 예전 저장 목록 대신 새 목록이 보이게 키 바꿈 (직전 'stove-proto-favorites')
 function gnbSaveFavorites() {
   try {
     var fav = gnbFavoriteGroup();
