@@ -143,6 +143,10 @@ function mountStoreWebDetail(selector, key) {
         descOpen: false,
         otherPage: 0,
         otherCols: 4,
+        anchorFixed: false, // 왼쪽 상단 탭(소개 · 연관 상품 · 후기) — 위치 표시줄이 머리 아래로 들어가면 보임
+        anchorActive: 'info',
+        // 웹 섹션 키(rn) 그대로. idx = 왼쪽 본문 섹션 순서(.store-web-detail__section). 2번(관련 링크 · 시스템 · 판매자 = achievement)은 웹에서도 탭 없음
+        anchorTabs: [{ key: 'info', label: '소개', idx: 0 }, { key: 'relate', label: '연관 상품', idx: 1 }, { key: 'review', label: '후기', idx: 3 }],
       };
     },
     computed: {
@@ -169,6 +173,10 @@ function mountStoreWebDetail(selector, key) {
       };
       window.addEventListener('message', this._onMessage);
       this.coverSchedule();
+      this._scroller = this.$el.closest('.main') || document.scrollingElement;
+      this._onScroll = function () { self.anchorUpdate(); }; // 스크롤마다 바로 (rAF는 창이 가려지면 멈춰서 안 씀)
+      this._scroller.addEventListener('scroll', this._onScroll, { passive: true });
+      this.anchorUpdate();
     },
     methods: {
       img: function (file) { return STORE_WEB_DETAIL_DIR + this.d.dir + file; },
@@ -188,6 +196,43 @@ function mountStoreWebDetail(selector, key) {
         clearTimeout(this._coverTimer);
         if (this.d.cover[this.cover].video) return; // 영상은 끝날 때 넘어감
         this._coverTimer = setTimeout(function () { self.coverNext(); }, 5000);
+      },
+      // ---- 상단 탭 — 웹 ProductDetail(updateAnchorFixed · updateActiveSection · moveToSection) 그대로 ----
+      // 머리 높이(웹 gnbHeight) = 유틸리티 바 48 (+ 공지) + 스토어 네비 68(숨으면 0)
+      gnbHeight: function () {
+        var notice = parseFloat(getComputedStyle(this.$el).getPropertyValue('--utility-notice-h')) || 0;
+        var nav = this.$el.querySelector('.store-nav');
+        return 48 + notice + (nav && nav.classList.contains('is-hidden') ? 0 : 68);
+      },
+      anchorUpdate: function () {
+        var main = this._scroller, crumb = this.$refs.crumb;
+        if (!main || !crumb) return;
+        var top = main.getBoundingClientRect().top, c = crumb.getBoundingClientRect();
+        this.anchorFixed = c.height > 0 && c.bottom - top <= this.gnbHeight();
+        var notice = parseFloat(getComputedStyle(this.$el).getPropertyValue('--utility-notice-h')) || 0;
+        var line = 48 + notice + 68 + 40 + 20 + 2; // 웹: 머리 최대 높이 + 탭 40 + 섹션 사이 20 + 2
+        if (main.scrollHeight - main.scrollTop - main.clientHeight <= 2) { this.anchorActive = this.anchorTabs[this.anchorTabs.length - 1].key; return; }
+        var secs = this.$el.querySelectorAll('.store-web-detail__section'), act = this.anchorTabs[0].key;
+        this.anchorTabs.forEach(function (t) { var el = secs[t.idx]; if (el && el.getBoundingClientRect().top - top <= line) act = t.key; });
+        this.anchorActive = act;
+      },
+      anchorGo: function (key) {
+        var self = this, main = this._scroller;
+        this.anchorActive = key;
+        clearTimeout(this._anchorTimer);
+        if (key === this.anchorTabs[0].key) { main.scrollTo({ top: 0 }); return; } // 소개 = 맨 위
+        var t = this.anchorTabs.filter(function (x) { return x.key === key; })[0];
+        var go = function () {
+          var el = self.$el.querySelectorAll('.store-web-detail__section')[t.idx];
+          if (!el) return;
+          var y = main.scrollTop + el.getBoundingClientRect().top - main.getBoundingClientRect().top - (self.gnbHeight() + 40 + 20); // 탭 아래 20
+          main.scrollTo({ top: y, behavior: 'smooth' });
+          return y;
+        };
+        var gnb = this.gnbHeight();
+        go();
+        // 내려가면서 스토어 네비가 숨어 머리 높이가 바뀌면 한 번 더 맞춤 (웹 onGnbHeightChange · pending 1초)
+        this._anchorTimer = setTimeout(function () { if (self.gnbHeight() !== gnb) go(); }, 700);
       },
       coverNext: function () { this.coverGo(this.cover === this.d.cover.length - 1 ? 0 : this.cover + 1); },
       visibleThumbs: function () {
@@ -236,13 +281,19 @@ function mountStoreWebDetail(selector, key) {
       window.removeEventListener('resize', this._onResize);
       window.removeEventListener('message', this._onMessage);
       clearTimeout(this._coverTimer);
+      if (this._scroller) this._scroller.removeEventListener('scroll', this._onScroll);
+      clearTimeout(this._anchorTimer);
     },
     template:
       '<div class="store-web-detail">' +
         '<store-nav-bar class="store-web-detail__nav" :selected="null" overlay></store-nav-bar>' +
+        // 상단 탭 — 머리 바로 아래 붙음(높이 0 자리에서 sticky), 왼쪽 열 폭만 바탕
+        '<div v-show="anchorFixed" class="store-web-anchor"><div class="store-web-anchor__grid"><div class="store-web-anchor__bar"><ul>' +
+          '<li v-for="t in anchorTabs" :key="t.key"><button type="button" :data-text="t.label" :class="{ \'is-active\': anchorActive === t.key }" @click="anchorGo(t.key)">{{ t.label }}</button></li>' +
+        '</ul></div></div></div>' +
         '<div class="store-web-detail__inner">' +
           // breadcrumb — text-sm(13/22) elevation-3, 마지막 elevation-2, 화살표 16 elevation-4, 사이 4
-          '<nav class="store-web-detail__crumb" aria-label="위치">' +
+          '<nav ref="crumb" class="store-web-detail__crumb" aria-label="위치">' +
             '<template v-for="b in d.breadcrumb"><a href="#" @click.prevent>{{ b }}</a><i class="ic-v2-control-arrow-right-line" aria-hidden="true"></i></template>' +
             '<span>{{ d.title }}</span>' +
           '</nav>' +
