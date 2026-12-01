@@ -49,7 +49,7 @@ function gamePanelInfo(id) {
     name: g.name,
     thumb: g.thumb,
     link: type === 'owned' && g.badges.indexOf('link') >= 0,
-    glass: GAME_PANEL_GLASS && !!(stove && stove.glassPanel),
+    glass: GAME_PANEL_GLASS && !!((stove && stove.glassPanel) || (store && store.glassPanel)), // 12-01 스토어게임(PC방 무료 플레이 패널)도 데이터 glassPanel로 켬
     theme: (stove && stove.backgroundGradient) || null, // 게임 테마 색 — 글라스 패널 밑 그라데이션(.game-panel-fade)
     installSize: (stove && stove.installSize) || GAME_PANEL_INSTALL_SIZE,
     price: store && store.panelPrice ? store.panelPrice : null, // cart: { label: '쿠폰 적용가', value: '₩8,000' } — 없으면 가격 줄 숨김

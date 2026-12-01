@@ -19,6 +19,7 @@ var STORE_DETAIL_DATA = {
     dir: 'ghostrunner/',
     // 1 백그라운드 — 온스토브 스토어 고스트러너 2 상세(store.onstove.com/ko/games/2853) 배경 그림 1920×520 그대로 (사용자 11-24)
     background: 'Client3.0_PC게임상세_01_백그라운드_고스트러너.jpg',
+    glassPanel: true, // 12-01 사용자 "PC방 무료플레이 패널도 테스트 패널처럼" — 하단 게임 패널 글라스(.game-panel--glass). 원복 = 이 줄 삭제
     backgroundOff: true, // 일단 꺼 둠 (사용자 11-24 "고스트러너는 일단 배경 꺼둘게") — 다시 켜려면 이 줄만 지우기
     breadcrumb: ['전체', '게임', '액션', '고스트러너 (Ghostrunner) 2'],
     // Cover — 첫 장은 영상(재생 아이콘), 나머지는 스크린샷. 그림은 Figma 원본(3840) → 2배수 1720 jpg
