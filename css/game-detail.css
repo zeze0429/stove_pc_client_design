@@ -161,15 +161,10 @@
 .game-detail-utility-themed :is(.utility-bar-icon-btn, .utility-bar-pc-cafe, .utility-bar-profile):not(.is-disabled):not(.is-selected):is(:hover, :active) {
   isolation: isolate;
   background: var(--stds-glob-color-black-20); /* 패널 모드 레이어(다크) */
-  /* 12-01 흐림은 ::after로 옮김 — 버튼 자체에 backdrop-filter가 있으면 안쪽 ::before(배경색 하이라이트)가 버튼 뒤 화면을 못 봄. 직전 = 여기 blur(0.8rem) saturate(150%) */
-  /* 12-01 사용자 "어두운 라인이 상하좌우 다 똑같아" → 패널 바깥 링(.game-panel__rim)처럼 방향마다 진하기 다르게:
-     바탕 한 바퀴 black-6(패널 위) + 아래 초승달 black-4(≈10%, 패널 아래) + 왼쪽 초승달 black-20(≈25%) + 오른쪽 초승달 black-10(≈15%).
-     1px 밀린 그림자는 둥근 모양을 따라 그쪽 끝에서 1px → 반대쪽으로 0이 돼 패널 링의 좌우 끝 진함과 같은 모양. 직전 = 0 0 0 1px black-40 한 색 */
+  -webkit-backdrop-filter: blur(0.8rem) saturate(150%);
+  backdrop-filter: blur(0.8rem) saturate(150%);
   box-shadow:
-    -1px 0 0 0 var(--stds-glob-color-black-20),
-    1px 0 0 0 var(--stds-glob-color-black-10),
-    0 1px 0 0 var(--stds-glob-color-black-4),
-    0 0 0 1px var(--stds-glob-color-black-6),
+    0 0 0 1px var(--stds-glob-color-black-40),
     inset 0 1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8),
     inset 0 -1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8);
 }
@@ -183,13 +178,13 @@
 .game-detail-utility-themed :is(.utility-bar-icon-btn, .utility-bar-pc-cafe, .utility-bar-profile):not(.is-disabled):not(.is-selected):is(:hover, :active)::after {
   content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
 }
-/* 12-01 유틸 버튼 하이라이트(::before 배경색 빛 — 밝기 180% · 채도 250%, SVG 동심 선 번짐 마스크) 뺌: 사용자 "여긴 하이라이트 없는 게 깔끔". 값은 git 이력(v=177) */
-.game-detail-utility-themed :is(.utility-bar-icon-btn, .utility-bar-pc-cafe, .utility-bar-profile):not(.is-disabled):not(.is-selected):is(:hover, :active)::after {
-  /* 패널의 흐림 + 곱하기 막을 한 층에 — 흐림 · 채도 = 원래 버튼 값, 곱하기 #1a1a1a 10% = 밝기 91%(0.9 + 0.1 × 26/255, 같은 결과).
-     직전 = 버튼 자체 backdrop-filter + 이 층 background #1a1a1a · opacity .1 · mix-blend-mode multiply */
-  z-index: -1;
-  -webkit-backdrop-filter: blur(0.8rem) saturate(150%) brightness(0.91);
-  backdrop-filter: blur(0.8rem) saturate(150%) brightness(0.91);
+.game-detail-utility-themed :is(.utility-bar-icon-btn, .utility-bar-pc-cafe, .utility-bar-profile):not(.is-disabled):not(.is-selected):is(:hover, :active)::before { /* 가장자리 하이라이트 — 패널 ::before와 같은 값 */
+  box-shadow: inset 0 0 1.5px 0.5px var(--stds-glob-color-white-60), inset 0 0 0.6rem 0.1rem var(--stds-glob-color-white-15);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.35) 25%, rgba(0,0,0,.1) 50%, rgba(0,0,0,.3) 100%);
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.35) 25%, rgba(0,0,0,.1) 50%, rgba(0,0,0,.3) 100%);
+}
+.game-detail-utility-themed :is(.utility-bar-icon-btn, .utility-bar-pc-cafe, .utility-bar-profile):not(.is-disabled):not(.is-selected):is(:hover, :active)::after { /* 패널 ::after와 같음 — 시안 헥스 */
+  z-index: -1; background: #1a1a1a; opacity: .1; mix-blend-mode: multiply;
 }
 
 /* 유틸리티 바(48) + 40 아래에서 시작 */
