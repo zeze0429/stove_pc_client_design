@@ -224,8 +224,7 @@
   box-shadow:
                                                                      /* 바깥 선은 .game-panel__rim 링으로 (12-01, 방향별 진하기). 거쳐 온 값: 0 0 0 1px black-40 → black-15 */
                                                                      /* 12-01 사용자 "패널 아래 그림자 효과 제거" → 그림자 줄 뺌. 직전 = 0 -1.2rem 2.8rem black-20 (그 전 box-shadow-12 · box-shadow-8) */
-    inset 0 1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8),  /* #161616 더하기 · 위 (그대로) */
-    inset 0 -1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8); /* #161616 더하기 · 아래 (그대로) — 끝. 안쪽 밝은 선은 8차부터 ::before 링으로 */
+    none; /* 12-01 오버레이 시험: 위 · 아래 안쪽 흰 빛(white-8)은 .game-panel__shine으로 옮김(패널 그림자엔 블렌딩을 줄 수 없어서). 직전 = inset 0 ±1.6rem 1.6rem -1.6rem white-8 */
 }
 /* Dock 채우기 아래 두 겹 — 콘텐츠(버튼) 밑, 패널 바탕 위 (z-index −1 = 패널 쌓임 안에서 맨 아래) */
 .game-panel.game-panel--glass::before,
@@ -252,6 +251,18 @@
     inset 0 0 0.6rem 0.1rem var(--stds-glob-color-white-15);
   -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 25%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.3) 100%);
   mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 25%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.3) 100%);
+  mix-blend-mode: overlay; /* 12-01 사용자 "흰 하이라이트가 어색, 오버레이처럼" — 흰색을 얹는 대신 밑 색(테마 · 뒤 화면)을 밝게 끌어올림. 원복 = 이 줄 삭제 */
+}
+/* 위 · 아래 안쪽 흰 빛 — 패널 그림자에서 옮겨 와 같은 오버레이로 (값 그대로 white-8) */
+.game-panel__shine {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8),
+    inset 0 -1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8);
+  mix-blend-mode: overlay;
+  pointer-events: none;
 }
 :root[data-theme="light"] .game-panel.game-panel--glass { --game-panel-mode-layer: var(--stds-glob-color-white-8); --game-panel-base-layer: var(--stds-glob-color-white-8); } /* 18차 라이트: 흰 8% 두 겹(16차 값). 17차 = white-20 한 겹 */
 .game-panel.game-panel--glass::after { background: #1a1a1a; opacity: 0.1; mix-blend-mode: multiply; }
