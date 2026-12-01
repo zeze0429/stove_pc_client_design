@@ -141,7 +141,8 @@ var GamePanel = {
     '</div>' +
     // 12-01 가장자리 빛(사용자 "보라 색면 위에 하이라이트가 닿으면 채도 높은 보랏빛") — 흰 하이라이트 선과 같은 모양 · 자리에서 흰색 대신 뒤를 밝게 · 진하게.
     // 패널 안에 두면 패널 뒤 배경을 못 봄(패널 자체가 뒤 흐림을 가져서) → 패널 바깥 형제로 겹침 (css/game-panel.css .game-panel-edge)
-    '<div v-if="p && glass" class="game-panel-edge" aria-hidden="true"></div>',
+    // 12-01 기존 게임 바(글라스 아님)에도 같은 빛 — 위 가장자리만(.game-panel-edge--bar). 직전 = v-if="p && glass"
+    '<div v-if="p" class="game-panel-edge" :class="{ \'game-panel-edge--bar\': !glass }" aria-hidden="true"></div>',
 };
 
 function mountGamePanel(selector, gameId) {

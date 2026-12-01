@@ -289,6 +289,16 @@
     linear-gradient(90deg, transparent 0, transparent 2rem, #000 4rem, #000 calc(100% - 4rem), transparent calc(100% - 2rem), transparent 100%);
   mask-composite: intersect, intersect;
 }
+/* 12-01 기존 게임 바(사용자 "기존 게임 바에도 이 하이라이트") — 같은 빛을 바 위 가장자리에만. 바는 화면 아래 · 오른쪽 끝에 붙은 꽉 찬 사각형이라
+   아래 선 · 세로 세기 · 양끝 모서리 지움 없이 위 선 한 줄만(같은 두께: 가장자리 100% → 1px 35% → 2.5px 10% → 4px 0). 원복 = 이 규칙 삭제 + 템플릿 v-if를 p && glass로 */
+.game-panel-edge.game-panel-edge--bar {
+  left: 24rem;
+  right: 0;
+  bottom: 0;
+  border-radius: 0;
+  -webkit-mask-image: linear-gradient(180deg, #000 0, rgba(0, 0, 0, 0.35) 1px, rgba(0, 0, 0, 0.1) 2.5px, transparent 4px);
+  mask-image: linear-gradient(180deg, #000 0, rgba(0, 0, 0, 0.35) 1px, rgba(0, 0, 0, 0.1) 2.5px, transparent 4px);
+}
 :root[data-theme="light"] .game-panel.game-panel--glass { --game-panel-mode-layer: var(--stds-glob-color-white-8); --game-panel-base-layer: var(--stds-glob-color-white-8); } /* 18차 라이트: 흰 8% 두 겹(16차 값). 17차 = white-20 한 겹 */
 .game-panel.game-panel--glass::after { background: #1a1a1a; opacity: 0.1; mix-blend-mode: multiply; }
 :root[data-theme="light"] .game-panel.game-panel--glass::after { opacity: 0; } /* 12-01 라이트만 곱하기 막 끔 — 밝은 바탕이 10% 눌려 탁한 회색(사용자 "라이트일 때 탁해"). 다크는 그대로. 원복 = 이 줄 삭제 */   /* linear burn 10% ≈ multiply 10% */
