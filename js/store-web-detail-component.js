@@ -292,6 +292,8 @@ function mountStoreWebDetail(selector, key) {
     },
     template:
       '<div class="store-web-detail">' +
+        // 12-01 사용자 "콘텐츠가 올라갈 때 위 내용이 가려져야" — 유틸리티 바 밑(0~48)을 페이지 바탕으로 덮는 막 (웹 머리 바탕처럼)
+        '<div class="store-web-detail__cover-top" aria-hidden="true"></div>' +
         // 12-01 사용자 "네비가 더 빨리 사라지고, 사라지면서 탭이 그 위를 덮어야" → 탭이 나타나는 스크롤(46)부터 내리면 네비 숨김 (스토어 메인은 132 그대로)
         '<store-nav-bar class="store-web-detail__nav" :selected="null" overlay :hide-from="46"></store-nav-bar>' +
         // 상단 탭 — 머리 바로 아래 붙음(높이 0 자리에서 sticky), 왼쪽 열 폭만 바탕

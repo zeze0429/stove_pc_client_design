@@ -42,7 +42,10 @@
 .store-web-anchor__bar button::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 0.2rem; background: var(--stds-sem-color-on-surface-elevation-1); opacity: 0; transition: opacity 0.2s ease-in-out; }
 .store-web-anchor__bar button.is-active, .store-web-anchor__bar button:hover { font-weight: 700; }
 .store-web-anchor__bar button.is-active::after { opacity: 1; }
-.store-web-detail > .store-web-detail__nav { position: sticky; }
+.store-web-detail > .store-web-detail__nav { position: sticky; background: var(--stds-sem-color-background-variant-1); } /* 12-01 알약 둘레(위아래 8 · 좌우 여백)도 페이지 바탕 — 웹 머리처럼 뒤 콘텐츠가 비치지 않게. 직전 = 바탕 없음 */
+/* 유틸리티 바 밑 막 — 높이 0 자리(유틸리티 바 아래끝)에 붙고, 그 위 48(+공지)을 바탕으로 채움. 네비(30) · 탭(31) 아래, 콘텐츠 위 */
+.store-web-detail__cover-top { position: sticky; top: calc(4.8rem + var(--utility-notice-h, 0px)); z-index: 29; height: 0; }
+.store-web-detail__cover-top::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: calc(4.8rem + var(--utility-notice-h, 0px)); background: var(--stds-sem-color-background-variant-1); }
 .store-web-detail__inner { margin-top: 1.6rem; padding: 0 var(--page-gutter); } /* 좌우 = 웹 px-40 · 최대 1300 (css/dashboard.css) */
 .store-web-detail .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .store-web-detail button { font-family: inherit; }
