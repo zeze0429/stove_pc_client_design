@@ -176,8 +176,13 @@
   /* 17차(사용자 11-30 "레이어 두 개 말고 하나로, 20% 토큰으로"): 앱 테마(:root)를 따르는 한 겹 — 다크 검정 20% · 라이트 흰 20%.
      패널은 다크 고정(data-theme="dark")이라 이 색만 아래 :root[data-theme="light"] 규칙으로 바뀜.
      거쳐 온 값: Dock 흰 8% 한 겹(5~14차) → 15차 테마 레이어 8% 추가(두 겹) → 16차 다크 검정 8% 두 겹 · 라이트 흰 8% 두 겹(≈15.4%) */
-  --game-panel-mode-layer: var(--stds-glob-color-black-20);
-  background: var(--game-panel-mode-layer);
+  /* 18차(사용자 12-01 "기존처럼 레이어 두 장으로, 다크는 화이트 8 블랙 8"): 다시 두 겹 — 위 = 테마 레이어 검정 8%, 아래 = Dock 흰 8%(15차 구성).
+     라이트는 따로 말이 없어 16차 값(흰 8% 두 겹) 그대로 — 아래 :root[data-theme="light"] 규칙. 17차 값 = 한 겹 다크 black-20 · 라이트 white-20 */
+  --game-panel-mode-layer: var(--stds-glob-color-black-8);
+  --game-panel-base-layer: var(--stds-glob-color-white-8);
+  background:
+    linear-gradient(var(--game-panel-mode-layer), var(--game-panel-mode-layer)),
+    var(--game-panel-base-layer);
   -webkit-backdrop-filter: blur(0.8rem) saturate(150%); /* 굴절 필터 안 되는 브라우저 — Dock frost 16 */
   backdrop-filter: blur(0.8rem) saturate(150%);
   backdrop-filter: url(#game-panel-glass) blur(0.8rem) saturate(150%); /* 블러 8 = Dock frost 16(CSS 8). 13차에 16 해 봤다가 사용자 "그 전이 낫다"로 8 복귀(11-30). 채도 150% = 6차 */ /* 6차(사용자 11-30 "탁함" → 채도 150% 추가, Dock 값엔 없음 · 실제 기기 비비드 흉내). 5차 = 채도 없음 */
@@ -221,7 +226,7 @@
   -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 25%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.3) 100%);
   mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 25%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.3) 100%);
 }
-:root[data-theme="light"] .game-panel.game-panel--glass { --game-panel-mode-layer: var(--stds-glob-color-white-20); } /* 17차 라이트: 흰 20% 한 겹 */
+:root[data-theme="light"] .game-panel.game-panel--glass { --game-panel-mode-layer: var(--stds-glob-color-white-8); --game-panel-base-layer: var(--stds-glob-color-white-8); } /* 18차 라이트: 흰 8% 두 겹(16차 값). 17차 = white-20 한 겹 */
 .game-panel.game-panel--glass::after { background: #1a1a1a; opacity: 0.1; mix-blend-mode: multiply; }   /* linear burn 10% ≈ multiply 10% */
 /* 10차(사용자 11-30): 글라스 패널 밑 테마 색 그라데이션 — 패널 아래 16 틈으로 보이는 콘텐츠가 복잡해서.
    패널(30) 바로 밑 층이라 유리가 이 색도 비쳐 받음 */
