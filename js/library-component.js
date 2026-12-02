@@ -40,7 +40,7 @@ var LIBRARY_OWNED = [
   { id: 'naheulbeuk', action: 'install' }, // 12-02 사용자 "던전 오브 나흘벅(즐겨찾기 첫 항목)을 보유게임 맨 처음으로" — 설치 전 · 플레이 기록 없음(시안용). 직전 첫 게임 = 아톰 RPG
   { id: 'hwayeonwol', action: 'install' }, // 12-02 사용자 "화연월의를 보유게임 두 번째로" — 직전 자리 = 요령 마을 다음
   { id: 'critter-cove', action: 'update' }, // 12-02 사용자 "크리터 코브랑 세 번째 아톰이랑 위치 바꿔" — 아톰 RPG 자리(3번째)로
-  { id: 'ghostrunner', action: 'update' },
+  { id: 'store-47', action: 'update' }, // 12-02 사용자 "리프레시를 네 번째 고스트러너랑 위치 바꿔" — 4번째로
   { id: 'deluvian-winds', action: 'play', played: 10, total: '총 24시간 30분' },
   { id: 'scarf', action: 'install' },
   { id: 'floppy-knight', action: 'update', played: 50000, total: '총 87시간 21분' },
@@ -124,7 +124,7 @@ var LIBRARY_OWNED = [
   { id: 'store-44', action: 'play', played: 130000, total: '총 1시간 45분' },
   { id: 'store-45', action: 'install' },
   { id: 'store-46', action: 'install' },
-  { id: 'store-47', action: 'update' },
+  { id: 'ghostrunner', action: 'update' }, // 12-02 리:프레시와 자리 바꿈(사용자) — 직전 4번째
   { id: 'store-48', action: 'play', played: 137000, total: '총 64시간 18분' },
   { id: 'store-49', action: 'install' },
   { id: 'store-50', action: 'update' },
