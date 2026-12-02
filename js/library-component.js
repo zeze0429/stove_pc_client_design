@@ -38,6 +38,7 @@ var LIBRARY_OWNED = [
   // store-NN은 스토어 신작(store-30 수박 만들기는 광고 전용이라 제외) — 버튼 상태 · 최근 플레이는 시안용 임의 값
   // 다운로드 관리에 있는 게임(여기사 아가씨 · 러브인 로그인 · 시크릿 커리큘럼 + DLC)은 store-NN 8개 자리를 바꿔 넣음 (사용자 11-13)
   { id: 'naheulbeuk', action: 'install' }, // 12-02 사용자 "던전 오브 나흘벅(즐겨찾기 첫 항목)을 보유게임 맨 처음으로" — 설치 전 · 플레이 기록 없음(시안용). 직전 첫 게임 = 아톰 RPG
+  { id: 'hwayeonwol', action: 'install' }, // 12-02 사용자 "화연월의를 보유게임 두 번째로" — 직전 자리 = 요령 마을 다음
   { id: 'atom-rpg', action: 'play', collection: true, played: 60, total: '총 172시간 35분' },
   { id: 'ghostrunner', action: 'update' },
   { id: 'deluvian-winds', action: 'play', played: 10, total: '총 24시간 30분' },
@@ -50,7 +51,6 @@ var LIBRARY_OWNED = [
   { id: 'undying', action: 'update' },
   { id: 'bus-world', action: 'install' },
   { id: 'yoryeong-village', action: 'play', played: 10080, total: '총 56시간 42분' },
-  { id: 'hwayeonwol', action: 'install' },
   { id: 'fog-detective', action: 'update', played: 52000, total: '총 9시간 47분' },
   { id: 'under-blue-horizon', action: 'play', played: 10200, total: '총 128시간 12분' },
   { id: 'suicide-countdown', action: 'install' },
