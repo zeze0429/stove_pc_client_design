@@ -9,13 +9,25 @@
  *   굴절 필터 코드(1~7차)는 git 이력.
  */
 (function () {
-  // 12-02 게임 메뉴(사용자 "하단 하이라이트 약해, 필터랑 같은 값 맞아?"): 뒤집히는 면(.game-menu__flip 안)은 바탕 · 블러를 면에 직접 걸어야 해서
-  //   면 안에 넣으면 하이라이트가 회색 바탕만 밝혀 약했음 → 메뉴 맨 바깥 상자(.game-menu, 3D 아님 · 면과 같은 크기)에 넣어 뒤 화면을 보게.
-  //   펼침 2뎁스(.game-menu__sub)는 3D 밖이라 다른 메뉴와 같이 안에. 직전 = '.game-menu.is-blur .game-menu__face'
-  // 12-02 2차(사용자 "필터랑 같으면 되는데 안 돼?"): 카드에서 연 메뉴(2뎁스를 옆에 띄움 = 뒷면 없음)는 3D를 꺼서(css) 필터와 같은 구조 —
-  //   하이라이트도 앞면 안에. 뒤집히는 메뉴(우측패널 게임 메뉴 = 뒷면 있음)만 바깥 상자(.game-menu)에.
-  var SEL = '.library-filter.is-blur, .library-filter.is-blur .library-filter__menu, .gnb-context-menu.is-blur, .library-panel-menu.is-blur, ' +
-    '.game-menu.is-blur:has(.game-menu__face--back), .game-menu.is-blur:not(:has(.game-menu__face--back)) .game-menu__face--front, .game-menu.is-blur .game-menu__sub';
+  // 12-02 3차(사용자 "필터랑 같게" → 뒤집히는 메뉴도): 게임 메뉴는 평소 3D를 끄고(css) 필터와 같은 구조 — 하이라이트는 면 안에.
+  //   뒤집히는 동안 · 2뎁스(뒷면)가 떠 있는 동안만 3D(.is-flipped / .mg-3d) — 그때는 면 자체에 블러(css). 직전 = 루트 · 앞면에 나눠 넣음
+  var SEL = '.library-filter.is-blur, .library-filter.is-blur .library-filter__menu, .gnb-context-menu.is-blur, .library-panel-menu.is-blur, .game-menu.is-blur .game-menu__face';
+  var FLIP_MS = 650; // .game-menu__flip transition 600ms + 여유
+
+  // 뒤집기 시작(is-flipped 붙거나 빠짐) → 애니메이션 동안 3D 유지(mg-3d). 빠질 때(1뎁스로 돌아옴)도 돌아오는 동안 3D가 있어야 앞면이 거울로 안 보임
+  function watchFlip(flip) {
+    if (flip.__mgWatch) return;
+    var was = flip.classList.contains('is-flipped');
+    flip.__mgWatch = new MutationObserver(function () {
+      var now = flip.classList.contains('is-flipped');
+      if (now === was) return;
+      was = now;
+      flip.classList.add('mg-3d');
+      clearTimeout(flip.__mgT);
+      flip.__mgT = setTimeout(function () { flip.classList.remove('mg-3d'); }, FLIP_MS);
+    });
+    flip.__mgWatch.observe(flip, { attributes: true, attributeFilter: ['class'] });
+  }
 
   function attach(el) {
     if (el.querySelector(':scope > .glass-edge')) return;
@@ -25,7 +37,10 @@
     el.appendChild(s);
   }
 
-  function scan() { document.querySelectorAll(SEL).forEach(attach); }
+  function scan() {
+    document.querySelectorAll(SEL).forEach(attach);
+    document.querySelectorAll('.game-menu.is-blur .game-menu__flip').forEach(watchFlip);
+  }
 
   function start() {
     new MutationObserver(scan).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
