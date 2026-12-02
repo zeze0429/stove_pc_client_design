@@ -1175,11 +1175,11 @@ var LibraryMain = {
               '\'is-drag-origin\': store.cardDrag && store.cardDrag.gameIds.indexOf(g.id) >= 0 }" ' +
             ':aria-checked="selecting ? String(isSelected(g)) : null" :role="selecting ? \'checkbox\' : null" @click="toggleSelect(g)" ' +
             '@mousedown="onCardPointerDown($event, g)" @dragstart.prevent @contextmenu.prevent="openCardMenu($event, g)">' +
-            '<div class="library-card__thumb">' +
+            '<div class="library-card__thumb" :style="libTest ? cardTintStyle(g) : null">' + // 12-02 test: 게임 색을 썸네일 칸에 — 이미지 아래 빈칸 바탕 · 정보 칸 그라데이션이 같이 씀
               '<span class="library-card__media"><img :src="g.thumb" alt="" loading="lazy" @load="onCardImgLoad($event, g)" /></span>' +
               // 12-02 test(libTest): 정보를 썸네일 안 아래로 — 온스토브 프로필 스토어 상품 카드(profile.onstove.com/…/products) 구조 그대로:
               //   블러(아래 절반 가득 → 위로 사라짐) · 검정 20% 그라데이션 · 게임 색 그라데이션 → 뱃지 · 이름 · 장르 · 플레이, 호버하면 아래에 버튼 줄이 열림
-              '<div v-if="libTest" class="library-card__info" :style="cardTintStyle(g)">' +
+              '<div v-if="libTest" class="library-card__info" :class="{ \'has-tint\': !!cardTints[g.id] }">' +
                 '<span class="library-card__info-dim" aria-hidden="true"></span><span class="library-card__info-tint" aria-hidden="true"></span>' +
                 '<div class="library-card__info-body">' +
                   '<span v-if="g.badge" class="library-card__badge">{{ g.badge }}</span>' +
