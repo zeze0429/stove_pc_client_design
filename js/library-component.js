@@ -138,6 +138,11 @@ var LIBRARY_OWNED = [
   { id: 'store-59', action: 'install' },
   { id: 'store-60', action: 'update' },
 ];
+// 12-02 라이브러리 test(library-test.html)만 — 사용자 "100개 리스트에 던전 오브 나흘벅(즐겨찾기 첫 항목)을 보유게임 맨 처음으로, 기술과 혼돈의 김세브란스밍기뉴(store-57)는 빼줘".
+//   개수 100 그대로. 원본 라이브러리 목록은 안 바뀜. 나흘벅 상태 = 설치 전(install) · 플레이 기록 없음(시안용)
+if (document.documentElement.classList.contains('library-test-page')) {
+  LIBRARY_OWNED = [{ id: 'naheulbeuk', action: 'install' }].concat(LIBRARY_OWNED.filter(function (g) { return g.id !== 'store-57'; }));
+}
 
 // 실행 버튼 아이콘
 var LIBRARY_ACTION_ICON = {
