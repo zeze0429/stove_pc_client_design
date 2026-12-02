@@ -366,4 +366,6 @@
 }
 /* 스크롤 끝 여백 = 패널 84 + 아래 16 + 위 16 / 스크롤바는 패널 위에서 끝 */
 .app:has(.game-panel--glass) > .main { padding-bottom: calc(8.4rem + 3.2rem); }
-.app:has(.game-panel--glass) .page-scrollbar { bottom: calc(8.4rem + 1.6rem + 0.8rem); }
+/* 12-02 사용자 "스크롤도 끝까지": 글라스 패널은 오른쪽에서 40 떨어져 있어 스크롤바(오른쪽 8)와 안 겹침 → 트랙을 맨 아래 0.8rem까지.
+   패널 뒤 페이드(z 29, 전체 폭)에 묻히지 않게 z 32(스토어 상세 머리 위 값과 같음). 직전 = bottom calc(8.4rem + 1.6rem + 0.8rem) · z 20 */
+.app:has(.game-panel--glass) .page-scrollbar { bottom: 0.8rem; z-index: 32; }

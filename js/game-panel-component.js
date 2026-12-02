@@ -80,13 +80,22 @@ var GamePanel = {
     this._ro.observe(this.$refs.panel);
   },
   beforeUnmount: function () { if (this._ro) this._ro.disconnect(); },
+  methods: {
+    // 12-02 사용자 "글라스 패널에 마우스가 있어도 콘텐츠 영역 스크롤이 되게": 패널은 스크롤 영역(.app > .main) 밖에 떠 있어 휠이 안 먹음 → 휠 양만큼 .main을 스크롤
+    onWheel: function (e) {
+      var main = document.querySelector('.app > .main');
+      if (!main || e.ctrlKey) return; // ctrl + 휠(확대)은 그대로
+      var k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? main.clientHeight : 1;
+      main.scrollBy({ top: e.deltaY * k, left: 0 });
+    },
+  },
   template:
     // (12-01) 페이드 = 그 게임 배경 그대로 (사용자 "중요한 건 해당 게임 배경을 그대로"): test 게임은 배경에 검정 30%가 깔려 있어 페이드에도 검정 + 테마 색,
     //   스토어게임(테마 색 없음)은 페이지 바탕 background-variant-1만 → .game-panel-fade--page (검정 레이어 없음)
     // (12-01) 테마 색 없는 게임(고스트러너)도 그림 — 색은 CSS 기본값 background-variant-1(콘텐츠 바탕과 같은 규칙). 직전 = v-if에 && p.theme
     // 글라스(test) 밑 테마 색 그라데이션 — 콘텐츠 영역 바닥 → 패널 가운데까지 (11-30 사용자 "패널 밑 하단이 보여 복잡 · 테마색이 밑에서 컨테이너 중간까지")
-    '<div v-if="p && glass" class="game-panel-fade" :class="{ \'game-panel-fade--page\': !p.theme }" :style="p.theme ? { \'--game-panel-theme\': p.theme } : null"></div>' +
-    '<div v-if="p" ref="panel" class="game-panel" :class="{ \'game-panel--glass\': glass, \'game-panel--page\': glass && !p.theme }" :data-theme="glass ? \'dark\' : null">' + // 글라스(test)는 다크 고정 — 라이트 숨김(11-30 사용자 "라이트테마는 숨겨줘")
+    '<div v-if="p && glass" class="game-panel-fade" @wheel.passive="onWheel" :class="{ \'game-panel-fade--page\': !p.theme }" :style="p.theme ? { \'--game-panel-theme\': p.theme } : null"></div>' +
+    '<div v-if="p" ref="panel" class="game-panel" @wheel.passive="onWheel" :class="{ \'game-panel--glass\': glass, \'game-panel--page\': glass && !p.theme }" :data-theme="glass ? \'dark\' : null">' + // 글라스(test)는 다크 고정 — 라이트 숨김(11-30 사용자 "라이트테마는 숨겨줘")
       // 글라스 굴절 필터(.game-panel--glass의 backdrop-filter: url(#game-panel-glass)) — 크기 0 숨김
       // 12-01 바깥 테두리 링 — 방향마다 진하기가 다름(사용자 "왼쪽 · 오른쪽 · 위 · 아래 진하기가 달라"), css/game-panel.css .game-panel__rim
       '<span v-if="glass" class="game-panel__rim" aria-hidden="true"></span>' +
