@@ -111,6 +111,9 @@
 /* 12-02 글라스 패널(스토어형 상세 · 스토브게임 test) 큰 버튼 폭 200 → 226 — 사용자 "설치 버튼 너비를 커뮤니티 버튼 정렬에 맞게 · 스토브게임 글라스 패널도 동일 · 최소 사이즈 기준 고정(창이 커져도 안 길어짐)".
    226 = 최소 창 1280에서 오른쪽 열 300 − 패널 오른쪽 여백 18 − 설정 48 − 간격 8 → 설치 왼쪽 끝 = 커뮤니티 버튼 왼쪽 끝(940). 원복 = 이 줄 삭제 */
 .game-panel--glass .stds-button.game-panel__play { width: 22.6rem; }
+/* 12-02 글라스 패널 큰 버튼 밑 색 그림자 — 바로구매(css/store-web-detail.css .store-web-buy__now: 0 5 10 brand-primary 20%)와 같은 크기,
+   색 = 버튼 바탕색 20%(--stds-button-background — 설치 blue · 장바구니 primary · PC방 pcbang · 호버 색까지 따라감) (사용자 "바로구매처럼 컬러빛이 밑에 살짝"). 원복 = 이 줄 삭제 */
+.game-panel--glass .stds-button.game-panel__play { box-shadow: 0 0.5rem 1rem 0 color-mix(in srgb, var(--stds-button-background) 20%, transparent); }
 /* 설정 48 · 링크 70×48 — tertiary(neutral-variant-2) */
 .stds-button.game-panel__setting { width: 4.8rem; height: 4.8rem; border-radius: var(--stds-glob-border-radius-lg); }
 .stds-button.game-panel__setting > i { font-size: 2.4rem; }
