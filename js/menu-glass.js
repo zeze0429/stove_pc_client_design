@@ -9,7 +9,10 @@
  *   굴절 필터 코드(1~7차)는 git 이력.
  */
 (function () {
-  var SEL = '.library-filter.is-blur, .library-filter.is-blur .library-filter__menu, .gnb-context-menu.is-blur, .library-panel-menu.is-blur, .game-menu.is-blur .game-menu__face';
+  // 12-02 게임 메뉴(사용자 "하단 하이라이트 약해, 필터랑 같은 값 맞아?"): 뒤집히는 면(.game-menu__flip 안)은 바탕 · 블러를 면에 직접 걸어야 해서
+  //   면 안에 넣으면 하이라이트가 회색 바탕만 밝혀 약했음 → 메뉴 맨 바깥 상자(.game-menu, 3D 아님 · 면과 같은 크기)에 넣어 뒤 화면을 보게.
+  //   펼침 2뎁스(.game-menu__sub)는 3D 밖이라 다른 메뉴와 같이 안에. 직전 = '.game-menu.is-blur .game-menu__face'
+  var SEL = '.library-filter.is-blur, .library-filter.is-blur .library-filter__menu, .gnb-context-menu.is-blur, .library-panel-menu.is-blur, .game-menu.is-blur, .game-menu.is-blur .game-menu__sub';
 
   function attach(el) {
     if (el.querySelector(':scope > .glass-edge')) return;
