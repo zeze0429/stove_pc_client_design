@@ -191,3 +191,32 @@
     linear-gradient(90deg, transparent 0, transparent var(--glass-r), #000 calc(var(--glass-r) * 2), #000 calc(100% - var(--glass-r) * 2), transparent calc(100% - var(--glass-r)), transparent 100%);
   mask-composite: intersect, intersect;
 }
+
+/* ---- 12-02 필터 글라스 위 회색조 → 흰(다크) · 검정(라이트) 투명도 (사용자 "회색조로 적용된 곳 화이트 투명도, 블랙 투명도로") ----
+   불투명 회색이 글라스 뒤 색에 묻혀 탁해 보여서. 값 = 원래 바탕(다크 background-variant-1 gray900 #191919 · 라이트 gray60 #f0f0f0) 위에서
+   원래 회색과 같은 밝기가 나오는 가장 가까운 투명도 토큰 — 게임 상세 test(.game-detail--alpha-gray)와 같은 방법 · 같은 값.
+   필터 레이어(+ 정렬 드롭다운 · 체크박스)에만. 이미 투명도인 토큰(inverse-* · interaction-*)과 라이트 체크박스 바탕(흰)은 그대로 */
+.library-test-page .library-filter.is-blur {
+  --stds-sem-color-on-surface-elevation-1: var(--stds-glob-color-white-90);  /* 원래 gray80 #ebebeb (=흰 91%) — 제목 · 선택값 */
+  --stds-sem-color-on-surface-elevation-2: var(--stds-glob-color-white-80);  /* 원래 gray200 #ccc (=흰 78%) — 체크 라벨 · 줄 이름 */
+  --stds-sem-color-on-surface-elevation-3: var(--stds-glob-color-white-70);  /* 원래 gray300 #b2b2b2 (=흰 66.5%) — 정렬 값 · 드롭다운 항목 */
+  --stds-sem-color-on-surface-elevation-4: var(--stds-glob-color-white-40);  /* 원래 gray500 #7f7f7f (=흰 44%) — 섹션 라벨 · 초기화 */
+  --stds-sem-color-border: var(--stds-glob-color-white-30);                  /* 원래 gray650 #595959 (=흰 28%) — 체크박스 선 */
+  --stds-sem-color-neutral-variant-3: var(--stds-glob-color-white-8);        /* 원래 gray840 #292929 (=흰 7%) — 체크박스 바탕 */
+  --stds-sem-color-disabled-variant-1: var(--stds-glob-color-white-40);      /* 원래 gray500 */
+  --stds-sem-color-disabled-variant-2: var(--stds-glob-color-white-30);      /* 원래 gray600 #666 (=흰 33.5%) */
+  --stds-sem-color-disabled-variant-3: var(--stds-glob-color-white-15);      /* 원래 gray750 #404040 (=흰 17%) */
+  --stds-sem-color-disabled-variant-4: var(--stds-glob-color-white-40);      /* 원래 gray500 */
+}
+:root.library-test-page[data-theme="light"] .library-filter.is-blur {
+  --stds-sem-color-on-surface-elevation-1: var(--stds-glob-color-black-90);  /* 원래 gray880 #1f1f1f (=검정 87%) */
+  --stds-sem-color-on-surface-elevation-2: var(--stds-glob-color-black-80);  /* 원래 gray800 #333 (=검정 79%) */
+  --stds-sem-color-on-surface-elevation-3: var(--stds-glob-color-black-60);  /* 원래 gray600 #666 (=검정 57.5%) */
+  --stds-sem-color-on-surface-elevation-4: var(--stds-glob-color-black-40);  /* 원래 gray400 #999 (=검정 36%) */
+  --stds-sem-color-border: var(--stds-glob-color-black-10);                  /* 원래 gray150 #d9d9d9 (=검정 9.6%) */
+  --stds-sem-color-neutral-variant-3: var(--stds-glob-color-white);          /* 라이트 원래 흰 — 회색 아님, 그대로 */
+  --stds-sem-color-disabled-variant-1: var(--stds-glob-color-black-40);      /* 원래 gray400 */
+  --stds-sem-color-disabled-variant-2: var(--stds-glob-color-black-10);      /* 원래 gray150 */
+  --stds-sem-color-disabled-variant-3: var(--stds-glob-color-black-2);       /* 원래 gray80 #ebebeb (=검정 2%) */
+  --stds-sem-color-disabled-variant-4: var(--stds-glob-color-black-2);       /* 원래 gray40 #f5f5f5 (≈ 바탕과 같음) */
+}
