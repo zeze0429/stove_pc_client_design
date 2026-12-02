@@ -124,7 +124,7 @@ var LIBRARY_OWNED = [
   { id: 'store-44', action: 'play', played: 130000, total: '총 1시간 45분' },
   { id: 'store-45', action: 'install' },
   { id: 'store-46', action: 'install' },
-  { id: 'ghostrunner', action: 'update' }, // 12-02 리:프레시와 자리 바꿈(사용자) — 직전 4번째
+  { id: 'ghostrunner', action: 'install' }, // 12-02 리:프레시와 자리 바꿈(사용자) — 직전 4번째. 12-02 업데이트 → 설치(사용자, 게임 상세 하단 패널과 같게)
   { id: 'store-48', action: 'play', played: 137000, total: '총 64시간 18분' },
   { id: 'store-49', action: 'install' },
   { id: 'store-50', action: 'update' },
