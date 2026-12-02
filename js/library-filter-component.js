@@ -98,7 +98,6 @@ var LibraryFilterLayer = {
     return {
       types: LIBRARY_FILTER_TYPES, genres: LIBRARY_FILTER_GENRES, pos: null, sortOpen: null,
       blur: protoSettingsRead().containerBlur, // 보기 옵션 "컨테이너 블러" (테스트) — 열 때마다 읽는다
-      glassTest: document.documentElement.classList.contains('library-test-page'), // 12-02 라이브러리 test — 블러 = 하단 글라스 패널 값(css/library-test.css), 가장자리 하이라이트 층 추가
     };
   },
   computed: {
@@ -196,7 +195,6 @@ var LibraryFilterLayer = {
   },
   template:
     '<teleport to="body"><div ref="layer" class="library-filter" :class="{ \'is-blur\': blur }" :data-theme="blurTheme(blur)" role="dialog" aria-label="필터" :style="layerStyle" data-name="layer" @click.stop="onLayerClick">' +
-      '<span v-if="blur && glassTest" class="glass-edge" aria-hidden="true"></span>' + // 12-02 test 글라스 가장자리 하이라이트(게임 패널 .game-panel-edge 값)
       '<div class="library-filter__head" data-name="header">' +
         '<p class="library-filter__title">필터</p>' +
         '<button class="library-filter__reset" type="button" @click="reset"><i class="ic-v2-control-refresh-line" aria-hidden="true"></i>초기화</button>' +
@@ -210,7 +208,6 @@ var LibraryFilterLayer = {
               '<span>{{ row.title }}</span>' +
               '<button type="button" :aria-expanded="String(sortOpen === row.field)" @click="toggleSort(row.field)">{{ sortLabel(row) }}<i class="ic-v2-control-sort-line" aria-hidden="true"></i></button>' +
               '<ul v-if="sortOpen === row.field" class="library-filter__menu" role="listbox" data-name="컨텍스트메뉴">' +
-                '<li v-if="blur && glassTest" class="glass-edge" role="presentation" aria-hidden="true"></li>' +
                 '<li v-for="o in row.options" :key="o.key" role="option" :aria-selected="String(modelValue[row.field] === o.key)" ' +
                   ':class="{ \'is-selected\': modelValue[row.field] === o.key }" @click="pickSort(row.field, o.key)">' +
                   '<i class="ic-v2-control-check-bold-line" aria-hidden="true"></i><span>{{ o.label }}</span>' +
