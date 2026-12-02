@@ -1183,12 +1183,13 @@ var LibraryMain = {
                 '<div class="library-card__info-body">' +
                   '<span v-if="g.badge" class="library-card__badge">{{ g.badge }}</span>' +
                   '<div class="library-card__info-text">' +
-                    '<p class="library-card__info-name stds-text2 fw-bold">{{ g.name }}</p>' +
-                    '<p v-if="g.genre" class="library-card__info-genre stds-text4">{{ g.genre }}</p>' +
+                    // 12-02 사용자 "빠른 실행에 쓰인 장르, 게임명을 보유게임에도 · 위치는 그대로, 사이즈 · 굵기 · 투명도만" — 순서(이름 → 장르)는 웹 그대로, 글자는 css/library-test.css
+                    '<p class="library-card__info-name">{{ g.name }}</p>' +
+                    '<p v-if="g.genre" class="library-card__info-genre">{{ g.genre }}</p>' +
                   '</div>' +
                   // 12-02 사용자 "플레이 정보는 바로 안 보여주고, 호버할 때 넓어지는 자리에 버튼 3개 대신 플레이 정보랑 플레이 · 업데이트 · 설치 버튼(너비에 맞게)"
                   '<div v-if="!selecting" class="library-card__info-actions"><div>' +
-                    '<p v-if="g.lastPlayed" class="library-card__info-played"><i class="ic-v2-media-av-play-round-fill" aria-hidden="true"></i><span class="stds-text4">{{ g.lastPlayed }}</span></p>' +
+                    '<p v-if="g.lastPlayed" class="library-card__info-played"><i class="ic-v2-media-av-play-round-fill" aria-hidden="true"></i><span>{{ g.lastPlayed }}</span></p>' +
                     '<button class="stds-button stds-button-blue stds-button-sm library-card__info-button" type="button"><i :class="actionIcon(g.action)"></i>{{ LIBRARY_TEST_ACTION_TEXT[g.action] }}</button>' +
                   '</div></div>' +
                 '</div>' +
