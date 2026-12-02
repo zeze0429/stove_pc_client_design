@@ -270,3 +270,17 @@
   backdrop-filter: blur(2rem) saturate(1.8);
 }
 .library-test-page .game-menu.is-blur .game-menu__face::before { content: none; }
+
+/* ---- 12-02 메뉴 호버 = 크롬 메뉴처럼 좌우 안쪽에 둥근 상자 (사용자 "색은 바꾸지 말고 좌우 여백 주는 방식만 참고") ----
+   크롬 실측(스크린샷 2배): 호버 상자가 메뉴 가장자리에서 좌우 ~5px 안쪽, 모서리 ~7~8 → 좌우 0.4rem(메뉴 위 여백 4와 맞춤, 사용자) · 모서리 lg(8).
+   글자 자리는 그대로 — 항목 안쪽 좌우 여백을 같은 0.4rem만큼 줄임. 호버 · 선택 색(interaction-*)은 원래 값 그대로.
+   직전 = 항목이 메뉴 폭 가득(호버가 좌우 끝까지 · 모서리 없음) */
+.library-test-page :is(.library-filter.is-blur .library-filter__menu li:not(.glass-edge), .gnb-context-menu.is-blur .gnb-context-menu__item, .library-panel-menu.is-blur .library-panel-menu__item, .game-menu.is-blur .game-menu__item) {
+  width: calc(100% - 0.8rem);
+  margin-inline: 0.4rem; /* 사용자 "이미 상단 4가 있으니 좌우 4씩" — 직전 0.5rem(크롬 실측 ~5) */
+  border-radius: var(--stds-glob-border-radius-lg);
+}
+.library-test-page .library-filter.is-blur .library-filter__menu li:not(.glass-edge) { padding: 0 0.8rem 0 0.6rem; }  /* 원래 0 1.2rem 0 1rem − 0.4 */
+.library-test-page .gnb-context-menu.is-blur .gnb-context-menu__item { padding: 0.6rem 0.6rem; }                     /* 원래 0.6rem 1rem − 0.4 */
+.library-test-page .library-panel-menu.is-blur .library-panel-menu__item { padding: 0 calc(0.8rem - 1px); }          /* 원래 0 calc(1.2rem - 1px) − 0.4 */
+.library-test-page .game-menu.is-blur .game-menu__item { padding: 0.7rem calc(0.8rem - 1px); }                        /* 원래 0.7rem calc(1.2rem - 1px) − 0.4 */
