@@ -234,33 +234,6 @@
 .game-detail-title__text { display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; }
 .game-detail-title__badges { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .game-detail-title__name { margin: 0; color: var(--stds-glob-color-white); }
-/* 12-02 test(데이터 titleSticky): 스크롤하면 뱃지 · 게임명 줄(오른쪽 아이콘배너 포함)이 붙고 콘텐츠는 그 밑으로 지나감 (사용자).
-   붙는 자리 = 유틸리티 바 아래 72(콘텐츠 영역 위에서 120) — 사용자 스크린샷 "이정도의 이미지는 보여졌으면"(위치 조정으로 그림이 보이게) 실측. 직전 = 8.8rem(유틸 아래 40, 콘텐츠 기본 시작)
-   붙은 동안(.is-stuck, js)만 뒤 바탕(__bg)을 보임 — 콘텐츠 영역 맨 위(유틸리티 바 뒤)부터 게임명 아래 20(열 간격과 같음)까지, 좌우 끝까지.
-   바탕 = 고정 배경(.game-detail-background--fixed --scroll-blur) 복제: 그림 · 영상 같은 자리 · 크기 → 그라데이션 층(붙는 순간 위치 · 블러 그대로 멈춤, js titleBgFade) → 검정 30%.
-   → 붙는 순간 화면이 그대로 유지되고 콘텐츠만 그 밑으로 들어감. 직전(12-02 첫 버전) = ::before 테마 색 70% + 블러 2.2rem 글라스, git 이력.
-   원복 = 데이터 titleSticky 줄 삭제(이 규칙은 그대로 둬도 안 걸림) */
-.game-detail-title--sticky { --game-detail-title-stick: calc(12rem + var(--utility-notice-h, 0px)); position: sticky; top: var(--game-detail-title-stick); z-index: 20; }
-.game-detail-title__bg {
-  position: absolute;
-  z-index: -1;
-  top: calc(-1 * var(--game-detail-title-stick));
-  bottom: -2rem;
-  left: calc(-1 * var(--page-gutter));
-  right: calc(-1 * var(--page-gutter));
-  overflow: hidden;
-  visibility: hidden;
-  pointer-events: none;
-  background: var(--game-detail-bg-gradient, var(--stds-sem-color-background-variant-1));
-  /* 12-02 사용자 "뚝 끊기지 않고 그라디언트로": 아래끝 20(게임명 아래 ~ 콘텐츠 시작 사이 간격) 동안 점점 투명 → 콘텐츠가 스며들듯 사라짐.
-     간격 안에서만 흐려서 붙는 순간 콘텐츠를 덮지 않음(튀지 않음). 직전 = 마스크 없음(딱 끊김) */
-  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 2rem), transparent 100%);
-  mask-image: linear-gradient(180deg, #000 calc(100% - 2rem), transparent 100%);
-}
-.game-detail-title--sticky.is-stuck > .game-detail-title__bg { visibility: visible; }
-.game-detail-title__bg img,
-.game-detail-title__bg video { position: absolute; top: 0; left: 0; display: block; width: 100%; height: 48rem; object-fit: cover; object-position: center top; }
-.game-detail-title__bg::after { content: ""; position: absolute; inset: 0; background: var(--stds-glob-color-black-30); } /* 고정 배경 --scroll-blur ::after와 같음(맨 위) */
 
 /* Badge/Left top · Client · Right top — 라이브러리 카드 뱃지(css/library.css .library-card__badge)와 같은 크기 · 폰트:
    22 높이 · 좌우 6 · Inter Bold 11/18 (한글은 stds-font-kr), 색만 뱃지별 (사용자 11-18).

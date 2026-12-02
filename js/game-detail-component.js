@@ -313,7 +313,6 @@ var GAME_DETAIL_TEST_LAYOUT = {
   alphaGrays: true, // 11-30 테마 색 위 회색조 시멘틱 → 흰 투명도(.game-detail--alpha-gray, 사용자 "회색이 테마색에 묻혀" · test만). 원복 = 이 줄 삭제
   glassPanel: true, // 11-30 하단 게임 패널 = 글라스 컨테이너 테스트(.game-panel--glass, 사용자 "테스트 게임 항목에만"). 원복 = 이 줄 삭제
   titleBadgesAbove: true, // 뱃지(NEW · UPDATE · 점검)를 게임명 오른쪽 → 위 줄로 ("옆에 붙은 뉴, 업데이트 뱃지는 위로") = 게임명 줄 --inline 빼기(11-23 전 원래 배치)
-  titleSticky: true, // 12-02 사용자 "스크롤될때 뱃지 게임명은 고정되고 그 밑으로 콘텐츠가 스크롤" — 게임명 줄 sticky(.game-detail-title--sticky). 원복 = 이 줄 삭제
 };
 GAME_DETAIL_DATA['lostark-test'] = Object.assign({}, GAME_DETAIL_DATA.lostark, GAME_DETAIL_TEST_LAYOUT, {
   couponFit: true, // 12-01 사용자 "1280 프레임에서 좌측 배너 끝 = 쿠폰 끝" — 쿠폰 높이 100 → 107(.game-detail-coupon--fit). test만, 원복 = 이 줄 삭제
@@ -442,9 +441,6 @@ function mountGameDetail(selector, gameId) {
         bannerIndex: 0, // 4 1단배너 지금 장 (11-26 넘김 · 점 누르기)
         subBannerIndex: data && data.subBanners ? data.subBanners.map(function () { return 0; }) : [], // 11 서브배너 묶음마다 지금 장
         thumbFill: 0,
-        titleStuck: false, // 12-02 test(titleSticky): 게임명 줄이 위에 붙었는지 — 붙으면 뒤 바탕(배경 복제)을 보임
-        titleStickY: 0, // 게임명 줄이 붙기 시작하는 스크롤 값 — 뒤 바탕의 그라데이션 · 블러를 이 순간 상태로 멈춤
-        titleBgH: 480, // 배경 그림 높이(블러 계산용, bgOnScroll과 같은 기준)
         // 점검중 — '점검' 뱃지 + 게임 공지(점검) 띠를 한 묶음으로 (하단 설정 패널 '게임 상세 설정 > 점검중', 사용자 11-19)
         inspection: typeof protoSettingsRead === 'function' ? !!protoSettingsRead().gameDetailInspection : true,
         fullBannerOn: typeof protoSettingsRead === 'function' ? !!protoSettingsRead().gameDetailFullBanner : true,
@@ -453,13 +449,6 @@ function mountGameDetail(selector, gameId) {
     watch: {
       // 썸네일형 — 보이는 개수(MD 4 · LG 6)씩 한 쪽(페이지)으로 통째로 넘김 (11-24 "6 → 7번째로 갈 때 6장씩 통째로")
       thumbnailIndex: function () { this.$nextTick(this.thumbPage); },
-      // 12-02 test(titleSticky): 배경이 영상이면 게임명 줄 뒤 복제 영상을 원본 재생 위치에 맞춤 — 원본(고정 배경)과 이어져 보이게
-      titleStuck: function (on) {
-        var v = this.$refs.titleBgVideo, orig = this.$el && this.$el.querySelector ? this.$el.querySelector('.game-detail-background video') : null;
-        if (!on || !v || !orig) return;
-        if (Math.abs(v.currentTime - orig.currentTime) > 0.05) v.currentTime = orig.currentTime;
-        if (v.paused) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
-      },
     },
     computed: {
       fullBannerIndex: function () {
@@ -470,12 +459,6 @@ function mountGameDetail(selector, gameId) {
       couponMask: function () {
         var m = 'url(' + this.img('right-md-mask.svg') + '), linear-gradient(#000, #000)';
         return { maskImage: m, webkitMaskImage: m };
-      },
-      // 12-02 test(titleSticky): 게임명 줄 뒤 바탕의 그라데이션 층 = 붙는 순간(titleStickY) 고정 배경 그라데이션 층과 같은 위치 · 블러(bgOnScroll 식 그대로)
-      titleBgFade: function () {
-        var h = this.titleBgH, y = Math.min(this.titleStickY, h), blur = 22 * Math.max(0, Math.min(1, (y - 100) / (h - 100)));
-        var f = blur > 0 ? 'blur(' + blur.toFixed(1) + 'px)' : 'none';
-        return { transform: 'translateY(' + (-y) + 'px)', backdropFilter: f, webkitBackdropFilter: f };
       },
       fullBannerTrack: function () {
         var list = this.d && this.d.fullBanner || [];
@@ -511,20 +494,8 @@ function mountGameDetail(selector, gameId) {
         fade.style.backdropFilter = fade.style.webkitBackdropFilter = blur > 0 ? 'blur(' + blur.toFixed(1) + 'px)' : 'none';
       };
       if (this.bgScroller) { this.bgScroller.addEventListener('scroll', this.bgOnScroll, { passive: true }); this.$nextTick(this.bgOnScroll); }
-      // 12-02 test(titleSticky): 게임명 줄이 sticky 자리(top)에 닿으면 is-stuck — 원래 자리보다 위로 스크롤됐을 때만
-      this.titleOnScroll = function () {
-        var el = self.$refs.title, sc = self.bgScroller;
-        if (!el || !sc || !self.d || !self.d.titleSticky) return;
-        var top = parseFloat(getComputedStyle(el).top) || 0, rel = el.getBoundingClientRect().top - sc.getBoundingClientRect().top;
-        var stuck = sc.scrollTop > 0 && rel <= top + 0.5;
-        if (!stuck) self.titleStickY = Math.max(0, Math.round(rel + sc.scrollTop - top)); // 원래 자리에 있을 때 = 붙기 시작하는 스크롤 값 갱신
-        var bgImg = self.$refs.bgFade && self.$refs.bgFade.previousElementSibling;
-        if (bgImg && bgImg.offsetHeight) self.titleBgH = bgImg.offsetHeight;
-        if (stuck !== self.titleStuck) self.titleStuck = stuck;
-      };
-      if (this.bgScroller) { this.bgScroller.addEventListener('scroll', this.titleOnScroll, { passive: true }); this.$nextTick(this.titleOnScroll); }
     },
-    beforeUnmount: function () { if (this.bgScroller) { this.bgScroller.removeEventListener('scroll', this.bgOnScroll); this.bgScroller.removeEventListener('scroll', this.titleOnScroll); } },
+    beforeUnmount: function () { if (this.bgScroller) this.bgScroller.removeEventListener('scroll', this.bgOnScroll); },
     methods: {
       // 오른쪽 열 — d.rightOrder 있으면 그 순서(flex order)로, 목록에 없는 부품은 숨김. 없으면 템플릿 순서 그대로 다 보임 (11-26)
       rv: function (name) { return !this.d.rightOrder || this.d.rightOrder.indexOf(name) !== -1; },
@@ -720,12 +691,7 @@ function mountGameDetail(selector, gameId) {
           // ---- 게임명 ----
           //   테스트 버전(사용자 11-23) --inline: 썸네일 ↔ 게임명 세로 가운데, 뱃지는 게임명 오른쪽 · 위 정렬, 뱃지 크기 = 사이드바 챌린지 뱃지.
           //   원복 = --inline 클래스만 빼면 원래(뱃지가 게임명 위 줄)로 돌아간다.
-          '<div ref="title" class="game-detail-title" :class="{ \'game-detail-title--inline\': !d.titleBadgesAbove, \'game-detail-title--sticky\': d.titleSticky, \'is-stuck\': titleStuck }">' + // --sticky = 12-02 test(titleSticky) // titleBadgesAbove(11-27 test) = --inline 빼서 뱃지를 게임명 위 줄로
-            // 12-02 test(titleSticky): 붙었을 때 뒤 바탕 = 고정 배경 복제(그림 · 영상 같은 자리 · 크기) + 붙는 순간의 그라데이션 · 블러 + 검정 30% — 콘텐츠는 이 밑으로
-            '<div v-if="d.titleSticky" class="game-detail-title__bg" aria-hidden="true">' +
-              '<video v-if="d.backgroundVideo" ref="titleBgVideo" :src="img(d.backgroundVideo)" autoplay muted loop playsinline></video><img v-else :src="img(d.background)" alt="" />' +
-              '<div class="game-detail-background__fade" :style="titleBgFade"></div>' +
-            '</div>' +
+          '<div class="game-detail-title" :class="{ \'game-detail-title--inline\': !d.titleBadgesAbove }">' + // titleBadgesAbove(11-27 test) = --inline 빼서 뱃지를 게임명 위 줄로
             '<div class="game-detail-title__info">' +
               '<span v-if="!d.titleThumbHidden" class="game-detail-thumb"><img v-if="thumb" :src="thumb" alt="" /></span>' + // titleThumbHidden = 11-27 test 썸네일 숨김
               '<div class="game-detail-title__text">' +
