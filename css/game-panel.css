@@ -113,7 +113,7 @@
 .game-panel--glass .stds-button.game-panel__play { width: 22.6rem; }
 /* 12-02 글라스 패널 큰 버튼 밑 색 그림자 — 바로구매(css/store-web-detail.css .store-web-buy__now: 0 5 10 brand-primary 20%)와 같은 크기,
    색 = 버튼 바탕색 20%(--stds-button-background — 설치 blue · 장바구니 primary · PC방 pcbang · 호버 색까지 따라감) (사용자 "바로구매처럼 컬러빛이 밑에 살짝"). 원복 = 이 줄 삭제 */
-.game-panel--glass .stds-button.game-panel__play { box-shadow: 0 0.5rem 1rem 0 color-mix(in srgb, var(--stds-button-background) 20%, transparent); }
+.game-panel--glass .stds-button.game-panel__play { box-shadow: 0 0.5rem 1rem 0 color-mix(in srgb, var(--stds-button-background) 40%, transparent); } /* 12-02 사용자 "좀 더 강하게"(카드 버튼과 같이) 20 → 40% */
 /* 설정 48 · 링크 70×48 — tertiary(neutral-variant-2) */
 .stds-button.game-panel__setting { width: 4.8rem; height: 4.8rem; border-radius: var(--stds-glob-border-radius-lg); }
 .stds-button.game-panel__setting > i { font-size: 2.4rem; }

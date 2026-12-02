@@ -350,7 +350,7 @@
 /* 12-02 카드 호버 버튼(플레이 · 업데이트 · 설치) 밑 색 그림자 — 바로구매(store-web-detail.css .store-web-buy__now: 0 5 10 brand-primary 20%)와 같은 크기,
    색 = 그 버튼 바탕색 20%(--stds-button-background라 호버 · 프레스 색도 따라감) (사용자 "바로구매처럼 버튼 컬러빛이 밑에 살짝 비치게").
    버튼 줄은 열고 닫는 애니메이션(grid-rows 0fr → 1fr) 때문에 overflow hidden — 다 열린 뒤(0.15초)에만 visible로 풀어 그림자가 안 잘리게, 닫을 땐 바로 hidden */
-.library-test-page .library-card__info-button { box-shadow: 0 0.5rem 1rem 0 color-mix(in srgb, var(--stds-button-background) 20%, transparent); }
+.library-test-page .library-card__info-button { box-shadow: 0 0.5rem 1rem 0 color-mix(in srgb, var(--stds-button-background) 40%, transparent); } /* 12-02 사용자 "좀 더 강하게" 20 → 40% */
 .library-card__thumb:hover .library-card__info-actions,
 .library-card__thumb:hover .library-card__info-actions > div {
   overflow: visible;
