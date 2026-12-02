@@ -45,6 +45,20 @@
     return 'data:image/svg+xml,' + encodeURIComponent(svg);
   }
 
+  // 12-02 4차(사용자 "약하게 둥근 느낌 — 지금 화이트 라인이 딱딱해" + "하이라이트 컬러도"): 빛 테두리 마스크.
+  //   둥근 사각 테두리를 따라 바깥 끝 1px이 가장 밝고 안쪽 ~5px에 걸쳐 사라짐(안쪽 사각 inset 1.5 · 흐림 2) ×
+  //   세로 밝기(위 100% → 25% 지점 35% → 가운데 10% → 아래 30% = 하단 글라스 패널 하이라이트 곡선)
+  function hlMask(w, h) {
+    var r = 12, k = 3; // 6차: 안쪽 검은 사각 inset 3 · 흐림 2 → 바깥 끝 거의 100%, 안쪽 ~6px에 걸쳐 사라짐. 직전(inset 1~1.5)은 흐림이 바깥 끝까지 번져 띠가 거의 검정이었음
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '"><defs>' +
+      '<filter id="s" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2"/></filter>' +
+      '<linearGradient id="v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="0.25" stop-color="#fff" stop-opacity="0.35"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.1"/><stop offset="1" stop-color="#fff" stop-opacity="0.3"/></linearGradient>' +
+      '<mask id="m"><rect width="100%" height="100%" fill="url(#v)"/></mask></defs>' +
+      '<g mask="url(#m)"><rect width="100%" height="100%" fill="#fff"/>' +
+      '<rect x="' + k + '" y="' + k + '" width="' + Math.max(0, w - 2 * k) + '" height="' + Math.max(0, h - 2 * k) + '" rx="' + (r - k) + '" fill="#000" filter="url(#s)"/></g></svg>';
+    return 'data:image/svg+xml,' + encodeURIComponent(svg);
+  }
+
   function fit(it) {
     var w = Math.round(it.el.offsetWidth), h = Math.round(it.el.offsetHeight);
     if (!w || !h || (w === it.w && h === it.h)) return;
@@ -53,6 +67,8 @@
     it.img.setAttribute('href', map(w, h));
     it.mask.setAttribute('width', w); it.mask.setAttribute('height', h);
     it.mask.setAttribute('href', edgeMask(w, h));
+    it.hl.setAttribute('width', w); it.hl.setAttribute('height', h);
+    it.hl.setAttribute('href', hlMask(w, h));
   }
 
   function attach(el) {
@@ -69,10 +85,18 @@
       '<feImage class="mg-mask" x="0" y="0" preserveAspectRatio="none" result="maskimg"/>' +
       '<feColorMatrix in="maskimg" type="luminanceToAlpha" result="mask"/>' +
       '<feComposite in="bentb" in2="mask" operator="in" result="edge"/>' +
-      '<feMerge result="glass"><feMergeNode in="blur"/><feMergeNode in="edge"/></feMerge>' +
+      // 빛 테두리 — 뒤 화면 색을 밝기 1.8 · 채도 250%로(하단 글라스 패널 .game-panel-edge 값 = 배경색 하이라이트), 빛 마스크 모양으로만
+      //   밝기 1.8은 패널처럼 '바탕 위'에서의 값 — 여기선 필터 결과 위에 회색 50% 바탕이 덮여 절반이 되므로 필터 안에선 ×2 = 3.6
+      //   5차: + 흰빛 10%(intercept 0.1) — 어두운 페이지 위에선 밝힐 색이 없어 선이 안 보였음
+      '<feComponentTransfer in="blur" result="lit"><feFuncR type="linear" slope="3.6" intercept="0.1"/><feFuncG type="linear" slope="3.6" intercept="0.1"/><feFuncB type="linear" slope="3.6" intercept="0.1"/></feComponentTransfer>' +
+      '<feColorMatrix in="lit" type="saturate" values="2.5" result="litc"/>' +
+      '<feImage class="mg-hl" x="0" y="0" preserveAspectRatio="none" result="hlimg"/>' +
+      '<feColorMatrix in="hlimg" type="luminanceToAlpha" result="hlmask"/>' +
+      '<feComposite in="litc" in2="hlmask" operator="in" result="hl"/>' +
+      '<feMerge result="glass"><feMergeNode in="blur"/><feMergeNode in="edge"/><feMergeNode in="hl"/></feMerge>' +
       '<feColorMatrix in="glass" type="saturate" values="1.8"/></filter>';
     document.body.appendChild(svg);
-    var it = { el: el, svg: svg, img: svg.querySelector('.mg-map'), mask: svg.querySelector('.mg-mask'), w: 0, h: 0 };
+    var it = { el: el, svg: svg, img: svg.querySelector('.mg-map'), mask: svg.querySelector('.mg-mask'), hl: svg.querySelector('.mg-hl'), w: 0, h: 0 };
     el.__menuGlass = it;
     items.push(it);
     fit(it);

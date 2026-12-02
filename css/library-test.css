@@ -162,10 +162,12 @@
   box-shadow: 0 0 0 1px var(--menu-glass-outer), var(--stds-glob-box-shadow-4);
 }
 .library-test-page .game-menu.is-blur .game-menu__face--front { position: relative; } /* 빛 테두리(::after) 기준 — 뒷면은 이미 absolute */
+/* 12-02 흰 빛 테두리(::after)는 뺌 — 사용자 "화이트 라인이 딱딱해 · 하이라이트 컬러도" → js/menu-glass.js 필터 안 색 하이라이트(뒤 화면 밝기 1.8 · 채도 250%, 부드럽게 사라짐)로.
+   직전 규칙(복원용):
 .library-test-page :is(.library-filter.is-blur, .library-filter.is-blur .library-filter__menu, .gnb-context-menu.is-blur, .library-panel-menu.is-blur, .game-menu.is-blur .game-menu__face)::after {
   content: "";
   position: absolute;
-  inset: -1px; /* 테두리 칸 위 — 바깥 어두운 링 바로 안쪽 */
+  inset: -1px; ( 테두리 칸 위 — 바깥 어두운 링 바로 안쪽 )
   padding: 1px;
   border-radius: inherit;
   background: linear-gradient(180deg, var(--menu-glass-hl-1) 0%, var(--menu-glass-hl-2) 25%, var(--menu-glass-hl-3) 50%, var(--menu-glass-hl-2) 100%);
@@ -174,6 +176,7 @@
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   pointer-events: none;
 }
+*/
 
 /* ---- 12-02 필터 글라스 위 회색조 → 흰(다크) · 검정(라이트) 투명도 (사용자 "회색조로 적용된 곳 화이트 투명도, 블랙 투명도로") ----
    불투명 회색이 글라스 뒤 색에 묻혀 탁해 보여서. 값 = 원래 바탕(다크 background-variant-1 gray900 #191919 · 라이트 gray60 #f0f0f0) 위에서
