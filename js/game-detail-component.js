@@ -412,6 +412,9 @@ function mountGameDetail(selector, gameId) {
   var data = GAME_DETAIL_DATA[key] || null;
   var game = typeof gameInfo === 'function' ? gameInfo(key) : null; // 이름 · 썸네일은 게임 카탈로그 (js/game-catalog.js)
   var skeleton = !data && gameDetailIsStove(key);
+  // 12-02 상세 작업 안 된 게임('준비 중' 페이지 — 그림 배경 · 다크 고정 없음)은 유틸리티 바 흰 아이콘 규칙에서 뺌(사용자 "다른 게임 상세 유틸 아이콘 컬러 확인" — 라이트에서 안 보였음).
+  //   css/game-detail.css :root:not(.store-web-detail-page):not(.game-detail-plain-page)
+  if (!data && !skeleton) document.documentElement.classList.add('game-detail-plain-page');
   // 스토브게임 상세는 다크 테마만 (테스트, 사용자 11-24) — 콘텐츠 영역(.main)에만 data-theme="dark"를 걸어 그 안만 다크 값.
   // 사이드바(GNB) · 유틸리티 바 · 팝업은 설정 테마 그대로. 스토어형(고스트러너)은 위에서 이미 넘겨 해당 없음. 원복 = 이 if 블록 삭제
   if (data || gameDetailIsStove(key)) {
