@@ -130,25 +130,49 @@
 :root.library-test-page {
   --menu-glass-bg: color-mix(in srgb, var(--menu-glass-tint) 50%, transparent);
   --menu-glass-tint: var(--stds-glob-color-gray750);
-  --menu-glass-outer: var(--stds-glob-color-black-50);
-  --menu-glass-inner: var(--stds-glob-color-white-20);
+  --menu-glass-outer: var(--stds-glob-color-black-80); /* 6차: 크롬 실측(페이지 24 위 3~5) = 검정 ~80%. 직전 50 */
+  --menu-glass-inner: var(--stds-glob-color-white-20); /* 1~4차 고른 안쪽 선 — 5차부터 아래 빛 테두리(hl)로 */
+  --menu-glass-hl-1: var(--stds-glob-color-white-50);
+  --menu-glass-hl-2: var(--stds-glob-color-white-15);
+  --menu-glass-hl-3: var(--stds-glob-color-white-4);
 }
 :root.library-test-page[data-theme="light"] {
   --menu-glass-tint: var(--stds-glob-color-gray40);
   --menu-glass-outer: var(--stds-glob-color-black-15);
   --menu-glass-inner: var(--stds-glob-color-white-50);
+  --menu-glass-hl-1: var(--stds-glob-color-white-80);
+  --menu-glass-hl-2: var(--stds-glob-color-white-30);
+  --menu-glass-hl-3: var(--stds-glob-color-white-10);
 }
 .library-test-page :is(.library-filter.is-blur, .library-filter.is-blur .library-filter__menu, .gnb-context-menu.is-blur, .library-panel-menu.is-blur, .game-menu.is-blur .game-menu__face) {
-  border-color: var(--menu-glass-outer);
+  /* 6차(사용자 "어두운 라인이 파란 계열 같아"): 선을 테두리(블러 위)에 그리면 밑의 번진 색이 비쳐 파랗게 보임 → 테두리는 비우고
+     바깥 그림자 링(0 0 0 1px)으로 번지지 않은 페이지 위에 그림. 테두리 1px 자리엔 아래 빛 테두리(::after)가 겹침. 직전 = border-color var(--menu-glass-outer) */
+  border-color: transparent;
   border-radius: var(--stds-glob-border-radius-xl);
   background: var(--menu-glass-bg); /* 1차 = color-mix(in srgb, var(--menu-glass-tint) 65%, transparent) */
   /* 12-02 4차(사용자 "크롬은 밑에 이미지가 더 보여, 블러가 강한 것 같아"): 블러 3rem → 2rem(11-04 컨테이너 블러 값). 채도 1.8 그대로 */
   -webkit-backdrop-filter: blur(2rem) saturate(1.8);
   backdrop-filter: blur(2rem) saturate(1.8);
 }
-.library-test-page .library-filter.is-blur { box-shadow: inset 0 0 0 1px var(--menu-glass-inner), var(--stds-glob-box-shadow-12); }
+/* 12-02 5차(사용자 "화이트 보더도 하이라이트 처리 반영해야 할 것 같아"): 안쪽 흰 1px(고른 흰 20%, inset box-shadow) → 위가 가장 밝고 아래로 옅어지는 빛 테두리.
+   세로 밝기 = 하단 글라스 패널 하이라이트 마스크와 같은 곡선(위 100% → 25% 지점 35% → 가운데 10% → 아래 30%), 맨 위 값 흰 50%(라이트 흰 80%).
+   → 흰 50 · 15 · 4 · 15 (가장 가까운 토큰). 직전 = box-shadow inset 0 0 0 1px var(--menu-glass-inner) */
+.library-test-page .library-filter.is-blur { overflow: visible; box-shadow: 0 0 0 1px var(--menu-glass-outer), var(--stds-glob-box-shadow-12); } /* overflow: 빛 테두리가 테두리 칸(안 잘림)에 그려지게 — 목록 스크롤은 안쪽 body가 함 */
 .library-test-page :is(.library-filter.is-blur .library-filter__menu, .gnb-context-menu.is-blur, .library-panel-menu.is-blur, .game-menu.is-blur .game-menu__face) {
-  box-shadow: inset 0 0 0 1px var(--menu-glass-inner), var(--stds-glob-box-shadow-4);
+  box-shadow: 0 0 0 1px var(--menu-glass-outer), var(--stds-glob-box-shadow-4);
+}
+.library-test-page .game-menu.is-blur .game-menu__face--front { position: relative; } /* 빛 테두리(::after) 기준 — 뒷면은 이미 absolute */
+.library-test-page :is(.library-filter.is-blur, .library-filter.is-blur .library-filter__menu, .gnb-context-menu.is-blur, .library-panel-menu.is-blur, .game-menu.is-blur .game-menu__face)::after {
+  content: "";
+  position: absolute;
+  inset: -1px; /* 테두리 칸 위 — 바깥 어두운 링 바로 안쪽 */
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(180deg, var(--menu-glass-hl-1) 0%, var(--menu-glass-hl-2) 25%, var(--menu-glass-hl-3) 50%, var(--menu-glass-hl-2) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
 }
 
 /* ---- 12-02 필터 글라스 위 회색조 → 흰(다크) · 검정(라이트) 투명도 (사용자 "회색조로 적용된 곳 화이트 투명도, 블랙 투명도로") ----

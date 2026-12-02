@@ -1,0 +1,76 @@
+/**
+ * 메뉴용 글라스 굴절 (12-02, 라이브러리 test 전용 — library-test.html에서만 로드)
+ * -------------------------------------------------------------
+ * 사용자 "크롬 메뉴는 굴절도 살짝 있다": 하단 글라스 패널 굴절(js/game-panel-component.js gamePanelGlassMap ·
+ * feDisplacementMap)과 같은 방식 — 가장자리에서 안쪽으로 밀어 뒤 화면이 휘어 보이게. 메뉴는 열릴 때 크기가 정해지므로
+ * 메뉴가 뜰 때마다(크기가 바뀔 때마다) 그 크기로 지도를 만들어 그 메뉴 전용 <filter>를 붙인다.
+ *   패널: 굴절 폭 30 · 세기 42(가장자리 최대 21px) · 분산 ±10%
+ *   메뉴: "살짝" → 굴절 폭 12 · 세기 12(최대 6px) · 분산 없음
+ * 블러 · 채도 값은 css/library-test.css 메뉴 글라스(blur 2rem · saturate 1.8)와 같게 — 여기서 backdrop-filter를 통째로 덮어씀.
+ * 원복 = library-test.html에서 이 파일 줄 삭제(CSS 블러만 남음)
+ */
+(function () {
+  var SEL = '.library-filter.is-blur, .library-filter.is-blur .library-filter__menu, .gnb-context-menu.is-blur, .library-panel-menu.is-blur, .game-menu.is-blur .game-menu__face';
+  var EDGE = 12, SCALE = 12, REST = 'blur(2rem) saturate(1.8)';
+  var seq = 0, items = []; // { el, svg, img, w, h }
+
+  function map(w, h) {
+    var e = Math.min(EDGE, w / 2, h / 2);
+    function stops(len, ch) {
+      var c = function (v) { return ch === 'r' ? 'rgb(' + v + ',0,0)' : 'rgb(0,' + v + ',0)'; };
+      var a = e / len;
+      return '<stop offset="0" stop-color="' + c(255) + '"/><stop offset="' + (a * 0.35) + '" stop-color="' + c(196) + '"/><stop offset="' + a + '" stop-color="' + c(128) + '"/>' +
+        '<stop offset="' + (1 - a) + '" stop-color="' + c(128) + '"/><stop offset="' + (1 - a * 0.35) + '" stop-color="' + c(60) + '"/><stop offset="1" stop-color="' + c(0) + '"/>';
+    }
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '"><defs>' +
+      '<linearGradient id="x" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="' + w + '" y2="0">' + stops(w, 'r') + '</linearGradient>' +
+      '<linearGradient id="y" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="' + h + '">' + stops(h, 'g') + '</linearGradient></defs>' +
+      '<rect width="100%" height="100%" fill="url(#x)"/><rect width="100%" height="100%" fill="url(#y)" style="mix-blend-mode:screen"/></svg>';
+    return 'data:image/svg+xml,' + encodeURIComponent(svg);
+  }
+
+  function fit(it) {
+    var w = Math.round(it.el.offsetWidth), h = Math.round(it.el.offsetHeight);
+    if (!w || !h || (w === it.w && h === it.h)) return;
+    it.w = w; it.h = h;
+    it.img.setAttribute('width', w); it.img.setAttribute('height', h);
+    it.img.setAttribute('href', map(w, h));
+  }
+
+  function attach(el) {
+    if (el.__menuGlass) return;
+    var id = 'menu-glass-' + (++seq), ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.setAttribute('aria-hidden', 'true');
+    svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+    svg.innerHTML = '<filter id="' + id + '" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">' +
+      '<feImage x="0" y="0" preserveAspectRatio="none" result="map"/>' +
+      '<feDisplacementMap in="SourceGraphic" in2="map" scale="' + SCALE + '" xChannelSelector="R" yChannelSelector="G"/></filter>';
+    document.body.appendChild(svg);
+    var it = { el: el, svg: svg, img: svg.querySelector('feImage'), w: 0, h: 0 };
+    el.__menuGlass = it;
+    items.push(it);
+    fit(it);
+    var f = 'url(#' + id + ') ' + REST;
+    el.style.webkitBackdropFilter = f;
+    el.style.backdropFilter = f;
+    if (typeof ResizeObserver === 'function') { it.ro = new ResizeObserver(function () { fit(it); }); it.ro.observe(el); }
+  }
+
+  function scan() {
+    document.querySelectorAll(SEL).forEach(attach);
+    items = items.filter(function (it) {
+      if (it.el.isConnected && it.el.matches(SEL)) return true;
+      if (it.ro) it.ro.disconnect();
+      it.svg.remove();
+      if (it.el.isConnected) { it.el.style.backdropFilter = ''; it.el.style.webkitBackdropFilter = ''; delete it.el.__menuGlass; }
+      return false;
+    });
+  }
+
+  function start() {
+    new MutationObserver(scan).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    scan();
+  }
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();
