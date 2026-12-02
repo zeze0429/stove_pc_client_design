@@ -724,6 +724,18 @@ var LibraryMain = {
     },
     // ── 선택 UI (게임 추가) — 카드 아무 곳이나 누르면 선택/해제, 이미 그룹에 있는 게임은 못 고른다 ──
     isSelected: function (g) { return this.selected.indexOf(g.id) >= 0; },
+    // 12-02 사용자 "빠른 실행 · 보유게임 클릭하면 게임 상세로" — 사이드바 게임 클릭(js/gnb-component.js selectGame)과 같은 주소 game-detail.html?id=게임id.
+    // 실행 · 업데이트 · 설치 버튼, 선택 UI(그룹에 게임 추가) 중, 끌기 직후 click은 이동 안 함. 상세 작업 안 된 게임도 상세 페이지(준비 중 · 음영)는 있음
+    openGameDetail: function (e, g) {
+      if (this.selecting || this._dragClickGuard || !g || !g.id) return;
+      if (e && e.target && e.target.closest && e.target.closest('button')) return;
+      var url = 'game-detail.html?id=' + encodeURIComponent(g.id);
+      location.href = typeof gnbFreshUrl === 'function' ? gnbFreshUrl(url) : url;
+    },
+    onOwnedCardClick: function (e, g) {
+      if (this.selecting) this.toggleSelect(g);
+      else this.openGameDetail(e, g);
+    },
     toggleSelect: function (g) {
       if (this._dragClickGuard) return; // 끌었다 같은 카드 위에서 놓으면 click이 한 번 더 온다
       if (!this.selecting || this.addedIds[g.id]) return;
@@ -1037,7 +1049,7 @@ var LibraryMain = {
            // 페이지(quickPer장)마다 빠른 실행 폭 고정 상자 — 카드들이 동시에 커지고 줄어도 합이 항상 그 폭
            '<div v-for="(page, p) in quickPageList" :key="p" class="library-quick__page" :class="{ \'is-offpage\': p !== quickPage, \'is-full\': page.length === quickStep }">' +
             '<div v-for="g in page" :key="g.key" class="library-quick__card"' +
-              ' :class="{ \'is-active\': g.index === quickActive, \'library-quick__card--ad\': g.ad }" @mouseenter="hoverQuick(g.index)" @contextmenu.prevent="g.ad || openCardMenu($event, g)">' +
+              ' :class="{ \'is-active\': g.index === quickActive, \'library-quick__card--ad\': g.ad }" @mouseenter="hoverQuick(g.index)" @click="openGameDetail($event, g)" @contextmenu.prevent="g.ad || openCardMenu($event, g)">' + // 클릭 = 게임 상세(12-02, 광고 게임 포함)
               '<img class="library-quick__thumb" :src="g.thumb" alt="" />' +
               // 펼친 카드 — 같은 이미지를 크게 깔고 흐리게 + 검정 60%
               '<div class="library-quick__expanded">' +
@@ -1173,7 +1185,7 @@ var LibraryMain = {
           '<li v-for="g in filteredOwned" :key="g.id" class="library-card" ' +
             ':class="{ \'is-selectable\': selecting, \'is-selected\': selecting && isSelected(g), \'is-added\': selecting && addedIds[g.id], ' +
               '\'is-drag-origin\': store.cardDrag && store.cardDrag.gameIds.indexOf(g.id) >= 0 }" ' +
-            ':aria-checked="selecting ? String(isSelected(g)) : null" :role="selecting ? \'checkbox\' : null" @click="toggleSelect(g)" ' +
+            ':aria-checked="selecting ? String(isSelected(g)) : null" :role="selecting ? \'checkbox\' : null" @click="onOwnedCardClick($event, g)" ' +
             '@mousedown="onCardPointerDown($event, g)" @dragstart.prevent @contextmenu.prevent="openCardMenu($event, g)">' +
             '<div class="library-card__thumb" :style="libTest ? cardTintStyle(g) : null">' + // 12-02 test: 게임 색을 썸네일 칸에 — 이미지 아래 빈칸 바탕 · 정보 칸 그라데이션이 같이 씀
               '<span class="library-card__media"><img :src="g.thumb" alt="" loading="lazy" @load="onCardImgLoad($event, g)" /></span>' +
