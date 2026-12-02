@@ -146,6 +146,8 @@ var LIBRARY_ACTION_ICON = {
   install: 'ic-v2-object-download-line',
 };
 var LIBRARY_ACTION_LABEL = { play: '실행', update: '업데이트', install: '설치' };
+// 12-02 라이브러리 test 카드 호버 버튼 글자(사용자 "플레이, 업데이트, 설치") — 원본 카드는 아이콘만(aria-label = 위 LIBRARY_ACTION_LABEL)
+var LIBRARY_TEST_ACTION_TEXT = { play: '플레이', update: '업데이트', install: '설치' };
 
 // 마지막 플레이(분 전) → "10분 전 플레이" · "어제 플레이" · "3일 전 플레이" …
 function libraryPlayedLabel(min) {
@@ -390,6 +392,7 @@ var LibraryMain = {
       // 12-02 라이브러리 test(library-test.html, <html>.library-test-page)만 — 보유게임 카드 = 온스토브 프로필 '스토어 상품' 카드 스타일 시험(사용자).
       // 원본 라이브러리는 false라 아래 test 분기가 전부 안 걸림. 스타일 = css/library-test.css
       libTest: document.documentElement.classList.contains('library-test-page'),
+      LIBRARY_TEST_ACTION_TEXT: LIBRARY_TEST_ACTION_TEXT,
       cardTints: {}, // test: 카드 아래 정보 칸 그라데이션 색(게임 id → 'r,g,b') — 썸네일 아래쪽 평균색(onCardImgLoad)
       quickPage: 0,
       quickActive: 0, // 넓게 펼쳐진 카드 — 마우스를 올린 카드, 없으면 지금 페이지 첫 카드
@@ -1182,10 +1185,11 @@ var LibraryMain = {
                   '<div class="library-card__info-text">' +
                     '<p class="library-card__info-name stds-text2 fw-bold">{{ g.name }}</p>' +
                     '<p v-if="g.genre" class="library-card__info-genre stds-text4">{{ g.genre }}</p>' +
-                    '<p v-if="g.lastPlayed && !selecting" class="library-card__info-played"><i class="ic-v2-media-av-play-round-fill" aria-hidden="true"></i><span class="stds-text4">{{ g.lastPlayed }}</span></p>' +
                   '</div>' +
+                  // 12-02 사용자 "플레이 정보는 바로 안 보여주고, 호버할 때 넓어지는 자리에 버튼 3개 대신 플레이 정보랑 플레이 · 업데이트 · 설치 버튼(너비에 맞게)"
                   '<div v-if="!selecting" class="library-card__info-actions"><div>' +
-                    '<button class="stds-button stds-button-blue stds-button-sm is-icon-only library-action" type="button" :aria-label="actionLabel(g.action)"><i :class="actionIcon(g.action)"></i></button>' +
+                    '<p v-if="g.lastPlayed" class="library-card__info-played"><i class="ic-v2-media-av-play-round-fill" aria-hidden="true"></i><span class="stds-text4">{{ g.lastPlayed }}</span></p>' +
+                    '<button class="stds-button stds-button-blue stds-button-sm library-card__info-button" type="button"><i :class="actionIcon(g.action)"></i>{{ LIBRARY_TEST_ACTION_TEXT[g.action] }}</button>' +
                   '</div></div>' +
                 '</div>' +
               '</div>' +
