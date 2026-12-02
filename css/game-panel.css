@@ -108,6 +108,9 @@
   font-size: 1.6rem; line-height: 2.4rem; letter-spacing: -0.03em; font-weight: 700; /* Button1-B */
 }
 .stds-button.game-panel__play > i { font-size: 2.4rem; }
+/* 12-02 글라스 패널(스토어형 상세 · 스토브게임 test) 큰 버튼 폭 200 → 226 — 사용자 "설치 버튼 너비를 커뮤니티 버튼 정렬에 맞게 · 스토브게임 글라스 패널도 동일 · 최소 사이즈 기준 고정(창이 커져도 안 길어짐)".
+   226 = 최소 창 1280에서 오른쪽 열 300 − 패널 오른쪽 여백 18 − 설정 48 − 간격 8 → 설치 왼쪽 끝 = 커뮤니티 버튼 왼쪽 끝(940). 원복 = 이 줄 삭제 */
+.game-panel--glass .stds-button.game-panel__play { width: 22.6rem; }
 /* 설정 48 · 링크 70×48 — tertiary(neutral-variant-2) */
 .stds-button.game-panel__setting { width: 4.8rem; height: 4.8rem; border-radius: var(--stds-glob-border-radius-lg); }
 .stds-button.game-panel__setting > i { font-size: 2.4rem; }
