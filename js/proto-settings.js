@@ -48,7 +48,19 @@ var PROTO_SETTINGS_DEFAULTS = {
   frameMax: false,  // 창 최대화 — 유틸리티 바 최대화 버튼. 켜면 작업표시줄 위 화면 전체, 끄면 frameW × frameH로 복원
 };
 
+// 12-02 페이지 고정값 — 저장값과 상관없이 이 페이지에서만 덮어씀(저장소엔 안 씀 → 다른 페이지 · 원본엔 영향 없음).
+//   라이브러리 test(<html>.library-test-page): 컨테이너 블러 켬(사용자 "필터 여기 다른 스타일로 했던 거, 블러" → "라이브러리 test만 켜기") —
+//   필터 레이어 · 정렬 드롭다운 · 우클릭 메뉴 바탕 72% + blur 20 · saturate 1.8, 다크 한 톤 고정. 원복 = 아래 if 블록 삭제
+function protoSettingsPageOverride(s) {
+  if (document.documentElement.classList.contains('library-test-page')) s.containerBlur = true;
+  return s;
+}
+
 function protoSettingsRead() {
+  return protoSettingsPageOverride(protoSettingsReadSaved());
+}
+
+function protoSettingsReadSaved() {
   var saved = {};
   try {
     saved = JSON.parse(localStorage.getItem(PROTO_SETTINGS_KEY) || '{}') || {};
@@ -59,15 +71,15 @@ function protoSettingsRead() {
 }
 
 function protoSettingsWrite(patch) {
-  var next = Object.assign(protoSettingsRead(), patch);
+  var next = Object.assign(protoSettingsReadSaved(), patch); // 페이지 고정값은 저장하지 않음
   try {
     localStorage.setItem(PROTO_SETTINGS_KEY, JSON.stringify(next));
   } catch (e) {
     // 저장은 못 해도 지금 문서에는 반영되도록 아래 이벤트는 그대로 보낸다
   }
   // storage 이벤트는 "다른" 문서에만 가므로 같은 문서의 구독자에게는 직접 알린다
-  window.dispatchEvent(new CustomEvent('proto-settings', { detail: next }));
-  return next;
+  window.dispatchEvent(new CustomEvent('proto-settings', { detail: protoSettingsPageOverride(Object.assign({}, next)) }));
+  return protoSettingsPageOverride(Object.assign({}, next));
 }
 
 function protoSettingsSubscribe(fn) {
