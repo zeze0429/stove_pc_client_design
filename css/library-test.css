@@ -111,3 +111,82 @@
 .library-test-page .library-card__border,
 .library-test-page .library-card__dash,
 .library-test-page .library-card__check { z-index: 2; }
+
+/* ---- 12-02 필터 레이어 · 정렬 드롭다운 = 하단 글라스 패널 값 그대로 (사용자 "라이트 모드에선 라이트 글라스, 동일한 값" → "여기 쓰인 동일한 값, 하이라이트라던지")
+   기준 = css/game-panel.css .game-panel--glass (다크 = LOST ARK test 패널, 라이트 = 고스트러너 패널):
+   · 바탕 두 겹: 다크 검정 8% + 흰 8% / 라이트 흰 8% + 흰 8%
+   · 블러 0.8rem · 채도 150% (굴절 SVG 필터는 패널 크기 전용 지도라 뺌 — 유틸 버튼 글라스 때와 같음)
+   · 안쪽 빛: 위 · 아래 흰 8% 1.6rem
+   · 곱하기 #1a1a1a 10%(다크만) — 레이어 안에선 블렌드가 뒤 화면에 안 닿아 같은 결과인 brightness(0.91)로 블러에 합침
+   · 1px 테두리 링: 왼쪽 끝 검정 25% · 오른쪽 끝 15% + 위 6% → 아래 10%
+   · 가장자리 하이라이트(.glass-edge): 뒤 화면을 밝기 1.8 · 채도 250%로, 위 · 아래 4px 띠 + 세로 밝기 + 모서리 곡선까지 0
+   레이어 자신은 바탕 · 블러를 ::before로 옮김(자신에 backdrop-filter가 있으면 하이라이트 층이 뒤 화면을 못 봄). 직전 = 컨테이너 블러(바탕 72% · blur 20 · saturate 1.8) */
+.library-test-page .library-filter.is-blur,
+.library-test-page .library-filter.is-blur .library-filter__menu {
+  --glass-mode: var(--stds-glob-color-black-8);
+  --glass-base: var(--stds-glob-color-white-8);
+  --glass-dim: brightness(0.91);
+  --glass-r: var(--stds-glob-border-radius-lg);
+  overflow: visible;
+  border-color: transparent;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root.library-test-page[data-theme="light"] .library-filter.is-blur,
+:root.library-test-page[data-theme="light"] .library-filter.is-blur .library-filter__menu {
+  --glass-mode: var(--stds-glob-color-white-8);
+  --glass-dim: ; /* 라이트는 곱하기 막 끔(패널과 같음) */
+}
+.library-test-page .library-filter.is-blur .library-filter__menu { z-index: 2; } /* 하이라이트 층(위치 지정) 위로 */
+.library-test-page .library-filter.is-blur::before,
+.library-test-page .library-filter.is-blur .library-filter__menu::before,
+.library-test-page .library-filter.is-blur::after,
+.library-test-page .library-filter.is-blur .library-filter__menu::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.library-test-page .library-filter.is-blur::before,
+.library-test-page .library-filter.is-blur .library-filter__menu::before {
+  z-index: -1;
+  background: linear-gradient(var(--glass-mode), var(--glass-mode)), var(--glass-base);
+  -webkit-backdrop-filter: blur(0.8rem) saturate(150%) var(--glass-dim);
+  backdrop-filter: blur(0.8rem) saturate(150%) var(--glass-dim);
+  box-shadow:
+    inset 0 1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8),
+    inset 0 -1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8);
+}
+.library-test-page .library-filter.is-blur::after,
+.library-test-page .library-filter.is-blur .library-filter__menu::after {
+  padding: 1px;
+  background:
+    linear-gradient(90deg, var(--stds-glob-color-black-25) 0, transparent 5%, transparent 95%, var(--stds-glob-color-black-15) 100%),
+    linear-gradient(180deg, var(--stds-glob-color-black-6) 0, var(--stds-glob-color-black-10) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.glass-edge {
+  position: absolute;
+  inset: -1px;
+  display: block;
+  height: auto;
+  padding: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-backdrop-filter: brightness(1.8) saturate(250%);
+  backdrop-filter: brightness(1.8) saturate(250%);
+  -webkit-mask-image:
+    linear-gradient(180deg, #000 0, rgba(0, 0, 0, 0.35) 1px, rgba(0, 0, 0, 0.1) 2.5px, transparent 4px, transparent calc(100% - 4px), rgba(0, 0, 0, 0.1) calc(100% - 2.5px), rgba(0, 0, 0, 0.35) calc(100% - 1px), #000 100%),
+    linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 25%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.3) 100%),
+    linear-gradient(90deg, transparent 0, transparent var(--glass-r), #000 calc(var(--glass-r) * 2), #000 calc(100% - var(--glass-r) * 2), transparent calc(100% - var(--glass-r)), transparent 100%);
+  -webkit-mask-composite: source-in, source-in;
+  mask-image:
+    linear-gradient(180deg, #000 0, rgba(0, 0, 0, 0.35) 1px, rgba(0, 0, 0, 0.1) 2.5px, transparent 4px, transparent calc(100% - 4px), rgba(0, 0, 0, 0.1) calc(100% - 2.5px), rgba(0, 0, 0, 0.35) calc(100% - 1px), #000 100%),
+    linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 25%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.3) 100%),
+    linear-gradient(90deg, transparent 0, transparent var(--glass-r), #000 calc(var(--glass-r) * 2), #000 calc(100% - var(--glass-r) * 2), transparent calc(100% - var(--glass-r)), transparent 100%);
+  mask-composite: intersect, intersect;
+}
