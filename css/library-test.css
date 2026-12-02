@@ -124,15 +124,16 @@
 /* 12-02 2차(사용자 "투명도 더 내려도 될 것 같아 · R값도 맞출 수 있나" — 크롬 메뉴와 나란히 찍은 스크린샷 실측):
    · 바탕: 크롬 메뉴는 회색 막이 아니라 뒤 색 그대로 + 흰 ~12% 덧칠(어두운 빨강 58,21,21 위 → 86,53,57 · 페이지 24 위 → 51) → 다크 흰 10%(가장 가까운 토큰).
      라이트는 샘플 없음 — 같은 방향으로 흰 50%. 직전(1차) = gray750 · gray40을 65%
+   · 12-02 3차(사용자 "말한 건 블러가 아니라 배경 투명도, 지금 블러가 너무 세" → 회색 바탕 복원 + 50%): 2차 흰 10%(라이트 흰 50%)는 바탕이 거의 비어
+     번진 뒤 화면이 그대로 드러나 블러가 세 보였음 → 회색(다크 gray750 · 라이트 gray40) 65% → 50%. 블러 30 그대로
    · 모서리: 크롬 안쪽 선 곡선 반경 = 우리 8의 1.6배 → 12 = border-radius-xl. 직전 = 각 메뉴 원래 lg(8) */
 :root.library-test-page {
-  --menu-glass-bg: var(--stds-glob-color-white-10);
+  --menu-glass-bg: color-mix(in srgb, var(--menu-glass-tint) 50%, transparent);
   --menu-glass-tint: var(--stds-glob-color-gray750);
   --menu-glass-outer: var(--stds-glob-color-black-50);
   --menu-glass-inner: var(--stds-glob-color-white-20);
 }
 :root.library-test-page[data-theme="light"] {
-  --menu-glass-bg: var(--stds-glob-color-white-50);
   --menu-glass-tint: var(--stds-glob-color-gray40);
   --menu-glass-outer: var(--stds-glob-color-black-15);
   --menu-glass-inner: var(--stds-glob-color-white-50);
