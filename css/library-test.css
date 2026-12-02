@@ -357,3 +357,7 @@
   transition: grid-template-rows 150ms cubic-bezier(0.4, 0, 0.2, 1), margin-top 150ms cubic-bezier(0.4, 0, 0.2, 1), overflow 0s linear 150ms;
   transition-behavior: allow-discrete;
 }
+
+/* 12-02 빠른 실행 카드 실행 버튼(플레이 · 업데이트 · 설치 아이콘 버튼)에도 같은 색 그림자 (사용자 "빠른 실행에도") — 보유게임 카드 버튼과 같은 값.
+   펼친 카드는 overflow hidden이라 카드 아래끝 바깥으로는 안 번짐 */
+.library-test-page .library-quick__card .library-action { box-shadow: 0 0.8rem 2rem 0 color-mix(in srgb, var(--stds-button-background) 50%, transparent); }
