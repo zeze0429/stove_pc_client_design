@@ -40,6 +40,11 @@
 }
 .library-card__info-dim,
 .library-card__info-tint { position: absolute; inset: 0; border-radius: inherit; }
+/* 12-02 사용자 "블러 그라디언트를 좀 더 올려줘, 게임 로고랑 텍스트가 겹쳐 보여서": 블러 · 검정 · 게임 색 층만 정보 칸 위로 4rem(40) 더 — 블러가 가득한 아래 절반이 이름 줄까지 덮음.
+   글자 자리는 그대로. 직전 = 정보 칸과 같은 높이(웹 그대로) */
+.library-card__info::before,
+.library-card__info-dim,
+.library-card__info-tint { top: -4rem; }
 .library-card__info-dim { background: linear-gradient(to top, var(--stds-glob-color-black), transparent); opacity: 0.2; }
 .library-card__info-tint { background: linear-gradient(to top, rgba(var(--card-tint, 0, 0, 0), 1), rgba(var(--card-tint, 0, 0, 0), 0)); }
 .library-card__info:not([style]) .library-card__info-tint { display: none; } /* 색 못 뽑았으면 검정 20%만 */
