@@ -234,6 +234,26 @@
 .game-detail-title__text { display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; }
 .game-detail-title__badges { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .game-detail-title__name { margin: 0; color: var(--stds-glob-color-white); }
+/* 12-02 test(데이터 titleSticky): 스크롤하면 뱃지 · 게임명 줄(오른쪽 아이콘배너 포함)이 유틸리티 바 아래 40(콘텐츠 기본 시작 8.8rem)에 붙고 콘텐츠는 그 밑으로 지나감 (사용자).
+   붙은 동안(.is-stuck, js)만 뒤 바탕 = 스크롤된 유틸리티 바와 같은 테마 색 70% + 블러 22 — 유틸리티 바 아래끝부터 게임명 아래 20(→ 열 간격과 같음)까지, 콘텐츠 영역 좌우 끝까지.
+   원복 = 데이터 titleSticky 줄 삭제(이 규칙은 그대로 둬도 안 걸림) */
+.game-detail-title--sticky { position: sticky; top: calc(8.8rem + var(--utility-notice-h, 0px)); z-index: 20; }
+.game-detail-title--sticky::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -4rem;
+  bottom: -2rem;
+  left: calc(-1 * var(--page-gutter));
+  right: calc(-1 * var(--page-gutter));
+  background: color-mix(in srgb, var(--game-detail-bg-gradient, var(--stds-sem-color-background-variant-1)) 70%, transparent);
+  -webkit-backdrop-filter: blur(2.2rem);
+  backdrop-filter: blur(2.2rem);
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+.game-detail-title--sticky.is-stuck::before { opacity: 1; }
 
 /* Badge/Left top · Client · Right top — 라이브러리 카드 뱃지(css/library.css .library-card__badge)와 같은 크기 · 폰트:
    22 높이 · 좌우 6 · Inter Bold 11/18 (한글은 stds-font-kr), 색만 뱃지별 (사용자 11-18).
