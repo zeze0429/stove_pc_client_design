@@ -142,8 +142,9 @@
   border-color: var(--menu-glass-outer);
   border-radius: var(--stds-glob-border-radius-xl);
   background: var(--menu-glass-bg); /* 1차 = color-mix(in srgb, var(--menu-glass-tint) 65%, transparent) */
-  -webkit-backdrop-filter: blur(3rem) saturate(1.8);
-  backdrop-filter: blur(3rem) saturate(1.8);
+  /* 12-02 4차(사용자 "크롬은 밑에 이미지가 더 보여, 블러가 강한 것 같아"): 블러 3rem → 2rem(11-04 컨테이너 블러 값). 채도 1.8 그대로 */
+  -webkit-backdrop-filter: blur(2rem) saturate(1.8);
+  backdrop-filter: blur(2rem) saturate(1.8);
 }
 .library-test-page .library-filter.is-blur { box-shadow: inset 0 0 0 1px var(--menu-glass-inner), var(--stds-glob-box-shadow-12); }
 .library-test-page :is(.library-filter.is-blur .library-filter__menu, .gnb-context-menu.is-blur, .library-panel-menu.is-blur, .game-menu.is-blur .game-menu__face) {
