@@ -490,6 +490,7 @@ var LibraryPanel = {
     searchQuery: function () { this.$nextTick(this.updateThumb); },
   },
   methods: {
+    blurTheme: function (b) { return typeof protoBlurTheme === 'function' ? protoBlurTheme(b) : (b ? 'dark' : null); }, // 컨테이너 블러 data-theme(js/proto-settings.js, 12-02 test는 앱 테마 따름)
     // 게임 추가 중인 그룹은 항상 펼쳐 둔다 (접기/펼치기 비활성)
     isSkeletonRow: function (rowKey) {
       var i = this.rowOrder[rowKey];
@@ -1601,7 +1602,7 @@ var LibraryPanel = {
         '<span class="game-group__badge-tooltip-tail" :style="iconTipTailStyle(btnTip)"></span>' +
         '<span class="game-group__badge-tooltip-body stds-cap1 fw-medium">{{ btnTip.text }}</span>' +
       '</div>' +
-      '<div v-if="menu" ref="menuEl" class="library-panel-menu" :class="{ \'is-measuring\': menu.measuring, \'is-blur\': menuBlur }" :data-theme="menuBlur ? \'dark\' : null" ' +
+      '<div v-if="menu" ref="menuEl" class="library-panel-menu" :class="{ \'is-measuring\': menu.measuring, \'is-blur\': menuBlur }" :data-theme="blurTheme(menuBlur)" ' +
         ':style="{ left: menu.left + \'px\', top: menu.top + \'px\' }" role="menu" data-context-menu data-name="컨텍스트메뉴" @contextmenu.prevent>' +
         '<template v-for="(item, i) in menuItems" :key="i">' +
           '<div v-if="item.divider" class="library-panel-menu__div" aria-hidden="true"></div>' +
@@ -1611,7 +1612,7 @@ var LibraryPanel = {
 
       // 게임 우클릭 메뉴 — 패널: 앞면(1뎁스) · 뒷면(2뎁스)을 rotateY로 뒤집는다 (Figma 컨텍스트메뉴 플립 애니메이션 가이드)
       // 콘텐츠 영역(cascade): 뒤집지 않고 2뎁스를 1뎁스 옆에 띄운다
-      '<div v-if="gameMenu" ref="gameMenuEl" class="game-menu" :class="{ \'is-measuring\': gameMenu.measuring, \'is-blur\': menuBlur }" :data-theme="menuBlur ? \'dark\' : null" ' +
+      '<div v-if="gameMenu" ref="gameMenuEl" class="game-menu" :class="{ \'is-measuring\': gameMenu.measuring, \'is-blur\': menuBlur }" :data-theme="blurTheme(menuBlur)" ' +
         ':style="{ left: gameMenu.left + \'px\', top: gameMenu.top + \'px\' }" @contextmenu.prevent data-context-menu data-name="컨텍스트메뉴">' +
         '<div class="game-menu__flip" :class="{ \'is-flipped\': gameMenu.depth === 2 && !gameMenu.cascade }">' +
           // 앞면 — 1뎁스

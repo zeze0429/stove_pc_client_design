@@ -386,6 +386,7 @@ var GnbComponent = {
     },
   },
   methods: {
+    blurTheme: function (b) { return typeof protoBlurTheme === 'function' ? protoBlurTheme(b) : (b ? 'dark' : null); }, // 컨테이너 블러 data-theme(js/proto-settings.js, 12-02 test는 앱 테마 따름)
     // 인디케이터(호버/선택 공용)를 targetEl 위치로 옮긴다. 좌표는 .gnb-menu
     // (스크롤 컨테이너) 기준으로 계산 — 그래야 인디케이터가 .gnb-menu의 자식으로
     // 스크롤과 함께 자연스럽게 움직인다. mode: 'instant'(스프링 없이 즉시 점프,
@@ -1124,7 +1125,7 @@ var GnbComponent = {
         '<img class="gnb-top-btn__img gnb-top-btn__img--light" src="assets/top-btn/TOP_light.png" alt="" />' +
       '</button>' +
 
-      '<div v-if="contextMenu.visible" ref="contextMenuEl" class="gnb-context-menu" :class="{ \'is-blur\': proto.containerBlur }" :data-theme="proto.containerBlur ? \'dark\' : null" :style="{ left: contextMenu.x + \'px\', top: contextMenu.y + \'px\' }" data-context-menu data-name="component/GNB/context_menu">' +
+      '<div v-if="contextMenu.visible" ref="contextMenuEl" class="gnb-context-menu" :class="{ \'is-blur\': proto.containerBlur }" :data-theme="blurTheme(proto.containerBlur)" :style="{ left: contextMenu.x + \'px\', top: contextMenu.y + \'px\' }" data-context-menu data-name="component/GNB/context_menu">' +
         '<button class="gnb-context-menu__item stds-cap1" type="button" @click="contextMenuAction">' +
           '{{ contextMenu.isFavorite ? \'즐겨찾기에서 제거\' : \'즐겨찾기 추가\' }}' +
         '</button>' +

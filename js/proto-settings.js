@@ -56,6 +56,13 @@ function protoSettingsPageOverride(s) {
   return s;
 }
 
+// 컨테이너 블러 메뉴 · 레이어의 data-theme — 원래 라이트 모드에서도 다크 한 톤 고정('dark').
+// 12-02 라이브러리 test는 앱 테마를 따름(사용자 "라이트 모드에서는 라이트 버전 글라스 효과로, 동일한 값으로") — 바탕 72% · blur 20 · saturate 1.8 그대로, 색만 라이트 토큰
+function protoBlurTheme(blur) {
+  if (!blur) return null;
+  return document.documentElement.classList.contains('library-test-page') ? null : 'dark';
+}
+
 function protoSettingsRead() {
   return protoSettingsPageOverride(protoSettingsReadSaved());
 }

@@ -145,6 +145,7 @@ var LibraryFilterLayer = {
     document.removeEventListener('touchmove', this.onWheel, { capture: true });
   },
   methods: {
+    blurTheme: function (b) { return typeof protoBlurTheme === 'function' ? protoBlurTheme(b) : (b ? 'dark' : null); }, // 컨테이너 블러 data-theme(js/proto-settings.js, 12-02 test는 앱 테마 따름)
     // 레이어는 body로 띄워(teleport) 런처 · 패널의 overflow에 그림자(shadow/12)가 잘리지 않게 하고,
     // 기준 요소 왼쪽 아래 8에 정수 픽셀로 놓는다 (버튼 폭이 소수면 테두리가 번지고 끝이 살짝 튀어나온다).
     // 런처 영역(.app) 아래 20은 항상 비운다 — 아래 PR 배너는 런처 영역이 아니라 그 위가 기준.
@@ -193,7 +194,7 @@ var LibraryFilterLayer = {
     reset: function () { this.$emit('update:modelValue', libraryFilterDefault()); },
   },
   template:
-    '<teleport to="body"><div ref="layer" class="library-filter" :class="{ \'is-blur\': blur }" :data-theme="blur ? \'dark\' : null" role="dialog" aria-label="필터" :style="layerStyle" data-name="layer" @click.stop="onLayerClick">' +
+    '<teleport to="body"><div ref="layer" class="library-filter" :class="{ \'is-blur\': blur }" :data-theme="blurTheme(blur)" role="dialog" aria-label="필터" :style="layerStyle" data-name="layer" @click.stop="onLayerClick">' +
       '<div class="library-filter__head" data-name="header">' +
         '<p class="library-filter__title">필터</p>' +
         '<button class="library-filter__reset" type="button" @click="reset"><i class="ic-v2-control-refresh-line" aria-hidden="true"></i>초기화</button>' +
