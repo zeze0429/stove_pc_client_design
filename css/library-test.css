@@ -209,14 +209,16 @@
   --stds-sem-color-disabled-variant-4: var(--stds-glob-color-white-40);      /* 원래 gray500 */
 }
 :root.library-test-page[data-theme="light"] .library-filter.is-blur {
-  --stds-sem-color-on-surface-elevation-1: var(--stds-glob-color-black-90);  /* 원래 gray880 #1f1f1f (=검정 87%) */
-  --stds-sem-color-on-surface-elevation-2: var(--stds-glob-color-black-80);  /* 원래 gray800 #333 (=검정 79%) */
-  --stds-sem-color-on-surface-elevation-3: var(--stds-glob-color-black-60);  /* 원래 gray600 #666 (=검정 57.5%) */
-  --stds-sem-color-on-surface-elevation-4: var(--stds-glob-color-black-40);  /* 원래 gray400 #999 (=검정 36%) */
-  --stds-sem-color-border: var(--stds-glob-color-black-10);                  /* 원래 gray150 #d9d9d9 (=검정 9.6%) */
-  --stds-sem-color-neutral-variant-3: var(--stds-glob-color-white-60);       /* 체크박스 바탕 — 원래 흰(불투명). 12-02 사용자 "라이트일 때도 투명도로" → 흰 60%(라이트 글라스 패널 버튼 바탕과 같은 값, css/game-panel.css) */
-  --stds-sem-color-disabled-variant-1: var(--stds-glob-color-black-40);      /* 원래 gray400 */
-  --stds-sem-color-disabled-variant-2: var(--stds-glob-color-black-10);      /* 원래 gray150 */
-  --stds-sem-color-disabled-variant-3: var(--stds-glob-color-black-2);       /* 원래 gray80 #ebebeb (=검정 2%) */
-  --stds-sem-color-disabled-variant-4: var(--stds-glob-color-black-2);       /* 원래 gray40 #f5f5f5 (≈ 바탕과 같음) */
+  /* 12-02 사용자 "다크 라이트 투명도가 다른 것 같아" → 다크와 같은 투명도 숫자, 색만 검정(흰 ↔ 검정 대칭).
+     직전 라이트 = 원래 회색 밝기에 맞춘 값(on3 검정 60 · border 검정 10 · 체크 바탕 흰 60 · disabled 40/10/2/2) — 체크박스가 꽉 찬 흰 상자처럼 보였음 */
+  --stds-sem-color-on-surface-elevation-1: var(--stds-glob-color-black-90);
+  --stds-sem-color-on-surface-elevation-2: var(--stds-glob-color-black-80);
+  --stds-sem-color-on-surface-elevation-3: var(--stds-glob-color-black-70);
+  --stds-sem-color-on-surface-elevation-4: var(--stds-glob-color-black-40);
+  --stds-sem-color-border: var(--stds-glob-color-black-30);                  /* 체크박스 선 */
+  --stds-sem-color-neutral-variant-3: var(--stds-glob-color-black-8);        /* 체크박스 바탕 */
+  --stds-sem-color-disabled-variant-1: var(--stds-glob-color-black-40);
+  --stds-sem-color-disabled-variant-2: var(--stds-glob-color-black-30);
+  --stds-sem-color-disabled-variant-3: var(--stds-glob-color-black-15);
+  --stds-sem-color-disabled-variant-4: var(--stds-glob-color-black-40);
 }
