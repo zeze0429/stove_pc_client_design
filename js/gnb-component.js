@@ -16,6 +16,7 @@ var GNB_MENU_ITEMS = [
   { id: 'lounge', label: '라운지', icon: 'ic-v2-community-board-fill', badge: 'new', pageUrl: 'lounge.html' },
   { id: 'event', label: '이벤트', icon: 'ic-v2-navigation-community-event-fill', pageUrl: 'event.html' },
   { id: 'library', label: '라이브러리', icon: 'ic-v2-navigation-library-fill', pageUrl: 'library.html' },
+  { id: 'library-test', label: '라이브러리 test', icon: 'ic-v2-navigation-library-fill', pageUrl: 'library-test.html' }, // 12-02 디자인 테스트용 복제(사용자) — 지우면 메뉴만 빠짐
   { id: 'download', label: '다운로드 관리', icon: 'ic-v2-object-download-line', symbol: 'component/GNB/menu/download_manage', pageUrl: 'download.html' },
   { id: 'studio', label: '스튜디오 테스트', icon: 'ic-v2-navigation-studio-test-fill', pageUrl: 'studio.html' },
 ];

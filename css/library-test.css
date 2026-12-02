@@ -1,0 +1,6 @@
+/* =============================================================
+   라이브러리 test (library-test.html, 12-02 사용자 "라이브러리 디자인 테스트 해보고 싶은 게 있어서 라이브러리 test 라고 복제")
+   원본 라이브러리(library.html)와 같은 css/library*.css · js/library*-component.js를 쓴다.
+   시험할 값은 여기에만 — 모든 규칙 앞에 .library-test-page (<html> 클래스)를 붙여 원본 페이지엔 안 걸리게.
+   JS 동작을 바꿔야 하면 컴포넌트에서 document.documentElement.classList.contains('library-test-page')로 나눈다.
+   ============================================================= */
