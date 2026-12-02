@@ -67,12 +67,13 @@
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; /* 한 줄 말줄임은 웹 그대로(빠른 실행은 두 줄) */
 }
 .library-card__info-played {
-  display: flex; align-items: center; gap: 3px; min-width: 0;
+  display: flex; align-items: center; gap: 0.2rem; min-width: 0; /* 12-02 간격 3 → 2(아이콘 줄인 비율) */
   color: var(--stds-glob-color-white-50);
   font-size: 1.1rem; line-height: 1.8rem; letter-spacing: -0.022rem; white-space: nowrap;
 }
 .library-card__info-played span { overflow: hidden; text-overflow: ellipsis; }
-.library-card__info-played i { flex: none; display: block; width: 1.6rem; height: 1.6rem; font-size: 1.6rem; }
+.library-card__info-played i { flex: none; display: grid; place-items: center; width: 1.2rem; height: 1.2rem; font-size: 1.2rem; line-height: 1; }
+/* 12-02 사용자 "플레이 정보 앞 아이콘 커 보이고 정렬도 틀어져" — 16 → 12(글자 11/18 옆 아이콘, 게시판 뱃지 · 칩과 같은 크기), 칸 가운데에 글리프. 직전 = 16(웹 text4 13/22 옆 값) · display block */
 .library-card__info-actions {
   display: grid;
   grid-template-rows: 0fr;
