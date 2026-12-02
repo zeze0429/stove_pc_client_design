@@ -16,7 +16,9 @@
  */
 (function () {
   var SEL = '.library-filter.is-blur, .library-filter.is-blur .library-filter__menu, .gnb-context-menu.is-blur, .library-panel-menu.is-blur, .game-menu.is-blur .game-menu__face';
-  var EDGE = 12, SCALE = 12, BLUR = 20, REST = 'blur(2rem) saturate(1.8)';
+  // 12-02 3차(사용자 "가장자리 굴절 티가 안 나"): 2차는 블러 20 뒤에 6px만 밀어 안 보였음 →
+  //   가운데 = 블러 20 그대로 / 가장자리 16 띠 = 덜 흐리게(3) + 최대 15px 휘게(scale 30), 띠 마스크로 부드럽게 겹침. 직전 = 폭 12 · scale 12 · 블러 뒤 굴절
+  var EDGE = 16, SCALE = 30, BLUR = 20, EDGE_BLUR = 3, REST = 'blur(2rem) saturate(1.8)';
   var seq = 0, items = []; // { el, svg, img, w, h }
 
   function map(w, h) {
@@ -34,12 +36,23 @@
     return 'data:image/svg+xml,' + encodeURIComponent(svg);
   }
 
+  // 가장자리 띠 마스크 — 바깥 흰색(=보임) · 안쪽 EDGE만큼 들어간 둥근 사각은 검정(=안 보임), 경계는 EDGE/2 흐림으로 부드럽게
+  function edgeMask(w, h) {
+    var r = 12, e = EDGE;
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '"><defs><filter id="f" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="' + (e / 2.5) + '"/></filter></defs>' +
+      '<rect width="100%" height="100%" fill="#fff"/>' +
+      '<rect x="' + e + '" y="' + e + '" width="' + Math.max(0, w - 2 * e) + '" height="' + Math.max(0, h - 2 * e) + '" rx="' + r + '" fill="#000" filter="url(#f)"/></svg>';
+    return 'data:image/svg+xml,' + encodeURIComponent(svg);
+  }
+
   function fit(it) {
     var w = Math.round(it.el.offsetWidth), h = Math.round(it.el.offsetHeight);
     if (!w || !h || (w === it.w && h === it.h)) return;
     it.w = w; it.h = h;
     it.img.setAttribute('width', w); it.img.setAttribute('height', h);
     it.img.setAttribute('href', map(w, h));
+    it.mask.setAttribute('width', w); it.mask.setAttribute('height', h);
+    it.mask.setAttribute('href', edgeMask(w, h));
   }
 
   function attach(el) {
@@ -50,11 +63,16 @@
     svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
     svg.innerHTML = '<filter id="' + id + '" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">' +
       '<feGaussianBlur in="SourceGraphic" stdDeviation="' + BLUR + '" edgeMode="duplicate" result="blur"/>' +
-      '<feImage x="0" y="0" preserveAspectRatio="none" result="map"/>' +
-      '<feDisplacementMap in="blur" in2="map" scale="' + SCALE + '" xChannelSelector="R" yChannelSelector="G" result="bent"/>' +
-      '<feColorMatrix in="bent" type="saturate" values="1.8"/></filter>';
+      '<feImage class="mg-map" x="0" y="0" preserveAspectRatio="none" result="map"/>' +
+      '<feDisplacementMap in="SourceGraphic" in2="map" scale="' + SCALE + '" xChannelSelector="R" yChannelSelector="G" result="bent"/>' +
+      '<feGaussianBlur in="bent" stdDeviation="' + EDGE_BLUR + '" edgeMode="duplicate" result="bentb"/>' +
+      '<feImage class="mg-mask" x="0" y="0" preserveAspectRatio="none" result="maskimg"/>' +
+      '<feColorMatrix in="maskimg" type="luminanceToAlpha" result="mask"/>' +
+      '<feComposite in="bentb" in2="mask" operator="in" result="edge"/>' +
+      '<feMerge result="glass"><feMergeNode in="blur"/><feMergeNode in="edge"/></feMerge>' +
+      '<feColorMatrix in="glass" type="saturate" values="1.8"/></filter>';
     document.body.appendChild(svg);
-    var it = { el: el, svg: svg, img: svg.querySelector('feImage'), w: 0, h: 0 };
+    var it = { el: el, svg: svg, img: svg.querySelector('.mg-map'), mask: svg.querySelector('.mg-mask'), w: 0, h: 0 };
     el.__menuGlass = it;
     items.push(it);
     fit(it);
