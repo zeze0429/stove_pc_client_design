@@ -330,3 +330,19 @@
 /* 12-02 메뉴 구분선 위아래 간격 6 → 4 (사용자 "영역과 라인 사이 간격 4인지 확인" — 실측 6이었음) — 호버 상자 · 제목 줄과 선 사이 4.
    좌우는 그대로 calc(1.2rem − 1px). 게임 메뉴(앞 · 뒷면) · 우측패널 그룹 메뉴 */
 .library-test-page :is(.game-menu.is-blur .game-menu__div, .library-panel-menu.is-blur .library-panel-menu__div) { margin-block: 0.4rem; }
+
+/* 12-02 필터 목록 스크롤 끝 — 뚝 잘리지 않고 그라데이션으로 사라짐 (사용자 "뚝 끊기게 말고 그라디언트로").
+   아래에 더 있을 때만 아래 끝 2.4rem 페이드(.mg-more), 위로 스크롤돼 있으면 위 끝도(.mg-scrolled) — 클래스는 js/menu-glass.js.
+   끝까지 내리면 마지막 줄은 페이드 없이 또렷. 직전 = 페이드 없음(스크롤 영역 끝에서 잘림) */
+.library-test-page .library-filter.is-blur .library-filter__body.mg-more {
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 2.4rem), transparent);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 2.4rem), transparent);
+}
+.library-test-page .library-filter.is-blur .library-filter__body.mg-scrolled {
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 2.4rem);
+  mask-image: linear-gradient(180deg, transparent, #000 2.4rem);
+}
+.library-test-page .library-filter.is-blur .library-filter__body.mg-more.mg-scrolled {
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 2.4rem, #000 calc(100% - 2.4rem), transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 2.4rem, #000 calc(100% - 2.4rem), transparent);
+}

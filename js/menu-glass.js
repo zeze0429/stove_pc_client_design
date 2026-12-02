@@ -29,6 +29,20 @@
     flip.__mgWatch.observe(flip, { attributes: true, attributeFilter: ['class'] });
   }
 
+  // 12-02 필터 목록 스크롤 끝 페이드(사용자 "뚝 끊기게 말고 그라디언트로"): 아래에 더 있으면 .mg-more(아래 끝 페이드),
+  //   위로 스크롤돼 있으면 .mg-scrolled(위 끝 페이드) — css/library-test.css
+  function watchScroll(body) {
+    if (body.__mgScroll) return;
+    var upd = function () {
+      body.classList.toggle('mg-more', body.scrollTop + body.clientHeight < body.scrollHeight - 1);
+      body.classList.toggle('mg-scrolled', body.scrollTop > 1);
+    };
+    body.__mgScroll = upd;
+    body.addEventListener('scroll', upd, { passive: true });
+    if (typeof ResizeObserver === 'function') new ResizeObserver(upd).observe(body);
+    upd();
+  }
+
   function attach(el) {
     if (el.querySelector(':scope > .glass-edge')) return;
     var s = document.createElement('span');
@@ -40,6 +54,7 @@
   function scan() {
     document.querySelectorAll(SEL).forEach(attach);
     document.querySelectorAll('.game-menu.is-blur .game-menu__flip').forEach(watchFlip);
+    document.querySelectorAll('.library-filter.is-blur .library-filter__body').forEach(watchScroll);
   }
 
   function start() {
