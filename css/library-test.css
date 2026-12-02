@@ -326,3 +326,7 @@
 .library-test-page .game-menu.is-blur .game-menu__head:hover { background: var(--stds-sem-color-interaction-hover); }
 .library-test-page .game-menu.is-blur .game-menu__head:active { background: var(--stds-sem-color-interaction-pressed); }
 .library-test-page .game-menu.is-blur .game-menu__head:is(:hover, :active) .game-menu__back { background: transparent; }
+
+/* 12-02 메뉴 구분선 위아래 간격 6 → 4 (사용자 "영역과 라인 사이 간격 4인지 확인" — 실측 6이었음) — 호버 상자 · 제목 줄과 선 사이 4.
+   좌우는 그대로 calc(1.2rem − 1px). 게임 메뉴(앞 · 뒷면) · 우측패널 그룹 메뉴 */
+.library-test-page :is(.game-menu.is-blur .game-menu__div, .library-panel-menu.is-blur .library-panel-menu__div) { margin-block: 0.4rem; }
