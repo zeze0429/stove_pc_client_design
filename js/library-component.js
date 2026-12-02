@@ -387,6 +387,10 @@ var LibraryMain = {
   data: function () {
     return {
       ownedAll: LIBRARY_OWNED.map(libraryGame), // 숨긴 게임 포함 전체 — 화면에는 owned(숨긴 게임 뺀 것)
+      // 12-02 라이브러리 test(library-test.html, <html>.library-test-page)만 — 보유게임 카드 = 온스토브 프로필 '스토어 상품' 카드 스타일 시험(사용자).
+      // 원본 라이브러리는 false라 아래 test 분기가 전부 안 걸림. 스타일 = css/library-test.css
+      libTest: document.documentElement.classList.contains('library-test-page'),
+      cardTints: {}, // test: 카드 아래 정보 칸 그라데이션 색(게임 id → 'r,g,b') — 썸네일 아래쪽 평균색(onCardImgLoad)
       quickPage: 0,
       quickActive: 0, // 넓게 펼쳐진 카드 — 마우스를 올린 카드, 없으면 지금 페이지 첫 카드
       quickPer: 4, // 한 페이지 카드 수 — 빠른 실행 폭에 맞춰 (libraryQuickPerPage)
@@ -530,7 +534,10 @@ var LibraryMain = {
     },
     quickStep: function () { return this.quickPer; },
     // 보유게임 단 수 — 빠른 실행 장수와 짝 (Figma 12300:6658 4장 5단 · 6장 6단 · 8장 7단, 사용자 11-17 "빠른 실행과 같이")
-    ownedCols: function () { return this.quickPer >= 8 ? 7 : this.quickPer >= 6 ? 6 : 5; },
+    ownedCols: function () {
+      var n = this.quickPer >= 8 ? 7 : this.quickPer >= 6 ? 6 : 5;
+      return this.libTest ? n - 1 : n; // 12-02 test: 카드 안에 정보가 들어가 5열은 빠듯 → 최소 창 4열부터(사용자) — 4 · 5 · 6
+    },
     quickPages: function () { return Math.ceil(this.quickCards.length / this.quickPer); },
     // 한 페이지 장수(quickPer)씩 묶은 페이지 — 각 카드에 전체 순번(index)을 붙여 둔다
     quickPageList: function () {
@@ -651,6 +658,21 @@ var LibraryMain = {
     hoverQuick: function (i) {
       if (Math.floor(i / this.quickPer) === this.quickPage) this.quickActive = i;
     },
+    // 12-02 test: 썸네일이 뜨면 아래 절반(카드 4:5로 보이는 영역)의 평균색을 정보 칸 그라데이션 색으로 — 온스토브는 상품마다 색 값(--from-color)을 받음, 여긴 그림에서 뽑음
+    onCardImgLoad: function (e, g) {
+      if (!this.libTest || this.cardTints[g.id]) return;
+      try {
+        var img = e.target, w = img.naturalWidth, h = img.naturalHeight;
+        var cw = Math.min(w, h * 4 / 5), ch = Math.min(h, w * 5 / 4); // 4:5로 가운데 자른 영역
+        var cv = document.createElement('canvas'); cv.width = 16; cv.height = 10;
+        var ctx = cv.getContext('2d');
+        ctx.drawImage(img, (w - cw) / 2, (h - ch) / 2 + ch / 2, cw, ch / 2, 0, 0, 16, 10);
+        var d = ctx.getImageData(0, 0, 16, 10).data, r = 0, gg = 0, b = 0, n = d.length / 4;
+        for (var i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; }
+        this.cardTints[g.id] = Math.round(r / n) + ',' + Math.round(gg / n) + ',' + Math.round(b / n);
+      } catch (err) { /* 그림을 못 읽으면 색 없이(검정 20%만) */ }
+    },
+    cardTintStyle: function (g) { var c = this.cardTints[g.id]; return c ? { '--card-tint': c } : null; },
     actionIcon: function (a) { return LIBRARY_ACTION_ICON[a]; },
     actionLabel: function (a) { return LIBRARY_ACTION_LABEL[a]; },
 
@@ -1150,7 +1172,23 @@ var LibraryMain = {
             ':aria-checked="selecting ? String(isSelected(g)) : null" :role="selecting ? \'checkbox\' : null" @click="toggleSelect(g)" ' +
             '@mousedown="onCardPointerDown($event, g)" @dragstart.prevent @contextmenu.prevent="openCardMenu($event, g)">' +
             '<div class="library-card__thumb">' +
-              '<span class="library-card__media"><img :src="g.thumb" alt="" loading="lazy" /></span>' +
+              '<span class="library-card__media"><img :src="g.thumb" alt="" loading="lazy" @load="onCardImgLoad($event, g)" /></span>' +
+              // 12-02 test(libTest): 정보를 썸네일 안 아래로 — 온스토브 프로필 스토어 상품 카드(profile.onstove.com/…/products) 구조 그대로:
+              //   블러(아래 절반 가득 → 위로 사라짐) · 검정 20% 그라데이션 · 게임 색 그라데이션 → 뱃지 · 이름 · 장르 · 플레이, 호버하면 아래에 버튼 줄이 열림
+              '<div v-if="libTest" class="library-card__info" :style="cardTintStyle(g)">' +
+                '<span class="library-card__info-dim" aria-hidden="true"></span><span class="library-card__info-tint" aria-hidden="true"></span>' +
+                '<div class="library-card__info-body">' +
+                  '<span v-if="g.badge" class="library-card__badge">{{ g.badge }}</span>' +
+                  '<div class="library-card__info-text">' +
+                    '<p class="library-card__info-name stds-text2 fw-bold">{{ g.name }}</p>' +
+                    '<p v-if="g.genre" class="library-card__info-genre stds-text4">{{ g.genre }}</p>' +
+                    '<p v-if="g.lastPlayed && !selecting" class="library-card__info-played"><i class="ic-v2-media-av-play-round-fill" aria-hidden="true"></i><span class="stds-text4">{{ g.lastPlayed }}</span></p>' +
+                  '</div>' +
+                  '<div v-if="!selecting" class="library-card__info-actions"><div>' +
+                    '<button class="stds-button stds-button-blue stds-button-sm is-icon-only library-action" type="button" :aria-label="actionLabel(g.action)"><i :class="actionIcon(g.action)"></i></button>' +
+                  '</div></div>' +
+                '</div>' +
+              '</div>' +
               '<span class="library-card__border" aria-hidden="true"></span>' +
               // 끄는 중 원래 자리 — 카드 30% + 점선 (Figma 1562:54194). 둥근 끝(라운드 캡)은 CSS border로 못 해서 SVG rect —
               // 값은 전부 CSS(library.css .library-card__dash). 카드 가장자리에 걸치는 센터 스트록
@@ -1159,10 +1197,10 @@ var LibraryMain = {
               '<span v-if="selecting" class="stds-checkbox-box library-card__check" :class="{ \'is-checked\': isSelected(g) || addedIds[g.id], \'is-disabled\': addedIds[g.id] }" aria-hidden="true" data-name="Checkbox">' +
                 '<i class="ic-v2-control-check-bold-line"></i>' +
               '</span>' +
-              '<button v-else class="stds-button stds-button-blue stds-button-sm is-icon-only library-action library-card__action" type="button" :aria-label="actionLabel(g.action)"><i :class="actionIcon(g.action)"></i></button>' +
-              '<span v-if="g.badge" class="library-card__badge">{{ g.badge }}</span>' +
+              '<button v-else-if="!libTest" class="stds-button stds-button-blue stds-button-sm is-icon-only library-action library-card__action" type="button" :aria-label="actionLabel(g.action)"><i :class="actionIcon(g.action)"></i></button>' +
+              '<span v-if="g.badge && !libTest" class="library-card__badge">{{ g.badge }}</span>' +
             '</div>' +
-            '<div class="library-card__text">' +
+            '<div v-if="!libTest" class="library-card__text">' +
               '<div class="library-card__main">' +
                 '<p class="library-card__genre">{{ g.genre }}</p>' +
                 '<p class="library-card__name">{{ g.name }}</p>' +
