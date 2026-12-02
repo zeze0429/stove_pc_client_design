@@ -115,7 +115,7 @@
 /* ---- 12-02 필터 레이어 · 정렬 드롭다운 = 하단 글라스 패널 값 그대로 (사용자 "라이트 모드에선 라이트 글라스, 동일한 값" → "여기 쓰인 동일한 값, 하이라이트라던지")
    기준 = css/game-panel.css .game-panel--glass (다크 = LOST ARK test 패널, 라이트 = 고스트러너 패널):
    · 바탕 두 겹: 다크 검정 8% + 흰 8% / 라이트 흰 8% + 흰 8%
-   · 블러 0.8rem · 채도 150% (굴절 SVG 필터는 패널 크기 전용 지도라 뺌 — 유틸 버튼 글라스 때와 같음)
+   · 블러 0.8rem(→ 12-02 2rem, 아래 ::before) · 채도 150% (굴절 SVG 필터는 패널 크기 전용 지도라 뺌 — 유틸 버튼 글라스 때와 같음)
    · 안쪽 빛: 위 · 아래 흰 8% 1.6rem
    · 곱하기 #1a1a1a 10%(다크만) — 레이어 안에선 블렌드가 뒤 화면에 안 닿아 같은 결과인 brightness(0.91)로 블러에 합침
    · 1px 테두리 링: 왼쪽 끝 검정 25% · 오른쪽 끝 15% + 위 6% → 아래 10%
@@ -153,8 +153,9 @@
 .library-test-page .library-filter.is-blur .library-filter__menu::before {
   z-index: -1;
   background: linear-gradient(var(--glass-mode), var(--glass-mode)), var(--glass-base);
-  -webkit-backdrop-filter: blur(0.8rem) saturate(150%) var(--glass-dim);
-  backdrop-filter: blur(0.8rem) saturate(150%) var(--glass-dim);
+  /* 12-02 사용자 "블러만 올려볼게": 0.8rem → 2rem(예전 컨테이너 블러 값) — 패널(얇은 바)과 달리 글자 · 체크가 촘촘해 뒤 그림 윤곽이 글자와 부딪혀서. 나머지 글라스 값은 패널 그대로 */
+  -webkit-backdrop-filter: blur(2rem) saturate(150%) var(--glass-dim);
+  backdrop-filter: blur(2rem) saturate(150%) var(--glass-dim);
   box-shadow:
     inset 0 1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8),
     inset 0 -1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8);
