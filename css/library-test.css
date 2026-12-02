@@ -196,14 +196,18 @@
   pointer-events: none;
   -webkit-backdrop-filter: brightness(1.8) saturate(250%);
   backdrop-filter: brightness(1.8) saturate(250%);
+  /* 10차(사용자 "좌우 하이라이트도 약하게 좀 더"): 좌우 4px 띠 추가(같은 모양 · 가장 밝은 곳 35% = 위 하이라이트 25% 지점 밝기) —
+     맨 위 층(좌우)은 아래 두 층(위아래 띠 ∩ 세로 밝기)에 더함(add). 직전 = 위아래만 */
   -webkit-mask-image:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0, rgba(0, 0, 0, 0.12) 1px, rgba(0, 0, 0, 0.035) 2.5px, transparent 4px, transparent calc(100% - 4px), rgba(0, 0, 0, 0.035) calc(100% - 2.5px), rgba(0, 0, 0, 0.12) calc(100% - 1px), rgba(0, 0, 0, 0.35) 100%),
     linear-gradient(180deg, #000 0, rgba(0, 0, 0, 0.35) 1px, rgba(0, 0, 0, 0.1) 2.5px, transparent 4px, transparent calc(100% - 4px), rgba(0, 0, 0, 0.1) calc(100% - 2.5px), rgba(0, 0, 0, 0.35) calc(100% - 1px), #000 100%),
     linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 25%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.6) 100%);
-  -webkit-mask-composite: source-in;
+  -webkit-mask-composite: source-over, source-in;
   mask-image:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0, rgba(0, 0, 0, 0.12) 1px, rgba(0, 0, 0, 0.035) 2.5px, transparent 4px, transparent calc(100% - 4px), rgba(0, 0, 0, 0.035) calc(100% - 2.5px), rgba(0, 0, 0, 0.12) calc(100% - 1px), rgba(0, 0, 0, 0.35) 100%),
     linear-gradient(180deg, #000 0, rgba(0, 0, 0, 0.35) 1px, rgba(0, 0, 0, 0.1) 2.5px, transparent 4px, transparent calc(100% - 4px), rgba(0, 0, 0, 0.1) calc(100% - 2.5px), rgba(0, 0, 0, 0.35) calc(100% - 1px), #000 100%),
     linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 25%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.6) 100%);
-  mask-composite: intersect;
+  mask-composite: add, intersect;
 }
 .library-test-page .game-menu.is-blur .game-menu__face--front { z-index: 0; } /* ::before(z -1)가 면 뒤로 빠지지 않게 쌓임 맥락 */
 /* 12-02 5차(사용자 "화이트 보더도 하이라이트 처리 반영해야 할 것 같아"): 안쪽 흰 1px(고른 흰 20%, inset box-shadow) → 위가 가장 밝고 아래로 옅어지는 빛 테두리.
