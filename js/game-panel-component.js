@@ -64,7 +64,7 @@ function gamePanelInfo(id) {
 
 var GamePanel = {
   props: { gameId: { type: String, default: '' } },
-  data: function () { return { tipOpen: true, glassW: 0, glassH: 0 }; },
+  data: function () { return { tipOpen: true, glassW: 0, glassH: 0, playW: 0 }; },
   computed: {
     p: function () { return gamePanelInfo(this.gameId); },
     glass: function () { return !!(this.p && this.p.glass); },
@@ -76,10 +76,30 @@ var GamePanel = {
     this._ro = new ResizeObserver(function () {
       var el = self.$refs.panel; if (!el) return;
       self.glassW = Math.round(el.offsetWidth); self.glassH = Math.round(el.offsetHeight);
+      self.fitPlay();
     });
     this._ro.observe(this.$refs.panel);
+    this.$nextTick(this.fitPlay);
+    this._fitT = setTimeout(this.fitPlay, 600); // 상세 콘텐츠(오른쪽 열)가 패널보다 늦게 그려질 때
+    window.addEventListener('resize', this.fitPlay); // 창 크기 — 오른쪽 열 폭이 바뀜(패널 감시가 늦게 올 때 대비)
   },
-  beforeUnmount: function () { if (this._ro) this._ro.disconnect(); },
+  beforeUnmount: function () { if (this._ro) this._ro.disconnect(); clearTimeout(this._fitT); window.removeEventListener('resize', this.fitPlay); },
+  methods: {
+    // 12-02 사용자 "설치 버튼 너비를 커뮤니티 버튼 정렬에 맞게 키워줘 · 이 사이즈는 스토브게임 글라스패널에도 동일하게" (글라스 패널만):
+    //   큰 버튼 폭 = 페이지 오른쪽 열 폭 − 패널 오른쪽 여백 − 설정 버튼 − 사이 간격 → 설치 + 설정 묶음이 오른쪽 열과 같은 폭.
+    //   오른쪽 열 = 스토어형 .store-web-info__actions(커뮤니티 · 공유하기 줄) / 런처형 .game-detail__right — 둘 다 300 → 392(창 따라).
+    //   1280: 300 − 18 − 48 − 8 = 226(커뮤니티 왼쪽 끝과 맞음). 콘텐츠가 최대 폭(1300)에 닿은 큰 창에선 열이 가운데로 모여 끝선은 안 맞고 폭만 따라감.
+    //   열을 못 찾으면 원래 200(css). 직전 = 200 고정
+    fitPlay: function () {
+      var panel = this.$refs.panel; if (!panel) return;
+      var col = document.querySelector('.store-web-info__actions') || document.querySelector('.game-detail__right');
+      var set = panel.querySelector('.game-panel__setting'), acts = panel.querySelector('.game-panel__actions');
+      if (!col || !set || !acts) { this.playW = 0; return; }
+      var pad = parseFloat(getComputedStyle(panel).paddingRight) || 0, gap = parseFloat(getComputedStyle(acts).columnGap) || 0;
+      var w = Math.round(col.getBoundingClientRect().width - pad - set.offsetWidth - gap);
+      this.playW = w > 0 ? w : 0;
+    },
+  },
   template:
     // (12-01) 페이드 = 그 게임 배경 그대로 (사용자 "중요한 건 해당 게임 배경을 그대로"): test 게임은 배경에 검정 30%가 깔려 있어 페이드에도 검정 + 테마 색,
     //   스토어게임(테마 색 없음)은 페이지 바탕 background-variant-1만 → .game-panel-fade--page (검정 레이어 없음)
@@ -118,7 +138,7 @@ var GamePanel = {
             '<span class="game-panel__price-label stds-btn2 fw-medium">{{ p.price.label }}</span>' +
             '<strong class="game-panel__price-value stds-title6 fw-bold">{{ p.price.value }}</strong>' +
           '</div>' +
-          '<button class="stds-button stds-button-primary game-panel__play" type="button"><i class="ic-v2-navigation-cart-fill"></i>장바구니</button>' +
+          '<button class="stds-button stds-button-primary game-panel__play" type="button" :style="glass && playW ? { width: playW + \'px\' } : null"><i class="ic-v2-navigation-cart-fill"></i>장바구니</button>' +
         '</template>' +
         '<template v-else>' +
           '<button v-if="p.link" class="stds-button stds-button-tertiary game-panel__link" type="button" aria-label="링크 플레이 ON"><svg class="game-panel__link-icon" width="46" height="36" viewBox="0 0 46 36" fill="none" aria-hidden="true"><path d="M20 26C20 21.5817 23.5817 18 28 18H36C40.4183 18 44 21.5817 44 26C44 30.4183 40.4183 34 36 34H28C23.5817 34 20 30.4183 20 26Z" fill="var(--stds-sem-color-brand-blue)"/><g fill="currentColor"><path d="M3 11.703C3 7.82713 5.95092 4.5 9.81148 4.5H26.1885C30.0491 4.5 33 7.82713 33 11.703V15.1C33 15.3209 32.8209 15.5 32.6 15.5H30.4C30.1791 15.5 30 15.3209 30 15.1V11.703C30 9.27948 28.1949 7.5 26.1885 7.5H9.81148C7.80514 7.5 6 9.27948 6 11.703V12.8005C6 13.6289 5.32843 14.3005 4.5 14.3005C3.67157 14.3005 3 13.6289 3 12.8005V11.703Z"/><path d="M17.4862 21.9904C17.6655 22.3097 18.1728 22.2755 18.3146 21.9379C19.8243 18.3427 23.2774 15.7649 27.3594 15.5192C27.5763 15.5062 27.75 15.3294 27.75 15.1122V12.5C27.75 10.9812 26.5859 9.75 25.15 9.75H10.85C9.41406 9.75 8.25 10.9812 8.25 12.5V14.22C8.25 14.9004 8.72285 15.4711 9.34834 15.6301C12.803 16.5081 15.7206 18.8451 17.4862 21.9904Z"/><path d="M6.11538 18C5.22323 18 4.5 18.7232 4.5 19.6154C4.5 20.5075 5.22323 21.2308 6.11538 21.2308C10.0663 21.2308 13.2692 24.4337 13.2692 28.3846C13.2692 29.2768 13.9925 30 14.8846 30C15.7768 30 16.5 29.2768 16.5 28.3846C16.5 22.6494 11.8506 18 6.11538 18Z"/><path d="M6.11538 23.7692C5.22323 23.7692 4.5 24.4925 4.5 25.3846C4.5 26.2768 5.22323 27 6.11538 27C6.88009 27 7.5 27.6199 7.5 28.3846C7.5 29.2768 8.22323 30 9.11538 30C10.0075 30 10.7308 29.2768 10.7308 28.3846C10.7308 25.8356 8.66439 23.7692 6.11538 23.7692Z"/></g><g fill="var(--stds-glob-color-white)"><path fill-rule="evenodd" clip-rule="evenodd" d="M25 25.924C25 27.9 26.496 29.348 28.52 29.348C30.544 29.348 32.04 27.9 32.04 25.924C32.04 23.948 30.544 22.5 28.52 22.5C26.496 22.5 25 23.948 25 25.924ZM30.584 25.924C30.584 27.148 29.704 28.036 28.52 28.036C27.336 28.036 26.456 27.148 26.456 25.924C26.456 24.692 27.336 23.812 28.52 23.812C29.704 23.812 30.584 24.692 30.584 25.924Z"/><path d="M32.665 22.6679V29.1879H34.121V25.1879L37.377 29.1079H38.593V22.5879H37.137V26.5879L33.881 22.6679H32.665Z"/></g></svg></button>' +
@@ -131,10 +151,10 @@ var GamePanel = {
               '</div>' +
               '<span class="game-panel__tip-tail"></span>' +
             '</div>' +
-            '<button class="stds-button stds-button-blue game-panel__play" type="button"><i class="ic-v2-object-download-line"></i>설치</button>' +
+            '<button class="stds-button stds-button-blue game-panel__play" type="button" :style="glass && playW ? { width: playW + \'px\' } : null"><i class="ic-v2-object-download-line"></i>설치</button>' +
           '</div>' +
           // PC방 무료 플레이(그린)
-          '<button v-else class="stds-button stds-button-pcbang game-panel__play" type="button"><i class="ic-v2-media-av-play-round-fill"></i>PC방 무료 플레이</button>' +
+          '<button v-else class="stds-button stds-button-pcbang game-panel__play" type="button" :style="glass && playW ? { width: playW + \'px\' } : null"><i class="ic-v2-media-av-play-round-fill"></i>PC방 무료 플레이</button>' +
           '<button class="stds-button stds-button-tertiary is-icon-only game-panel__setting" type="button" aria-label="게임 설정"><i class="ic-v2-navigation-setting-fill"></i></button>' +
         '</template>' +
       '</div>' +
