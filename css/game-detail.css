@@ -252,6 +252,10 @@
   visibility: hidden;
   pointer-events: none;
   background: var(--game-detail-bg-gradient, var(--stds-sem-color-background-variant-1));
+  /* 12-02 사용자 "뚝 끊기지 않고 그라디언트로": 아래끝 20(게임명 아래 ~ 콘텐츠 시작 사이 간격) 동안 점점 투명 → 콘텐츠가 스며들듯 사라짐.
+     간격 안에서만 흐려서 붙는 순간 콘텐츠를 덮지 않음(튀지 않음). 직전 = 마스크 없음(딱 끊김) */
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 2rem), transparent 100%);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 2rem), transparent 100%);
 }
 .game-detail-title--sticky.is-stuck > .game-detail-title__bg { visibility: visible; }
 .game-detail-title__bg img,
