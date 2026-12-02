@@ -37,6 +37,7 @@ var LIBRARY_OWNED = [
   // 화면 순서 = 이 배열 순서. 뱃지(Collection · DLC · DEMO) 게임은 한쪽에 몰리지 않게 줄 · 칸을 흩어 둠.
   // store-NN은 스토어 신작(store-30 수박 만들기는 광고 전용이라 제외) — 버튼 상태 · 최근 플레이는 시안용 임의 값
   // 다운로드 관리에 있는 게임(여기사 아가씨 · 러브인 로그인 · 시크릿 커리큘럼 + DLC)은 store-NN 8개 자리를 바꿔 넣음 (사용자 11-13)
+  { id: 'naheulbeuk', action: 'install' }, // 12-02 사용자 "던전 오브 나흘벅(즐겨찾기 첫 항목)을 보유게임 맨 처음으로" — 설치 전 · 플레이 기록 없음(시안용). 직전 첫 게임 = 아톰 RPG
   { id: 'atom-rpg', action: 'play', collection: true, played: 60, total: '총 172시간 35분' },
   { id: 'ghostrunner', action: 'update' },
   { id: 'deluvian-winds', action: 'play', played: 10, total: '총 24시간 30분' },
@@ -133,16 +134,11 @@ var LIBRARY_OWNED = [
   { id: 'store-54', action: 'install' },
   { id: 'store-55', action: 'update' },
   { id: 'store-56', action: 'play', played: 151000, total: '총 8시간 6분' },
-  { id: 'store-57', action: 'install' },
+  // 12-02 store-57(기술과 혼돈의 김세브란스밍기뉴, install) 뺌 — 사용자. 나흘벅을 넣어 100개 유지
   { id: 'store-58', action: 'update' },
   { id: 'store-59', action: 'install' },
   { id: 'store-60', action: 'update' },
 ];
-// 12-02 라이브러리 test(library-test.html)만 — 사용자 "100개 리스트에 던전 오브 나흘벅(즐겨찾기 첫 항목)을 보유게임 맨 처음으로, 기술과 혼돈의 김세브란스밍기뉴(store-57)는 빼줘".
-//   개수 100 그대로. 원본 라이브러리 목록은 안 바뀜. 나흘벅 상태 = 설치 전(install) · 플레이 기록 없음(시안용)
-if (document.documentElement.classList.contains('library-test-page')) {
-  LIBRARY_OWNED = [{ id: 'naheulbeuk', action: 'install' }].concat(LIBRARY_OWNED.filter(function (g) { return g.id !== 'store-57'; }));
-}
 
 // 실행 버튼 아이콘
 var LIBRARY_ACTION_ICON = {
