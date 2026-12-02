@@ -259,3 +259,13 @@
   --stds-sem-color-disabled-variant-3: var(--stds-glob-color-black-15);
   --stds-sem-color-disabled-variant-4: var(--stds-glob-color-black-40);
 }
+
+/* 12-02 게임 메뉴(카드 · 패널 게임 우클릭)는 바탕 · 블러를 면 자신에 — 사용자 "여긴 적용 안 된 것 같아":
+   면이 3D로 뒤집히는 구조(.game-menu__flip preserve-3d · backface-visibility)라 안쪽 ::before의 블러가 뒤 화면을 못 봐 블러 없이 비쳤음.
+   → 8차 이전처럼 면에 직접(회색 50% · blur 2rem · saturate 1.8). 하이라이트 층은 면 바탕을 밝히는 빛 띠로만 보임 */
+.library-test-page .game-menu.is-blur .game-menu__face {
+  background: var(--menu-glass-bg);
+  -webkit-backdrop-filter: blur(2rem) saturate(1.8);
+  backdrop-filter: blur(2rem) saturate(1.8);
+}
+.library-test-page .game-menu.is-blur .game-menu__face::before { content: none; }
