@@ -45,6 +45,15 @@
 .library-card__info::before,
 .library-card__info-dim,
 .library-card__info-tint { top: -4rem; }
+/* 12-02 사용자 "블러 그라디언트가 갑자기 나타나, 높이 높아져도 되니 자연스럽게": 층을 위로 6rem(60)까지, 마스크 · 색 · 검정 그라데이션을 직선 → smoothstep 9단계
+   (게임 상세 배경 그라데이션과 같은 방식 — 직선은 끝에서 꺾이는 자리가 줄처럼 보임). 블러 가득 구간은 아래 40퍼센트.
+   직전 = 위로 4rem · 마스크 linear-gradient(to top, #000 0%, #000 50%, transparent 100%) · 색 · 검정은 직선 2단계 */
+.library-card__info::before,
+.library-card__info-dim,
+.library-card__info-tint { top: -6rem; }
+.library-card__info::before { -webkit-mask-image: linear-gradient(to top, #000 0%, #000 40%, rgba(0, 0, 0, 0.957) 47.5%, rgba(0, 0, 0, 0.844) 55.0%, rgba(0, 0, 0, 0.684) 62.5%, rgba(0, 0, 0, 0.5) 70.0%, rgba(0, 0, 0, 0.316) 77.5%, rgba(0, 0, 0, 0.156) 85.0%, rgba(0, 0, 0, 0.043) 92.5%, rgba(0, 0, 0, 0.0) 100.0%); mask-image: linear-gradient(to top, #000 0%, #000 40%, rgba(0, 0, 0, 0.957) 47.5%, rgba(0, 0, 0, 0.844) 55.0%, rgba(0, 0, 0, 0.684) 62.5%, rgba(0, 0, 0, 0.5) 70.0%, rgba(0, 0, 0, 0.316) 77.5%, rgba(0, 0, 0, 0.156) 85.0%, rgba(0, 0, 0, 0.043) 92.5%, rgba(0, 0, 0, 0.0) 100.0%); }
+.library-card__info .library-card__info-dim { background: linear-gradient(to top, rgba(0, 0, 0, 1.0) 0.0%, rgba(0, 0, 0, 0.957) 12.5%, rgba(0, 0, 0, 0.844) 25.0%, rgba(0, 0, 0, 0.684) 37.5%, rgba(0, 0, 0, 0.5) 50.0%, rgba(0, 0, 0, 0.316) 62.5%, rgba(0, 0, 0, 0.156) 75.0%, rgba(0, 0, 0, 0.043) 87.5%, rgba(0, 0, 0, 0.0) 100.0%); }
+.library-card__info .library-card__info-tint { background: linear-gradient(to top, rgba(var(--card-tint, 0, 0, 0), 1.0) 0.0%, rgba(var(--card-tint, 0, 0, 0), 0.957) 12.5%, rgba(var(--card-tint, 0, 0, 0), 0.844) 25.0%, rgba(var(--card-tint, 0, 0, 0), 0.684) 37.5%, rgba(var(--card-tint, 0, 0, 0), 0.5) 50.0%, rgba(var(--card-tint, 0, 0, 0), 0.316) 62.5%, rgba(var(--card-tint, 0, 0, 0), 0.156) 75.0%, rgba(var(--card-tint, 0, 0, 0), 0.043) 87.5%, rgba(var(--card-tint, 0, 0, 0), 0.0) 100.0%); }
 .library-card__info-dim { background: linear-gradient(to top, var(--stds-glob-color-black), transparent); opacity: 0.2; }
 .library-card__info-tint { background: linear-gradient(to top, rgba(var(--card-tint, 0, 0, 0), 1), rgba(var(--card-tint, 0, 0, 0), 0)); }
 .library-card__info:not([style]) .library-card__info-tint { display: none; } /* 색 못 뽑았으면 검정 20%만 */
