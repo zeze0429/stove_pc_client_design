@@ -39,7 +39,7 @@ var LIBRARY_OWNED = [
   // 다운로드 관리에 있는 게임(여기사 아가씨 · 러브인 로그인 · 시크릿 커리큘럼 + DLC)은 store-NN 8개 자리를 바꿔 넣음 (사용자 11-13)
   { id: 'naheulbeuk', action: 'install' }, // 12-02 사용자 "던전 오브 나흘벅(즐겨찾기 첫 항목)을 보유게임 맨 처음으로" — 설치 전 · 플레이 기록 없음(시안용). 직전 첫 게임 = 아톰 RPG
   { id: 'hwayeonwol', action: 'install' }, // 12-02 사용자 "화연월의를 보유게임 두 번째로" — 직전 자리 = 요령 마을 다음
-  { id: 'atom-rpg', action: 'play', collection: true, played: 60, total: '총 172시간 35분' },
+  { id: 'critter-cove', action: 'update' }, // 12-02 사용자 "크리터 코브랑 세 번째 아톰이랑 위치 바꿔" — 아톰 RPG 자리(3번째)로
   { id: 'ghostrunner', action: 'update' },
   { id: 'deluvian-winds', action: 'play', played: 10, total: '총 24시간 30분' },
   { id: 'scarf', action: 'install' },
@@ -74,7 +74,7 @@ var LIBRARY_OWNED = [
   { id: 'noexistencen', action: 'update' },
   { id: 'dosul', action: 'install' },
   { id: 'primal-slidey', action: 'install' },
-  { id: 'critter-cove', action: 'update' },
+  { id: 'atom-rpg', action: 'play', collection: true, played: 60, total: '총 172시간 35분' }, // 12-02 크리터 코브와 자리 바꿈(사용자) — 직전 3번째
   { id: 'yeogisa', action: 'play', played: 2880, total: '총 21시간 40분' },
   { id: 'store-02', action: 'update' },
   { id: 'store-03', action: 'install' },
