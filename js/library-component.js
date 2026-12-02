@@ -394,6 +394,9 @@ var LibraryMain = {
       // 원본 라이브러리는 false라 아래 test 분기가 전부 안 걸림. 스타일 = css/library-test.css
       libTest: document.documentElement.classList.contains('library-test-page'),
       LIBRARY_TEST_ACTION_TEXT: LIBRARY_TEST_ACTION_TEXT,
+      // 12-02 끄는 중 원래 자리 점선 길이 — 카드 둘레를 4+8 단위로 나눈 값(beginCardDrag가 잼). 고정 444(= 120 정사각 카드 둘레 445.7)였을 땐
+      // 카드가 커지면(test 4:5 · 158×198 둘레 678) 점 · 간격이 같이 늘어 6/12처럼 넓어 보였음(사용자 "점선 사이가 너무 넓어")
+      cardDashLen: 444,
       cardTints: {}, // test: 카드 아래 정보 칸 그라데이션 색(게임 id → 'r,g,b') — 썸네일 아래쪽 평균색(onCardImgLoad)
       quickPage: 0,
       quickActive: 0, // 넓게 펼쳐진 카드 — 마우스를 올린 카드, 없으면 지금 페이지 첫 카드
@@ -769,6 +772,9 @@ var LibraryMain = {
     beginCardDrag: function (g, thumb, sx, sy) {
       if (!this.isSelected(g)) this.selected.push(g.id);
       var rem = (parseFloat(getComputedStyle(document.documentElement).fontSize) || 10) / 10;
+      // 점선 = 실제 둘레(모서리 20 둥근 사각형)를 12(점 4 + 간격 8) 단위 정수 개로 — 시작 · 끝 이음매에서 점이 붙지 않게(원래 444와 같은 방식)
+      var r = 20 * rem, perim = 2 * (thumb.width + thumb.height) - 8 * r + 2 * Math.PI * r;
+      this.cardDashLen = Math.max(1, Math.round(perim / 12)) * 12;
       var size = thumb.width + 16 * rem; // 프리뷰 = 지금 카드 썸네일보다 가로 · 세로 16 크게 (사용자 11-11)
       var k = size / thumb.width; // 잡은 자리 비율 그대로
       this.store.moreOpen = false;
@@ -1210,7 +1216,7 @@ var LibraryMain = {
               '<span class="library-card__border" aria-hidden="true"></span>' +
               // 끄는 중 원래 자리 — 카드 30% + 점선 (Figma 1562:54194). 둥근 끝(라운드 캡)은 CSS border로 못 해서 SVG rect —
               // 값은 전부 CSS(library.css .library-card__dash). 카드 가장자리에 걸치는 센터 스트록
-              '<svg v-if="store.cardDrag && store.cardDrag.gameIds.indexOf(g.id) >= 0" class="library-card__dash" aria-hidden="true"><rect pathLength="444"></rect></svg>' +
+              '<svg v-if="store.cardDrag && store.cardDrag.gameIds.indexOf(g.id) >= 0" class="library-card__dash" aria-hidden="true"><rect :pathLength="cardDashLen"></rect></svg>' +
               // 선택 UI 체크 — STDS 체크박스 상자(css/checkbox.css) 그대로, 모양만 원. 미선택 · 선택 · 이미 그룹에 있음(비활성 선택)
               '<span v-if="selecting" class="stds-checkbox-box library-card__check" :class="{ \'is-checked\': isSelected(g) || addedIds[g.id], \'is-disabled\': addedIds[g.id] }" aria-hidden="true" data-name="Checkbox">' +
                 '<i class="ic-v2-control-check-bold-line"></i>' +
