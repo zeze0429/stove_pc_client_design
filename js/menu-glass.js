@@ -8,10 +8,15 @@
  *   메뉴: "살짝" → 굴절 폭 12 · 세기 12(최대 6px) · 분산 없음
  * 블러 · 채도 값은 css/library-test.css 메뉴 글라스(blur 2rem · saturate 1.8)와 같게 — 여기서 backdrop-filter를 통째로 덮어씀.
  * 원복 = library-test.html에서 이 파일 줄 삭제(CSS 블러만 남음)
+ *
+ * 12-02 2차(사용자 "가장자리 굴절 한번 시험"): 1차는 backdrop-filter: url(#굴절) blur(2rem) saturate(1.8) — 실제 Chrome(레티나 2배)에서
+ *   CSS blur가 빠져 뒤 화면이 또렷하게 비침(미리보기에서 메뉴를 zoom 2로 키우면 재현). → 블러 · 채도도 SVG 필터 안에서 한 번에:
+ *   feGaussianBlur(20 = CSS blur 2rem) → feDisplacementMap(가장자리 12 띠만, 가운데는 128 중립이라 안 밀림) → feColorMatrix saturate 1.8,
+ *   backdrop-filter는 url(#…) 하나만.
  */
 (function () {
   var SEL = '.library-filter.is-blur, .library-filter.is-blur .library-filter__menu, .gnb-context-menu.is-blur, .library-panel-menu.is-blur, .game-menu.is-blur .game-menu__face';
-  var EDGE = 12, SCALE = 12, REST = 'blur(2rem) saturate(1.8)';
+  var EDGE = 12, SCALE = 12, BLUR = 20, REST = 'blur(2rem) saturate(1.8)';
   var seq = 0, items = []; // { el, svg, img, w, h }
 
   function map(w, h) {
@@ -44,14 +49,16 @@
     svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.setAttribute('aria-hidden', 'true');
     svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
     svg.innerHTML = '<filter id="' + id + '" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">' +
+      '<feGaussianBlur in="SourceGraphic" stdDeviation="' + BLUR + '" edgeMode="duplicate" result="blur"/>' +
       '<feImage x="0" y="0" preserveAspectRatio="none" result="map"/>' +
-      '<feDisplacementMap in="SourceGraphic" in2="map" scale="' + SCALE + '" xChannelSelector="R" yChannelSelector="G"/></filter>';
+      '<feDisplacementMap in="blur" in2="map" scale="' + SCALE + '" xChannelSelector="R" yChannelSelector="G" result="bent"/>' +
+      '<feColorMatrix in="bent" type="saturate" values="1.8"/></filter>';
     document.body.appendChild(svg);
     var it = { el: el, svg: svg, img: svg.querySelector('feImage'), w: 0, h: 0 };
     el.__menuGlass = it;
     items.push(it);
     fit(it);
-    var f = 'url(#' + id + ') ' + REST;
+    var f = 'url(#' + id + ')'; // 1차 = 'url(#…) ' + REST
     el.style.webkitBackdropFilter = f;
     el.style.backdropFilter = f;
     if (typeof ResizeObserver === 'function') { it.ro = new ResizeObserver(function () { fit(it); }); it.ro.observe(el); }
