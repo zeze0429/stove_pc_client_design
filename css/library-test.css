@@ -149,17 +149,68 @@
      바깥 그림자 링(0 0 0 1px)으로 번지지 않은 페이지 위에 그림. 테두리 1px 자리엔 아래 빛 테두리(::after)가 겹침. 직전 = border-color var(--menu-glass-outer) */
   border-color: transparent;
   border-radius: var(--stds-glob-border-radius-xl);
-  background: var(--menu-glass-bg); /* 1차 = color-mix(in srgb, var(--menu-glass-tint) 65%, transparent) */
-  /* 12-02 4차(사용자 "크롬은 밑에 이미지가 더 보여, 블러가 강한 것 같아"): 블러 3rem → 2rem(11-04 컨테이너 블러 값). 채도 1.8 그대로 */
+  /* 12-02 8차(사용자 "부자연스러워, 글라스 하단 패널처럼"): 바탕 · 블러를 ::before로 옮김 — 메뉴 자신에 backdrop-filter가 있으면
+     안쪽 하이라이트 층(.glass-edge)이 뒤 화면을 못 봄(하단 패널과 같은 구조). 값은 그대로: 회색 50% · blur 2rem · saturate 1.8 */
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.library-test-page :is(.library-filter.is-blur, .library-filter.is-blur .library-filter__menu, .gnb-context-menu.is-blur, .library-panel-menu.is-blur, .game-menu.is-blur .game-menu__face)::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--menu-glass-bg);
   -webkit-backdrop-filter: blur(2rem) saturate(1.8);
   backdrop-filter: blur(2rem) saturate(1.8);
+  pointer-events: none;
 }
+/* 바깥 테두리 링 — 하단 패널 .game-panel__rim 값 그대로(방향마다 진하기: 왼쪽 끝 검정 25 · 오른쪽 끝 15 + 위 6 → 아래 10). 직전 = 바깥 검정 80% 링(box-shadow) */
+.library-test-page :is(.library-filter.is-blur, .library-filter.is-blur .library-filter__menu, .gnb-context-menu.is-blur, .library-panel-menu.is-blur, .game-menu.is-blur .game-menu__face)::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  padding: 1px;
+  border-radius: calc(var(--stds-glob-border-radius-xl) + 1px);
+  background:
+    linear-gradient(90deg, var(--stds-glob-color-black-25) 0, transparent 5%, transparent 95%, var(--stds-glob-color-black-15) 100%),
+    linear-gradient(180deg, var(--stds-glob-color-black-6) 0, var(--stds-glob-color-black-10) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+/* 가장자리 하이라이트 층(js/menu-glass.js가 넣음) — 하단 패널 .game-panel-edge 값 그대로, 모서리 곡선(12)까지 0 → 24에서 100% */
+.library-test-page .glass-edge {
+  position: absolute;
+  inset: -1px;
+  z-index: 1;
+  display: block;
+  height: auto;
+  padding: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-backdrop-filter: brightness(1.8) saturate(250%);
+  backdrop-filter: brightness(1.8) saturate(250%);
+  -webkit-mask-image:
+    linear-gradient(180deg, #000 0, rgba(0, 0, 0, 0.35) 1px, rgba(0, 0, 0, 0.1) 2.5px, transparent 4px, transparent calc(100% - 4px), rgba(0, 0, 0, 0.1) calc(100% - 2.5px), rgba(0, 0, 0, 0.35) calc(100% - 1px), #000 100%),
+    linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 25%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.3) 100%),
+    linear-gradient(90deg, transparent 0, transparent 1.2rem, #000 2.4rem, #000 calc(100% - 2.4rem), transparent calc(100% - 1.2rem), transparent 100%);
+  -webkit-mask-composite: source-in, source-in;
+  mask-image:
+    linear-gradient(180deg, #000 0, rgba(0, 0, 0, 0.35) 1px, rgba(0, 0, 0, 0.1) 2.5px, transparent 4px, transparent calc(100% - 4px), rgba(0, 0, 0, 0.1) calc(100% - 2.5px), rgba(0, 0, 0, 0.35) calc(100% - 1px), #000 100%),
+    linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 25%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.3) 100%),
+    linear-gradient(90deg, transparent 0, transparent 1.2rem, #000 2.4rem, #000 calc(100% - 2.4rem), transparent calc(100% - 1.2rem), transparent 100%);
+  mask-composite: intersect, intersect;
+}
+.library-test-page .game-menu.is-blur .game-menu__face--front { z-index: 0; } /* ::before(z -1)가 면 뒤로 빠지지 않게 쌓임 맥락 */
 /* 12-02 5차(사용자 "화이트 보더도 하이라이트 처리 반영해야 할 것 같아"): 안쪽 흰 1px(고른 흰 20%, inset box-shadow) → 위가 가장 밝고 아래로 옅어지는 빛 테두리.
    세로 밝기 = 하단 글라스 패널 하이라이트 마스크와 같은 곡선(위 100% → 25% 지점 35% → 가운데 10% → 아래 30%), 맨 위 값 흰 50%(라이트 흰 80%).
    → 흰 50 · 15 · 4 · 15 (가장 가까운 토큰). 직전 = box-shadow inset 0 0 0 1px var(--menu-glass-inner) */
-.library-test-page .library-filter.is-blur { overflow: visible; box-shadow: 0 0 0 1px var(--menu-glass-outer), var(--stds-glob-box-shadow-12); } /* overflow: 빛 테두리가 테두리 칸(안 잘림)에 그려지게 — 목록 스크롤은 안쪽 body가 함 */
+.library-test-page .library-filter.is-blur { overflow: visible; box-shadow: var(--stds-glob-box-shadow-12); } /* 8차: 바깥 검정 링은 ::after 패널 링으로 */ /* overflow: 빛 테두리가 테두리 칸(안 잘림)에 그려지게 — 목록 스크롤은 안쪽 body가 함 */
 .library-test-page :is(.library-filter.is-blur .library-filter__menu, .gnb-context-menu.is-blur, .library-panel-menu.is-blur, .game-menu.is-blur .game-menu__face) {
-  box-shadow: 0 0 0 1px var(--menu-glass-outer), var(--stds-glob-box-shadow-4);
+  box-shadow: var(--stds-glob-box-shadow-4); /* 8차: 바깥 검정 링은 ::after 패널 링으로 */
 }
 .library-test-page .game-menu.is-blur .game-menu__face--front { position: relative; } /* 빛 테두리(::after) 기준 — 뒷면은 이미 absolute */
 /* 12-02 흰 빛 테두리(::after)는 뺌 — 사용자 "화이트 라인이 딱딱해 · 하이라이트 컬러도" → js/menu-glass.js 필터 안 색 하이라이트(뒤 화면 밝기 1.8 · 채도 250%, 부드럽게 사라짐)로.
