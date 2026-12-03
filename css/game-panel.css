@@ -20,7 +20,11 @@
   align-items: center;
   gap: 5.6rem;
   height: 8.4rem;
-  padding: 0 4rem; /* 좌우 40 고정(시안) — 프레임이 넓어져도 버튼 그룹은 오른쪽 끝에 붙음(사용자 11-30). 콘텐츠 여백(--page-gutter)을 따르지 않음 */
+  /* 12-03 사용자 "바 타입 패널은 안의 내용이 그리드에 맞춰 1300 최대로 노출, 좌우 여백이 넓어지는 거지":
+     좌우 = 콘텐츠 그리드 여백(--page-gutter, css/dashboard.css)과 같은 값 — 최소 40, 내용 폭 최대 1300.
+     패널은 .main 밖(.app 기준)이라 --page-gutter를 못 물려받아 같은 식을 직접: 100% = .app 폭, 24rem = 사이드바.
+     직전 = 0 4rem 고정(11-30 "프레임이 넓어져도 버튼 그룹은 오른쪽 끝에"). 글라스 패널은 아래 .game-panel--glass가 따로 덮음 */
+  padding: 0 max(4rem, (100% - 24rem - 130rem) / 2);
   background: var(--stds-sem-color-background-variant-3); /* 시안 gray940(다크 고정) → 다크 gray940 · 라이트 gray100 */
 }
 
