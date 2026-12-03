@@ -378,24 +378,6 @@
 .library-test-page .game-menu.is-blur .game-menu__item:disabled .game-menu__toggle { opacity: 0.5; }
 .library-test-page .game-menu.is-blur .game-menu__item:disabled .game-menu__toggle::after { background: var(--stds-glob-color-white); }
 
-/* 12-03 레이아웃 시험 — 우측패널 띄우기 (사용자 "우측패널을 오른쪽에 안 붙이고 40 여백, 위 · 아래도 프레임에 안 붙이고 40씩,
-   빠른 실행 · 보유게임 영역은 조금 줄어도 됨" — 별로면 이 블록만 지우면 복원):
-   - 패널 칸 = 패널 280 + 오른쪽 여백 40 → --client-panel-w 32rem (콘텐츠 · 하단 플로팅 · 토스트 · 스크롤바가 이 값을 따라 같이 줄어듦)
-   - 위 여백 40은 유틸리티 바(48, 창 위 전체를 덮음) 아래부터 잼 — 공지 띠 밀림(--client-notice-push)도 그대로
-   - 패널 안 위 여백(4.8rem = 바 자리)은 바 아래로 내려왔으니 0. 패널 모양(색 · 모서리)은 그대로 */
-/* 12-03 2차(사용자 "유틸 구분자에 맞춰서 너비 조정"): 패널 왼쪽 끝 = 유틸리티 바 첫 구분선(PC방 혜택 | 스토브챗) 왼쪽 끝 — 창 오른쪽 끝에서 302
-   (구분선 오른쪽 계정 · 창 버튼 묶음은 폭 고정이라 창 크기와 상관없이 302) → 패널 칸 302 = 패널 262 + 오른쪽 여백 40. 직전 = 32rem(패널 280) */
-:root.library-test-page { --client-panel-w: 30.2rem; }
-/* 12-03 3차(사용자 "나의 게임 그룹 좌측 여백과 같은 값으로 상단 조정, 코너 R값, 패널 높이를 라이브러리 타이틀에 맞춰"):
-   - 패널 위 = 라이브러리 타이틀(.client-page-title) 윗변 — 바 48 + 34(타이틀 위 여백과 같은 값). 직전 = 바 아래 40
-   - 모서리 3xl(20) — 보유게임 카드와 같은 값
-   - 안쪽 위 여백 = 좌우 여백 20 (.library-panel padding 0 2rem) → 타이틀 줄 위 34 → 20 */
-.library-test-page .app--panel-always .client-panel {
-  margin: calc(4.8rem + var(--client-notice-push) + 3.4rem) 4rem 4rem 0;
-  padding-top: 0;
-  border-radius: var(--stds-glob-border-radius-3xl);
-}
-.library-test-page .client-panel .library-panel__title { padding-top: 2rem; }
 
 /* 12-03 빠른 실행 펼친 카드 최소 폭 260 → 236 (사용자 "기본 2개 → 3개로, 확장 좀 줄여" — js/library-component.js LIBRARY_TEST_QUICK_CARD_OPEN).
    꽉 찬 페이지는 JS가 남는 폭(--quick-open)을 주고, 덜 찬 페이지(마지막 페이지 등)도 같은 최소 폭으로. 직전 = 26rem */
