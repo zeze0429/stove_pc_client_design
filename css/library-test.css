@@ -377,3 +377,14 @@
 :root.library-test-page .game-menu.is-blur .game-menu__toggle.is-on { background: var(--stds-sem-color-brand-primary); }
 .library-test-page .game-menu.is-blur .game-menu__item:disabled .game-menu__toggle { opacity: 0.5; }
 .library-test-page .game-menu.is-blur .game-menu__item:disabled .game-menu__toggle::after { background: var(--stds-glob-color-white); }
+
+/* 12-03 레이아웃 시험 — 우측패널 띄우기 (사용자 "우측패널을 오른쪽에 안 붙이고 40 여백, 위 · 아래도 프레임에 안 붙이고 40씩,
+   빠른 실행 · 보유게임 영역은 조금 줄어도 됨" — 별로면 이 블록만 지우면 복원):
+   - 패널 칸 = 패널 280 + 오른쪽 여백 40 → --client-panel-w 32rem (콘텐츠 · 하단 플로팅 · 토스트 · 스크롤바가 이 값을 따라 같이 줄어듦)
+   - 위 여백 40은 유틸리티 바(48, 창 위 전체를 덮음) 아래부터 잼 — 공지 띠 밀림(--client-notice-push)도 그대로
+   - 패널 안 위 여백(4.8rem = 바 자리)은 바 아래로 내려왔으니 0. 패널 모양(색 · 모서리)은 그대로 */
+:root.library-test-page { --client-panel-w: 32rem; }
+.library-test-page .app--panel-always .client-panel {
+  margin: calc(4.8rem + var(--client-notice-push) + 4rem) 4rem 4rem 0;
+  padding-top: 0;
+}
