@@ -393,3 +393,17 @@
 .library-test-page .library-quick__body { width: 23.6rem; }
 .library-test-page .library-quick__page.is-full > .library-quick__card.is-active { flex-basis: var(--quick-open, 23.6rem); }
 .library-test-page .library-quick__page.is-full .library-quick__body { width: var(--quick-open, 23.6rem); }
+
+/* 12-03 선택 UI 고정 툴 영역(보유게임 타이틀 · 게임 선택 취소 · 안내) 배경을 좌우 끝까지 (사용자 "툴 영역 레이어 사이즈 조정 — 호버로 카드가 커지면 옆에 삐져나와"):
+   카드가 1.03배로 커지면 헤더 배경(콘텐츠 폭)보다 4~5px 넓어져 좌우로 비침 → 헤더 높이 그대로 좌우만 끝까지 덮음.
+   방식은 위쪽 덮개(css/library.css .is-head-stuck ::before)와 같음 — 그림자로 넓히고(폭을 늘리면 .main 가로 스크롤 생김) clip-path로 위아래 자름 */
+.library-test-page .library-owned.is-head-over .library-owned__head::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--stds-sem-color-background-variant-1);
+  box-shadow: 0 0 0 100vw var(--stds-sem-color-background-variant-1);
+  clip-path: inset(0 -100vw);
+  pointer-events: none;
+}
