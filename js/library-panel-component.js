@@ -153,6 +153,20 @@ function libraryMenuBottom() {
   return (app ? app.getBoundingClientRect().bottom : window.innerHeight) - LIBRARY_FILTER_BOTTOM_GAP;
 }
 
+// 12-03 라이브러리 test(<html>.library-test-page)만 — 메뉴 영역 제한을 푼다 (사용자 "기존 페이지는 네이티브 · 웹이 섞여 서로 간섭하면 안 돼서
+//   플립 · 영역 제한을 썼던 것, test는 풀어도 됨"). 우측패널 · 콘텐츠 어디서 열든 1 · 2뎁스 모두 런처 영역 안이면 어디든:
+//   좌 · 우 · 아래 = 런처 영역(.app, PR 배너 제외)에서 20(필터 · 패널 메뉴 바닥과 같은 값), 위 = 유틸리티 바 아래 20(메뉴 z 40 < 유틸바 110이라 그 밑으로 못 감).
+//   2뎁스는 플립 대신 옆에(cascade). 기존 라이브러리는 그대로(콘텐츠 = .main 안 40 · 패널 = 플립 + 패널 안 16)
+function libraryIsTest() { return document.documentElement.classList.contains('library-test-page'); }
+function libraryTestMenuBox() {
+  var app = document.querySelector('.app');
+  var r = app ? app.getBoundingClientRect() : { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
+  var ub = document.querySelector('.utility-bar');
+  var top = ub ? Math.max(r.top, ub.getBoundingClientRect().bottom) : r.top;
+  var g = LIBRARY_FILTER_BOTTOM_GAP;
+  return { left: r.left + g, top: top + g, right: r.right - g, bottom: r.bottom - g };
+}
+
 // 그룹 타이틀 (component/game_group/title) — 화살표 · 이름 · 개수 · 우측 버튼(호버 시).
 // 사용자 그룹은 게임 추가 + 그룹 메뉴, 그룹 없는 게임은 그룹 메뉴만 (Figma ④)
 // 게임 추가 중인 그룹은 우측 버튼 대신 게임 추가 취소(X)가 항상 보이고, 접기/펼치기는 비활성 (3-3 · 0825)
@@ -702,12 +716,13 @@ var LibraryPanel = {
         var h = el.offsetHeight;
         var left = anchor.alignRight ? anchor.x - w : anchor.x;
         var top = anchor.y;
-        var maxBottom = libraryMenuBottom();
+        var tb = libraryIsTest() ? libraryTestMenuBox() : null; // 12-03 test = 패널 밖으로도 나감(런처 영역 안 20)
+        var maxBottom = tb ? tb.bottom : libraryMenuBottom();
         // ⋮ 버튼 = 아래가 모자라면 버튼 위로, 우클릭 = 바닥 여백에 붙여 위로 (필터 레이어와 같은 바닥, 사용자 11-09)
         if (top + h > maxBottom) top = fromButton ? anchor.flipY - h : maxBottom - h;
-        left = this.clampToPanel(left, w);
+        left = tb ? Math.max(tb.left, Math.min(left, tb.right - w)) : this.clampToPanel(left, w);
         this.menu.left = left;
-        this.menu.top = Math.max(8, top);
+        this.menu.top = Math.max(tb ? tb.top : 8, top);
         this.menu.measuring = false;
       });
     },
@@ -778,7 +793,8 @@ var LibraryPanel = {
       // 선택한 행(2개 이상)을 우클릭하면 n개 메뉴, 선택 밖 행을 우클릭하면 선택을 풀고 그 게임 1개 메뉴
       var multi = !!floating || (!!rowKey && this.selectedRows.length > 1 && this.selectedRows.indexOf(rowKey) >= 0);
       if (!multi || floating) { this.selectedRows = []; this.selectAnchor = null; }
-      var box = area ? { left: area.left + 40, top: area.top + 40, right: area.right - 40, bottom: area.bottom - 40 } : null;
+      var box = libraryIsTest() ? libraryTestMenuBox() // 12-03 test = 패널 · 콘텐츠 모두 cascade + 런처 영역 안 20 (위 libraryTestMenuBox)
+        : area ? { left: area.left + 40, top: area.top + 40, right: area.right - 40, bottom: area.bottom - 40 } : null;
       this.gameMenu = {
         gameId: game.id, gameIds: floating ? floating.gameIds.slice() : multi ? this.selectedGameIds() : [game.id], multi: multi,
         source: floating ? 'floating' : null, hidden: !!hidden,
