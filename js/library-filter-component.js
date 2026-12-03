@@ -117,6 +117,9 @@ var LibraryFilterLayer = {
     this.onOtherOpen = function (e) { if (e.detail !== this) this.$emit('close'); }.bind(this);
     document.dispatchEvent(new CustomEvent('library-filter-open', { detail: this }));
     document.addEventListener('library-filter-open', this.onOtherOpen);
+    // 12-03 떠 있는 동안 바닥 페이지 스크롤바 숨김(css/library-filter.css html.filter-layer-open) — 하나 닫히고 다른 하나 열려도 꺼지지 않게 개수로
+    window.__filterLayerCount = (window.__filterLayerCount || 0) + 1;
+    document.documentElement.classList.add('filter-layer-open');
     this.place();
     this.onResize = this.place.bind(this);
     window.addEventListener('resize', this.onResize);
@@ -141,6 +144,8 @@ var LibraryFilterLayer = {
     window.removeEventListener('scroll', this.onResize, true);
     document.removeEventListener('keydown', this.onKeydown);
     document.removeEventListener('library-filter-open', this.onOtherOpen);
+    window.__filterLayerCount = Math.max(0, (window.__filterLayerCount || 1) - 1);
+    if (!window.__filterLayerCount) document.documentElement.classList.remove('filter-layer-open');
     document.removeEventListener('wheel', this.onWheel, { capture: true });
     document.removeEventListener('touchmove', this.onWheel, { capture: true });
   },

@@ -215,3 +215,9 @@
   -webkit-backdrop-filter: blur(2rem) saturate(1.8);
   backdrop-filter: blur(2rem) saturate(1.8);
 }
+
+/* 12-03 필터가 떠 있는 동안 바닥 페이지 스크롤바는 안 보인다 (사용자 "레벨이 높은 레이어팝업(필터)이 활성화돼 있으니 바닥 페이지 스크롤은 미노출").
+   필터가 열려 있으면 html에 filter-layer-open(js/library-filter-component.js) — 우측패널 · 사이드바 · 페이지(보유게임) 오버레이 스크롤바를 끔.
+   필터 안 목록 스크롤바(.library-filter__body)는 그대로 */
+html.filter-layer-open :is(.library-panel__scrollbar, .gnb-scrollbar, .page-scrollbar) { opacity: 0; pointer-events: none; }
+html.filter-layer-open :is(.library-panel__scrollbar, .gnb-scrollbar, .page-scrollbar) * { pointer-events: none; }
