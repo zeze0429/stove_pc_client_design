@@ -131,7 +131,7 @@ var GamePanel = {
     blurTheme: function (blur) { return this.glass ? null : typeof protoBlurTheme === 'function' ? protoBlurTheme(blur) : null; },
     // 12-03 설정 버튼 → 게임 메뉴 (사용자 "버튼을 셀렉티드 상태로, 4 간격 두고 위로"):
     //   폭 = 큰 버튼(설치 · PC방 무료 플레이) 폭 그대로(2차 사용자 "너비는 설치 버튼 사이즈로" — 직전 = 큰 버튼 왼쪽 끝 ~ 설정 버튼 오른쪽 끝), 오른쪽 끝 = 설정 버튼 오른쪽 끝(3차),
-    //   아래 끝 = 버튼 윗변 − 4. 다시 누르면 닫힘
+    //   아래 끝 = 버튼 윗변 − 8(4차, 직전 4). 다시 누르면 닫힘
     toggleGameMenu: function () {
       if (this.gameMenu) { this.closeGameMenu(); return; }
       var id = this.menuGameId;
@@ -154,7 +154,7 @@ var GamePanel = {
       this.$nextTick(function () {
         if (!this.gameMenu) return;
         var h = el.querySelector('.game-menu__face--front').getBoundingClientRect().height;
-        this.gameMenu.top = Math.round(Math.min(pr.top, br.top) - 4 - h);
+        this.gameMenu.top = Math.round(Math.min(pr.top, br.top) - 8 - h); // 4차(사용자 "간격 4 말고 8로") — 버튼 윗변과 메뉴 사이 8. 직전 = 4
         this.gameMenu.measuring = false;
       });
     },
