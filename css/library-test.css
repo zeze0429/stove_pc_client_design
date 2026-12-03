@@ -131,8 +131,10 @@
   /* 12-03 사용자 "크롬 우클릭 메뉴랑 좀 더 비슷하게" → 고른 항목 "바탕 비침"만: 크롬 캡처와 우리 캡처의 메뉴 안쪽(흰 글자 뺀) 밝기 · 채도 분포를 재서
      크롬 = 우리의 밝기 약 1.4배 · 명암 폭 약 1.9배 · 채도 약 1.3배 → 미리보기에서 값 바꿔 가며 같은 비율이 되는 조합:
      회색 바탕 50% → 20%, 뒤 화면 채도 1.8 → 1(그대로), 밝기 1.45배(--menu-glass-filter). 블러 20 그대로. 직전 = 50% · blur(2rem) saturate(1.8) */
-  --menu-glass-bg: color-mix(in srgb, var(--menu-glass-tint) 20%, transparent);
-  --menu-glass-filter: blur(2rem) brightness(1.45);
+  /* 12-03 2차(사용자 "회색을 조금 써야 하나" — 밝은 이미지(하늘) 위에서 1.45배 밝기로 거의 흰색 → 흰 글자 묻힘):
+     회색 20 → 30%, 밝기 1.45 → 1.35 — 어둡고 중간인 배경은 크롬 비율 근처(계산 68/106/178, 목표 75/116/180), 아주 밝은 배경은 덜 날아감. 직전 = 20% · 1.45 */
+  --menu-glass-bg: color-mix(in srgb, var(--menu-glass-tint) 30%, transparent);
+  --menu-glass-filter: blur(2rem) brightness(1.35);
   --menu-glass-tint: var(--stds-glob-color-gray750);
   --menu-glass-outer: var(--stds-glob-color-black-80); /* 6차: 크롬 실측(페이지 24 위 3~5) = 검정 ~80%. 직전 50 */
   --menu-glass-inner: var(--stds-glob-color-white-20); /* 1~4차 고른 안쪽 선 — 5차부터 아래 빛 테두리(hl)로 */
