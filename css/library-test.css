@@ -128,7 +128,11 @@
      번진 뒤 화면이 그대로 드러나 블러가 세 보였음 → 회색(다크 gray750 · 라이트 gray40) 65% → 50%. 블러 30 그대로
    · 모서리: 크롬 안쪽 선 곡선 반경 = 우리 8의 1.6배 → 12 = border-radius-xl. 직전 = 각 메뉴 원래 lg(8) */
 :root.library-test-page {
-  --menu-glass-bg: color-mix(in srgb, var(--menu-glass-tint) 50%, transparent);
+  /* 12-03 사용자 "크롬 우클릭 메뉴랑 좀 더 비슷하게" → 고른 항목 "바탕 비침"만: 크롬 캡처와 우리 캡처의 메뉴 안쪽(흰 글자 뺀) 밝기 · 채도 분포를 재서
+     크롬 = 우리의 밝기 약 1.4배 · 명암 폭 약 1.9배 · 채도 약 1.3배 → 미리보기에서 값 바꿔 가며 같은 비율이 되는 조합:
+     회색 바탕 50% → 20%, 뒤 화면 채도 1.8 → 1(그대로), 밝기 1.45배(--menu-glass-filter). 블러 20 그대로. 직전 = 50% · blur(2rem) saturate(1.8) */
+  --menu-glass-bg: color-mix(in srgb, var(--menu-glass-tint) 20%, transparent);
+  --menu-glass-filter: blur(2rem) brightness(1.45);
   --menu-glass-tint: var(--stds-glob-color-gray750);
   --menu-glass-outer: var(--stds-glob-color-black-80); /* 6차: 크롬 실측(페이지 24 위 3~5) = 검정 ~80%. 직전 50 */
   --menu-glass-inner: var(--stds-glob-color-white-20); /* 1~4차 고른 안쪽 선 — 5차부터 아래 빛 테두리(hl)로 */
@@ -162,8 +166,8 @@
   z-index: -1;
   border-radius: inherit;
   background: var(--menu-glass-bg);
-  -webkit-backdrop-filter: blur(2rem) saturate(1.8);
-  backdrop-filter: blur(2rem) saturate(1.8);
+  -webkit-backdrop-filter: var(--menu-glass-filter);
+  backdrop-filter: var(--menu-glass-filter);
   pointer-events: none;
 }
 /* 바깥 테두리 링 — 하단 패널 .game-panel__rim 값 그대로(방향마다 진하기: 왼쪽 끝 검정 25 · 오른쪽 끝 15 + 위 6 → 아래 10). 직전 = 바깥 검정 80% 링(box-shadow) */
@@ -270,8 +274,8 @@
    → 8차 이전처럼 면에 직접(회색 50% · blur 2rem · saturate 1.8). 하이라이트 층은 면 바탕을 밝히는 빛 띠로만 보임 */
 .library-test-page .game-menu.is-blur .game-menu__flip:is(.is-flipped, .mg-3d) .game-menu__face { /* 12-02 3D일 때(뒤집히는 중 · 2뎁스 뒷면)만 면 자체에 블러 — 평소엔 다른 메뉴처럼 ::before */
   background: var(--menu-glass-bg);
-  -webkit-backdrop-filter: blur(2rem) saturate(1.8);
-  backdrop-filter: blur(2rem) saturate(1.8);
+  -webkit-backdrop-filter: var(--menu-glass-filter);
+  backdrop-filter: var(--menu-glass-filter);
 }
 .library-test-page .game-menu.is-blur .game-menu__flip:is(.is-flipped, .mg-3d) .game-menu__face::before { content: none; }
 /* 12-02 카드에서 연 메뉴(2뎁스를 옆에 띄움 = 뒷면 없음)는 뒤집지 않으니 3D를 끔 — 3D 층이면 ::before 블러 · 하이라이트가 뒤 화면을 못 봄(사용자 "필터랑 같으면 되는데"). 원래 = preserve-3d · will-change transform */
