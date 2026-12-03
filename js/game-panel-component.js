@@ -95,6 +95,11 @@ var GamePanel = {
     glass: function () { return !!(this.p && this.p.glass); },
     glassMap: function () { return this.glassW ? gamePanelGlassMap(this.glassW, this.glassH) : ''; },
   },
+  created: function () {
+    // 12-03 테스트 게임(글라스 하단 패널)은 설정 메뉴도 글라스 메뉴(라이브러리 test와 같은 스타일 — css/menu-glass.css, js/menu-glass.js)
+    //   (사용자 "테스트 항목에서는 이것도 글라스 스타일로"): <html>.menu-glass-on + 메뉴 컨테이너 블러 켬, 테마는 앱 테마를 따름(라이브러리 test와 같이)
+    if (this.glass) { document.documentElement.classList.add('menu-glass-on'); this.menuBlur = true; }
+  },
   mounted: function () {
     var self = this;
     this._onDocDown = function (e) {
@@ -108,7 +113,7 @@ var GamePanel = {
     document.addEventListener('mousedown', this._onDocDown, true);
     document.addEventListener('keydown', this._onKey);
     window.addEventListener('resize', this._onResize);
-    if (typeof protoSettingsSubscribe === 'function') protoSettingsSubscribe(function (st) { self.menuBlur = st.containerBlur; });
+    if (typeof protoSettingsSubscribe === 'function') protoSettingsSubscribe(function (st) { if (!self.glass) self.menuBlur = st.containerBlur; });
     if (!this.glass || !this.$refs.panel || typeof ResizeObserver === 'undefined') return;
     this._ro = new ResizeObserver(function () {
       var el = self.$refs.panel; if (!el) return;
@@ -123,14 +128,20 @@ var GamePanel = {
     window.removeEventListener('resize', this._onResize);
   },
   methods: {
-    blurTheme: function (blur) { return typeof protoBlurTheme === 'function' ? protoBlurTheme(blur) : null; },
-    // 12-03 설정 버튼 → 게임 메뉴 (사용자 "버튼을 셀렉티드 상태로, 4 간격 두고 위로, 너비는 설치 버튼까지"):
-    //   폭 = 큰 버튼(설치 · PC방 무료 플레이) 왼쪽 끝 ~ 설정 버튼 오른쪽 끝, 아래 끝 = 버튼 윗변 − 4. 다시 누르면 닫힘
+    blurTheme: function (blur) { return this.glass ? null : typeof protoBlurTheme === 'function' ? protoBlurTheme(blur) : null; },
+    // 12-03 설정 버튼 → 게임 메뉴 (사용자 "버튼을 셀렉티드 상태로, 4 간격 두고 위로"):
+    //   폭 = 큰 버튼(설치 · PC방 무료 플레이) 폭 그대로(2차 사용자 "너비는 설치 버튼 사이즈로" — 직전 = 큰 버튼 왼쪽 끝 ~ 설정 버튼 오른쪽 끝),
+    //   아래 끝 = 버튼 윗변 − 4. 다시 누르면 닫힘
     toggleGameMenu: function () {
       if (this.gameMenu) { this.closeGameMenu(); return; }
       var id = this.menuGameId;
       if (!this.gameToggles[id]) this.gameToggles[id] = Object.assign({}, LIBRARY_GAME_TOGGLE_DEFAULT);
-      this.gameMenu = { gameId: id, left: 0, top: 0, width: 0, depth: 1, back: 'add', multi: false, cascade: false, measuring: true };
+      // 12-03 2차(사용자 "게임 상세에서는 플립 애니메이션 말고 1뎁스 2뎁스로") — 콘텐츠 카드 메뉴처럼 2뎁스를 옆에 띄움(cascade).
+      //   box = 콘텐츠 영역(.main) 안쪽 40 — 2뎁스가 오른쪽에 못 들어가면 1뎁스 왼쪽 4에 (라이브러리 openGameSub와 같은 규칙)
+      var main = document.querySelector('.app > .main');
+      var a = main ? main.getBoundingClientRect() : { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
+      this.gameMenu = { gameId: id, left: 0, top: 0, width: 0, depth: 1, back: 'add', multi: false, cascade: true, measuring: true,
+        box: { left: a.left + 40, top: a.top + 40, right: a.right - 40, bottom: a.bottom - 40 }, subLeft: 0, subTop: 0, subMeasuring: false };
       this.$nextTick(this.placeGameMenu);
     },
     placeGameMenu: function () {
@@ -139,7 +150,7 @@ var GamePanel = {
       var play = panel.querySelector('.game-panel__play') || btn;
       var pr = play.getBoundingClientRect(), br = btn.getBoundingClientRect();
       this.gameMenu.left = Math.round(pr.left);
-      this.gameMenu.width = Math.round(br.right - pr.left);
+      this.gameMenu.width = Math.round(pr.width);
       this.$nextTick(function () {
         if (!this.gameMenu) return;
         var h = el.querySelector('.game-menu__face--front').getBoundingClientRect().height;
@@ -147,12 +158,42 @@ var GamePanel = {
         this.gameMenu.measuring = false;
       });
     },
-    closeGameMenu: function () { this.gameMenu = null; },
+    closeGameMenu: function () { clearTimeout(this._subTimer); this.gameMenu = null; },
     flipBack: function () { if (this.gameMenu) this.gameMenu.depth = 1; },
-    onGameItemEnter: function () {}, // 옆에 띄우는 2뎁스(cascade)는 콘텐츠 카드 메뉴 전용 — 여기선 플립
-    onGameMenuItem: function (item) {
+    // 항목에 마우스를 올리면 2뎁스가 열리고 다른 항목으로 옮기면 닫힘 — 대각선으로 옮겨 갈 때 깜빡이지 않게 120ms 늦춤 (라이브러리 onGameItemEnter와 같음)
+    onGameItemEnter: function (e, item) {
+      if (!this.gameMenu) return;
+      clearTimeout(this._subTimer);
+      var el = e.currentTarget;
+      this._subTimer = setTimeout(function () {
+        if (!this.gameMenu) return;
+        if (item.sub) this.openGameSub(el, item.sub);
+        else if (this.gameMenu.depth === 2) this.flipBack();
+      }.bind(this), 120);
+    },
+    cancelSubTimer: function () { clearTimeout(this._subTimer); },
+    // 위치: 1뎁스 오른쪽 + 4, 위는 그 항목과 맞춤. 콘텐츠 영역 40 여백을 넘으면 왼쪽 + 4, 아래가 넘으면 그 안까지 올림 (라이브러리 openGameSub와 같음)
+    openGameSub: function (itemEl, sub) {
       var m = this.gameMenu;
-      if (item.sub) { m.back = item.sub; m.depth = 2; }
+      if (m.depth === 2 && m.back === sub) return;
+      m.back = sub; m.depth = 2; m.subMeasuring = true;
+      this.$nextTick(function () {
+        var subEl = this.$refs.gameSubEl;
+        if (!subEl || !this.gameMenu) return;
+        var face = itemEl.closest('.game-menu__face').getBoundingClientRect();
+        var ir = itemEl.getBoundingClientRect();
+        var w = subEl.offsetWidth, h = subEl.offsetHeight, box = m.box;
+        var left = face.right + 4;
+        if (left + w > box.right) left = face.left - 4 - w;
+        var top = Math.max(box.top, Math.min(ir.top, box.bottom - h));
+        m.subLeft = Math.round(left - m.left);
+        m.subTop = Math.round(top - m.top);
+        m.subMeasuring = false;
+      });
+    },
+    onGameMenuItem: function (item, e) {
+      var m = this.gameMenu;
+      if (item.sub) { clearTimeout(this._subTimer); this.openGameSub(e.currentTarget, item.sub); }
       else if (item.toggle) { var t = this.gameToggles[m.gameId]; t[item.toggle] = !t[item.toggle]; }
       else if (item.disabled) return;
       else if (item.fav) {
@@ -234,28 +275,26 @@ var GamePanel = {
     // 패널 안에 두면 패널 뒤 배경을 못 봄(패널 자체가 뒤 흐림을 가져서) → 패널 바깥 형제로 겹침 (css/game-panel.css .game-panel-edge)
     // 12-01 기존 게임 바에도 넣어 봤다가 사용자 "여기선 하이라이트 없앨게"로 뺌 — 글라스 패널만. 바 시험(.game-panel-edge--bar, 위 선 한 줄 · 밝기 1.4)은 git 이력
     '<div v-if="p && glass" class="game-panel-edge" aria-hidden="true"></div>' +
-    // 12-03 설정 버튼 메뉴 — 라이브러리 패널 게임 메뉴(js/library-panel-component.js)와 같은 마크업 · 클래스(css/library-panel.css), 2뎁스는 플립.
+    // 12-03 설정 버튼 메뉴 — 라이브러리 게임 메뉴(js/library-panel-component.js)와 같은 마크업 · 클래스(css/game-menu.css), 2뎁스는 옆에 띄움(카드 메뉴와 같은 cascade).
     //   패널(글라스는 backdrop-filter라 fixed 기준이 됨) 밖 형제로 둠. 위치 · 폭은 placeGameMenu
     '<div v-if="gameMenu" ref="gameMenuEl" class="game-menu game-menu--panel" :class="{ \'is-measuring\': gameMenu.measuring, \'is-blur\': menuBlur }" :data-theme="blurTheme(menuBlur)" ' +
       ':style="{ left: gameMenu.left + \'px\', top: gameMenu.top + \'px\', width: gameMenu.width + \'px\' }" @contextmenu.prevent data-context-menu data-name="컨텍스트메뉴">' +
-      '<div class="game-menu__flip" :class="{ \'is-flipped\': gameMenu.depth === 2 }">' +
-        '<div class="game-menu__face game-menu__face--front" role="menu" :aria-hidden="gameMenu.depth === 2">' +
+      '<div class="game-menu__flip">' +
+        '<div class="game-menu__face game-menu__face--front" role="menu">' +
           '<button v-for="item in gameMenuItems" :key="item.label" class="game-menu__item stds-btn3 fw-medium" ' +
-            ':class="{ \'has-sub\': item.sub, \'has-toggle\': item.toggle }" type="button" role="menuitem" :disabled="item.disabled" @click="onGameMenuItem(item)" data-name="menu">' +
+            ':class="{ \'has-sub\': item.sub, \'has-toggle\': item.toggle, \'is-open\': gameMenu.depth === 2 && gameMenu.back === item.sub }" type="button" role="menuitem" :disabled="item.disabled" ' +
+            '@click="onGameMenuItem(item, $event)" @mouseenter="onGameItemEnter($event, item)" data-name="menu">' +
             '<span class="game-menu__label">{{ item.label }}</span>' +
             '<span v-if="item.sub" class="game-menu__icon" aria-hidden="true"><i class="ic-v2-control-arrow-right-line"></i></span>' +
             '<span v-if="item.toggle" class="game-menu__toggle" :class="{ \'is-on\': gameToggles[gameMenu.gameId][item.toggle] && !item.disabled }" ' +
               'role="switch" :aria-checked="String(gameToggles[gameMenu.gameId][item.toggle])" data-name="Toggle"></span>' +
           '</button>' +
         '</div>' +
-        '<div class="game-menu__face game-menu__face--back" role="menu" :aria-hidden="gameMenu.depth === 1">' +
-          '<button class="game-menu__head stds-btn3 fw-medium" type="button" @click="flipBack" data-name="menu">' +
-            '<span class="game-menu__icon game-menu__back" aria-hidden="true"><i class="ic-v2-control-arrow-left-line"></i></span>' +
-            '<span class="game-menu__label">{{ gameMenu.back === \'add\' ? \'그룹에 추가\' : \'그룹에서 제거\' }}</span>' +
-          '</button>' +
-          '<div class="game-menu__div" aria-hidden="true"></div>' +
-          GAME_MENU_SUB_TPL +
-        '</div>' +
+      '</div>' +
+      // 옆에 띄운 2뎁스(cascade) — 머리(←) · 구분선 없이 내용만 (라이브러리 카드 메뉴와 같음)
+      '<div v-if="gameMenu.depth === 2" ref="gameSubEl" class="game-menu__face game-menu__sub" role="menu" ' +
+        ':class="{ \'is-measuring\': gameMenu.subMeasuring }" :style="{ left: gameMenu.subLeft + \'px\', top: gameMenu.subTop + \'px\' }" @mouseenter="cancelSubTimer">' +
+        GAME_MENU_SUB_TPL +
       '</div>' +
     '</div>',
 };

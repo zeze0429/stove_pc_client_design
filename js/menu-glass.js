@@ -1,9 +1,10 @@
 /**
- * 메뉴용 글라스 — 가장자리 하이라이트 층 (12-02, 라이브러리 test 전용 — library-test.html에서만 로드)
+ * 메뉴용 글라스 — 가장자리 하이라이트 층 (12-02 라이브러리 test, 12-03부터 게임 상세 테스트 게임 설정 메뉴도 — library-test.html · game-detail.html에서 로드,
+ *   스타일은 <html>.menu-glass-on일 때만 css/menu-glass.css가 입힘)
  * -------------------------------------------------------------
  * 12-02 8차(사용자 "부자연스러워, 글라스 하단 패널처럼 자연스러운 걸 원해"):
  *   1~7차는 SVG 필터(backdrop-filter: url(#…)) 하나에 블러 · 굴절 · 색 하이라이트를 다 넣었는데, 가장자리에 무지개빛 번짐이 생겨 부자연스러웠음.
- *   → 하단 글라스 패널 구조 그대로: 바탕 · 블러는 메뉴의 ::before(css/library-test.css), 하이라이트는 별도 얇은 층(.glass-edge,
+ *   → 하단 글라스 패널 구조 그대로: 바탕 · 블러는 메뉴의 ::before(css/menu-glass.css), 하이라이트는 별도 얇은 층(.glass-edge,
  *     css/game-panel.css .game-panel-edge와 같은 값 — 뒤 화면을 밝기 1.8 · 채도 250%로, 위 · 아래 4px 띠 · 모서리 곡선까지 0).
  *   이 파일은 그 하이라이트 층(<span class="glass-edge">)을 메뉴가 뜰 때마다 안에 넣기만 한다(메뉴 컴포넌트 템플릿은 그대로 두려고).
  *   굴절 필터 코드(1~7차)는 git 이력.
@@ -30,7 +31,7 @@
   }
 
   // 12-02 필터 목록 스크롤 끝 페이드(사용자 "뚝 끊기게 말고 그라디언트로"): 아래에 더 있으면 .mg-more(아래 끝 페이드),
-  //   위로 스크롤돼 있으면 .mg-scrolled(위 끝 페이드) — css/library-test.css
+  //   위로 스크롤돼 있으면 .mg-scrolled(위 끝 페이드) — css/menu-glass.css
   function watchScroll(body) {
     if (body.__mgScroll) return;
     var upd = function () {

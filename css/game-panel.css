@@ -388,7 +388,6 @@
 
 /* 12-03 설정 버튼 메뉴 (js/game-panel-component.js — 라이브러리 게임 우클릭 메뉴와 같은 항목 · 모양, css/game-menu.css):
    사용자 "설정 버튼 클릭할 때도 뜸 — 버튼을 셀렉티드 상태로, 4 간격 두고 위로, 너비는 설치 버튼까지".
-   폭 = 큰 버튼 왼쪽 끝 ~ 설정 버튼 오른쪽 끝(.game-menu 인라인 width), 1뎁스 면은 그 폭을 채움(원래 내용만큼 176~240).
-   2뎁스(그룹에 추가) 뒷면은 아래에 붙임 — 메뉴가 버튼 위 4에 바닥을 맞춰 뜨니, 뒷면이 짧아도 버튼과의 간격 4 유지(원래는 위에 붙음) */
+   폭 = 큰 버튼(설치) 폭(.game-menu 인라인 width — 2차 "너비는 설치 버튼 사이즈로", 직전 = 설치 왼쪽 ~ 설정 오른쪽), 1뎁스 면은 그 폭을 채움(원래 내용만큼 176~240).
+   2뎁스(그룹에 추가)는 플립 대신 옆에 띄움(2차 "게임 상세에서는 플립 말고 1뎁스 2뎁스로") — 위치는 JS(openGameSub), 직전 = 뒷면 플립(뒷면 bottom 0) */
 .game-menu--panel .game-menu__face--front { width: 100%; min-width: 0; max-width: none; }
-.game-menu--panel .game-menu__face--back { top: auto; bottom: 0; }
