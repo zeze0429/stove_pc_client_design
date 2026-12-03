@@ -367,3 +367,13 @@
 /* 12-03 2차(사용자 "모션 좀 더 부드럽게"): 0.3초 · cubic-bezier(0.22,1,0.36,1)(처음에 확 튀어나옴) → 0.45초 · 완만한 감속(easeOutCubic) */
 .library-test-page .library-card__thumb { transition: transform 0.45s cubic-bezier(0.33, 1, 0.68, 1); }
 .library-test-page .library-card__thumb:hover { transform: scale(1.03); }
+
+/* 12-03 글라스 메뉴 토글 (사용자 "토글 블랙 · 화이트 투명도로, 비활성은 기본 상태값을 50%로"):
+   꺼짐 트랙 = 다크 흰 40% / 라이트 검정 40% (원래 neutral-variant-1 — 다크 gray600 #666 = 흰 40%, 라이트 gray700 #4c4c4c; 다른 회색처럼 같은 숫자)
+   켜짐 = brand-primary 그대로, 손잡이 흰색 그대로.
+   비활성 = 꺼짐 기본 모양(트랙 투명 회색 + 흰 손잡이) 전체 opacity 0.5. 직전 = disabled-variant-2 트랙 + disabled-variant-4 손잡이 */
+.library-test-page .game-menu.is-blur .game-menu__toggle { background: var(--stds-glob-color-white-40); }
+:root.library-test-page[data-theme="light"] .game-menu.is-blur .game-menu__toggle { background: var(--stds-glob-color-black-40); }
+:root.library-test-page .game-menu.is-blur .game-menu__toggle.is-on { background: var(--stds-sem-color-brand-primary); }
+.library-test-page .game-menu.is-blur .game-menu__item:disabled .game-menu__toggle { opacity: 0.5; }
+.library-test-page .game-menu.is-blur .game-menu__item:disabled .game-menu__toggle::after { background: var(--stds-glob-color-white); }
