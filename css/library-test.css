@@ -11,7 +11,7 @@
    내용 p-16: 뱃지(mb-4) · 이름 text2 bold 흰 · 장르 text4 흰 70% · 플레이(아이콘 16 + 3 + text4 흰 70%) 사이 2.
    호버: 버튼 줄 grid-rows 0fr → 1fr + 위 4, 150ms cubic-bezier(.4,0,.2,1) — 웹은 추천 · 후기 · 공개 버튼(흰 25% 원 32), 여긴 런처 실행 버튼(시스템 버튼 그대로).
    런처 규칙은 유지: 안쪽 테두리(__border) · 선택 체크 · 드래그. 개수(100) · 데이터는 그대로 */
-.library-test-page .library-grid { gap: 1.6rem; }
+.library-test-page .library-grid { gap: 2rem; } /* 12-03 사용자 "빠른 실행이랑 보유게임 간격 맞춰" → 둘 다 20(빠른 실행 카드 간격). 가로 · 세로 같게. 직전 = 1.6rem(웹 16) */
 .library-test-page .library-card__thumb {
   aspect-ratio: 4 / 5;
   border-radius: var(--stds-glob-border-radius-3xl);
