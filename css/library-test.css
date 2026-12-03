@@ -383,7 +383,9 @@
    - 패널 칸 = 패널 280 + 오른쪽 여백 40 → --client-panel-w 32rem (콘텐츠 · 하단 플로팅 · 토스트 · 스크롤바가 이 값을 따라 같이 줄어듦)
    - 위 여백 40은 유틸리티 바(48, 창 위 전체를 덮음) 아래부터 잼 — 공지 띠 밀림(--client-notice-push)도 그대로
    - 패널 안 위 여백(4.8rem = 바 자리)은 바 아래로 내려왔으니 0. 패널 모양(색 · 모서리)은 그대로 */
-:root.library-test-page { --client-panel-w: 32rem; }
+/* 12-03 2차(사용자 "유틸 구분자에 맞춰서 너비 조정"): 패널 왼쪽 끝 = 유틸리티 바 첫 구분선(PC방 혜택 | 스토브챗) 왼쪽 끝 — 창 오른쪽 끝에서 302
+   (구분선 오른쪽 계정 · 창 버튼 묶음은 폭 고정이라 창 크기와 상관없이 302) → 패널 칸 302 = 패널 262 + 오른쪽 여백 40. 직전 = 32rem(패널 280) */
+:root.library-test-page { --client-panel-w: 30.2rem; }
 .library-test-page .app--panel-always .client-panel {
   margin: calc(4.8rem + var(--client-notice-push) + 4rem) 4rem 4rem 0;
   padding-top: 0;
