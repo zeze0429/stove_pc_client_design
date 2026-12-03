@@ -11,7 +11,7 @@
   flex-direction: column;
   gap: 1.2rem;
   box-sizing: border-box;
-  padding: 0 1.6rem 0.8rem; /* 12-03 아래 16 → 8(사용자 "스크롤바 우측 여백 8이니 하단도 8로") — 빠진 8은 목록 아래 패딩(.library-filter__body)으로 옮겨 끝까지 내렸을 때 마지막 줄 아래는 그대로 16 */
+  padding: 0 1.6rem 1.2rem; /* 12-03 아래 16 → 8(사용자 "스크롤바 우측 여백 8이니 하단도 8로") → 12(사용자 "8은 붙는 느낌, 12로") — 빠진 4는 목록 아래 패딩(.library-filter__body)으로 옮겨 끝까지 내렸을 때 마지막 줄 아래는 그대로 16 */
   overflow: hidden; /* 헤더는 고정, 아래 목록(.library-filter__body)만 스크롤 */
   border: 1px solid var(--stds-sem-color-inverse-variant-1);
   border-radius: var(--stds-glob-border-radius-lg);
@@ -89,7 +89,7 @@
      목록 오른쪽을 패딩 16 중 8만큼 넓히고(마진 -8) 썸 4 + 4를 비워 내용 폭은 그대로 */
   margin-right: -0.8rem;
   padding-right: 0.4rem;
-  padding-bottom: 0.8rem; /* 12-03 레이어 아래 패딩에서 옮김 — 스크롤 영역(스크롤바 · 끝 페이드)이 레이어 바닥 8까지 내려옴 */
+  padding-bottom: 0.4rem; /* 12-03 레이어 아래 패딩에서 옮김 — 스크롤 영역(스크롤바 · 끝 페이드)이 레이어 바닥 12까지 내려옴 (직전 8 · 0.8rem) */
 }
 .library-filter__body > * { flex: 0 0 auto; }
 .library-filter__body::-webkit-scrollbar { width: 0.4rem; }

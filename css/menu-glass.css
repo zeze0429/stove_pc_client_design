@@ -243,17 +243,20 @@
 /* 12-02 필터 목록 스크롤 끝 — 뚝 잘리지 않고 그라데이션으로 사라짐 (사용자 "뚝 끊기게 말고 그라디언트로").
    아래에 더 있을 때만 아래 끝 1.6rem 페이드(.mg-more), 위로 스크롤돼 있으면 위 끝도(.mg-scrolled) — 클래스는 js/menu-glass.js.
    끝까지 내리면 마지막 줄은 페이드 없이 또렷. 12-03 2.4rem → 1.6rem(사용자 "그라디언트 길이 좀만 줄여, 너무 가려짐"). 그 전 = 페이드 없음(스크롤 영역 끝에서 잘림) */
-.menu-glass-on .library-filter.is-blur .library-filter__body.mg-more {
-  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 1.6rem), transparent);
-  mask-image: linear-gradient(180deg, #000 calc(100% - 1.6rem), transparent);
-}
-.menu-glass-on .library-filter.is-blur .library-filter__body.mg-scrolled {
-  -webkit-mask-image: linear-gradient(180deg, transparent, #000 1.6rem);
-  mask-image: linear-gradient(180deg, transparent, #000 1.6rem);
-}
-.menu-glass-on .library-filter.is-blur .library-filter__body.mg-more.mg-scrolled {
-  -webkit-mask-image: linear-gradient(180deg, transparent, #000 1.6rem, #000 calc(100% - 1.6rem), transparent);
-  mask-image: linear-gradient(180deg, transparent, #000 1.6rem, #000 calc(100% - 1.6rem), transparent);
+/* 12-03 페이드는 목록 내용에만 — 오른쪽 스크롤바 줄(0.4rem)은 마스크 밖(항상 또렷) (사용자 "그라디언트에 가려질 때가 있고 아닐 때가 있어, 가려지면 안 돼").
+   직전 = 몸통 전체에 마스크 → 썸이 아래 끝에 가까우면 같이 흐려짐 */
+.menu-glass-on .library-filter.is-blur .library-filter__body.mg-more { --mg-fade: linear-gradient(180deg, #000 calc(100% - 1.6rem), transparent); }
+.menu-glass-on .library-filter.is-blur .library-filter__body.mg-scrolled { --mg-fade: linear-gradient(180deg, transparent, #000 1.6rem); }
+.menu-glass-on .library-filter.is-blur .library-filter__body.mg-more.mg-scrolled { --mg-fade: linear-gradient(180deg, transparent, #000 1.6rem, #000 calc(100% - 1.6rem), transparent); }
+.menu-glass-on .library-filter.is-blur .library-filter__body:is(.mg-more, .mg-scrolled) {
+  -webkit-mask-image: var(--mg-fade), linear-gradient(#000, #000);
+  mask-image: var(--mg-fade), linear-gradient(#000, #000);
+  -webkit-mask-size: calc(100% - 0.4rem) 100%, 0.4rem 100%;
+  mask-size: calc(100% - 0.4rem) 100%, 0.4rem 100%;
+  -webkit-mask-position: 0 0, 100% 0;
+  mask-position: 0 0, 100% 0;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
 }
 
 /* 12-03 글라스 메뉴 토글 (사용자 "토글 블랙 · 화이트 투명도로, 비활성은 기본 상태값을 50%로"):
