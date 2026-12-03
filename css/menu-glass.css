@@ -212,6 +212,8 @@
    아래 4는 메뉴 위아래 여백(padding-block 0.4rem)이 이미 줌. 그룹 없을 때 160 고정 가운데 → 폭 가득.
    직전 = 좌우 calc(0.8rem − 1px) · 그룹 없음 16rem · 모서리 md(4) */
 .menu-glass-on .game-menu.is-blur .game-menu__create-wrap { padding-inline: 0.4rem; }
+/* 12-03 그룹이 있을 때 목록 ↔ 그룹 만들기 버튼 사이 8 → 4 (사용자 "여기 간격도 4로" — 메뉴 안쪽 여백 4와 같게). 그룹 없을 때(is-empty)는 원래대로 0 */
+.menu-glass-on .game-menu.is-blur .game-menu__create-wrap:not(.is-empty) { padding-top: 0.4rem; }
 .menu-glass-on .game-menu.is-blur .game-menu__create-wrap.is-empty .game-menu__create { width: 100%; }
 .menu-glass-on .game-menu.is-blur .game-menu__create { border-radius: calc(var(--stds-glob-border-radius-xl) - 1px - 0.4rem); }
 
