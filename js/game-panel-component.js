@@ -130,7 +130,7 @@ var GamePanel = {
   methods: {
     blurTheme: function (blur) { return this.glass ? null : typeof protoBlurTheme === 'function' ? protoBlurTheme(blur) : null; },
     // 12-03 설정 버튼 → 게임 메뉴 (사용자 "버튼을 셀렉티드 상태로, 4 간격 두고 위로"):
-    //   폭 = 큰 버튼(설치 · PC방 무료 플레이) 폭 그대로(2차 사용자 "너비는 설치 버튼 사이즈로" — 직전 = 큰 버튼 왼쪽 끝 ~ 설정 버튼 오른쪽 끝),
+    //   폭 = 큰 버튼(설치 · PC방 무료 플레이) 폭 그대로(2차 사용자 "너비는 설치 버튼 사이즈로" — 직전 = 큰 버튼 왼쪽 끝 ~ 설정 버튼 오른쪽 끝), 오른쪽 끝 = 설정 버튼 오른쪽 끝(3차),
     //   아래 끝 = 버튼 윗변 − 4. 다시 누르면 닫힘
     toggleGameMenu: function () {
       if (this.gameMenu) { this.closeGameMenu(); return; }
@@ -149,8 +149,8 @@ var GamePanel = {
       if (!el || !btn || !panel || !this.gameMenu) return;
       var play = panel.querySelector('.game-panel__play') || btn;
       var pr = play.getBoundingClientRect(), br = btn.getBoundingClientRect();
-      this.gameMenu.left = Math.round(pr.left);
       this.gameMenu.width = Math.round(pr.width);
+      this.gameMenu.left = Math.round(br.right - pr.width); // 3차(사용자 "정렬은 설정에 붙어야지") — 오른쪽 끝 = 설정 버튼 오른쪽 끝. 직전 = 설치 왼쪽 끝에 맞춤
       this.$nextTick(function () {
         if (!this.gameMenu) return;
         var h = el.querySelector('.game-menu__face--front').getBoundingClientRect().height;
