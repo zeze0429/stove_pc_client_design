@@ -17,8 +17,12 @@ var LIBRARY_QUICK_COUNT = 20;
 // 접힌 카드 120 · 펼친 카드 기본 260 · 간격 20 → 기본형이 하나 더 들어갈 때마다 한 장씩 늘어난다(680 4장 · 1020 6장 · 1300 8장).
 // 남는 폭은 펼친(activated) 카드만 채우고 접힌 카드는 120 고정.
 var LIBRARY_QUICK_CARD = 120, LIBRARY_QUICK_CARD_OPEN = 260, LIBRARY_QUICK_GAP = 20;
-function libraryQuickPerPage(width) {
-  return Math.max(1, 1 + Math.floor((width - LIBRARY_QUICK_CARD_OPEN + 0.5) / (LIBRARY_QUICK_CARD + LIBRARY_QUICK_GAP)));
+// 12-03 라이브러리 test만(사용자 "기본 항목 2개 → 3개로, 확장을 좀 줄여"): 펼친 카드 최소 폭 260 → 236(Figma 펼친 카드 min-w 236, css .library-quick__body 주석)
+//   → 1280 창(빠른 실행 폭 ≈658)에서 접힌 카드 2 → 3장. 보유게임 단 수는 원래 장수(quickPerBase) 기준 그대로
+var LIBRARY_TEST_QUICK_CARD_OPEN = 236;
+function libraryQuickPerPage(width, open) {
+  open = open || LIBRARY_QUICK_CARD_OPEN;
+  return Math.max(1, 1 + Math.floor((width - open + 0.5) / (LIBRARY_QUICK_CARD + LIBRARY_QUICK_GAP)));
 }
 
 // 빠른 실행 게임 광고 (Figma 2026_웹전환 11856:623971) — 두 번째 자리에 끼워 넣는 카드.
@@ -401,6 +405,7 @@ var LibraryMain = {
       quickPage: 0,
       quickActive: 0, // 넓게 펼쳐진 카드 — 마우스를 올린 카드, 없으면 지금 페이지 첫 카드
       quickPer: 4, // 한 페이지 카드 수 — 빠른 실행 폭에 맞춰 (libraryQuickPerPage)
+      quickPerBase: 4, // 원래 기준(펼침 최소 260) 장수 — test는 장수가 달라도 보유게임 단 수는 이 값으로
       quickOpen: 260, // 꽉 찬 페이지의 펼친 카드 폭(px) — 남는 폭을 채운 값
       view: 'grid',
       query: '', // 검색 필드에 친 글자 — 엔터 · 검색 버튼을 누르면 queries에 올린다(글자는 남김)
@@ -542,7 +547,8 @@ var LibraryMain = {
     quickStep: function () { return this.quickPer; },
     // 보유게임 단 수 — 빠른 실행 장수와 짝 (Figma 12300:6658 4장 5단 · 6장 6단 · 8장 7단, 사용자 11-17 "빠른 실행과 같이")
     ownedCols: function () {
-      var n = this.quickPer >= 8 ? 7 : this.quickPer >= 6 ? 6 : 5;
+      var q = this.libTest ? this.quickPerBase : this.quickPer;
+      var n = q >= 8 ? 7 : q >= 6 ? 6 : 5;
       return this.libTest ? n - 1 : n; // 12-02 test: 카드 안에 정보가 들어가 5열은 빠듯 → 최소 창 4열부터(사용자) — 4 · 5 · 6
     },
     quickPages: function () { return Math.ceil(this.quickCards.length / this.quickPer); },
@@ -644,8 +650,11 @@ var LibraryMain = {
       var cs = getComputedStyle(root);
       var w = root.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
       var per = libraryQuickPerPage(w);
+      this.quickPerBase = per;
+      var open = LIBRARY_QUICK_CARD_OPEN;
+      if (this.libTest) { open = LIBRARY_TEST_QUICK_CARD_OPEN; per = libraryQuickPerPage(w, open); }
       // 펼친 카드의 최종 폭 — 접힌 카드(120 + 간격 20)를 뺀 나머지. 이 값으로만 커지고 줄어 합이 항상 맞는다
-      this.quickOpen = Math.max(LIBRARY_QUICK_CARD_OPEN, Math.floor(w - (per - 1) * (LIBRARY_QUICK_CARD + LIBRARY_QUICK_GAP)));
+      this.quickOpen = Math.max(open, Math.floor(w - (per - 1) * (LIBRARY_QUICK_CARD + LIBRARY_QUICK_GAP)));
       if (per === this.quickPer) return;
       this.quickPer = per;
       this.quickPage = Math.floor(this.quickActive / per);

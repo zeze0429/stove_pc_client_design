@@ -390,3 +390,10 @@
   margin: calc(4.8rem + var(--client-notice-push) + 4rem) 4rem 4rem 0;
   padding-top: 0;
 }
+
+/* 12-03 빠른 실행 펼친 카드 최소 폭 260 → 236 (사용자 "기본 2개 → 3개로, 확장 좀 줄여" — js/library-component.js LIBRARY_TEST_QUICK_CARD_OPEN).
+   꽉 찬 페이지는 JS가 남는 폭(--quick-open)을 주고, 덜 찬 페이지(마지막 페이지 등)도 같은 최소 폭으로. 직전 = 26rem */
+.library-test-page .library-quick__card.is-active { flex-basis: 23.6rem; }
+.library-test-page .library-quick__body { width: 23.6rem; }
+.library-test-page .library-quick__page.is-full > .library-quick__card.is-active { flex-basis: var(--quick-open, 23.6rem); }
+.library-test-page .library-quick__page.is-full .library-quick__body { width: var(--quick-open, 23.6rem); }
