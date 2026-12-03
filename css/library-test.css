@@ -134,8 +134,9 @@
   /* 12-03 2차(사용자 "회색을 조금 써야 하나" — 밝은 이미지(하늘) 위에서 1.45배 밝기로 거의 흰색 → 흰 글자 묻힘):
      회색 20 → 30%, 밝기 1.45 → 1.35 — 어둡고 중간인 배경은 크롬 비율 근처(계산 68/106/178, 목표 75/116/180), 아주 밝은 배경은 덜 날아감. 직전 = 20% · 1.45 */
   /* 12-03 3차(사용자 "회색 좀 더 올려줘"): 30 → 40%. 밝기 1.35 그대로 */
-  --menu-glass-bg: color-mix(in srgb, var(--menu-glass-tint) 40%, transparent);
-  --menu-glass-filter: blur(2rem) brightness(1.35);
+  /* 12-03 4차(사용자 "회색 바탕 50%, 채도 1.8배 유지, 뒤 화면 밝기만 추가"): 기존값(50% · blur 2rem · saturate 1.8)에 brightness 1.35만 더함. 직전 = 40% · blur · brightness 1.35 */
+  --menu-glass-bg: color-mix(in srgb, var(--menu-glass-tint) 50%, transparent);
+  --menu-glass-filter: blur(2rem) saturate(1.8) brightness(1.35);
   --menu-glass-tint: var(--stds-glob-color-gray750);
   --menu-glass-outer: var(--stds-glob-color-black-80); /* 6차: 크롬 실측(페이지 24 위 3~5) = 검정 ~80%. 직전 50 */
   --menu-glass-inner: var(--stds-glob-color-white-20); /* 1~4차 고른 안쪽 선 — 5차부터 아래 빛 테두리(hl)로 */
