@@ -332,6 +332,7 @@ GAME_DETAIL_DATA['rodnine-test'] = Object.assign({}, GAME_DETAIL_DATA.rodnine, G
   // 11-27 테마 색 = 영상에서 자동 추출(사용자 "컬러 추출해줘"): 화면에 보이는 영역 아래 20% 띠 평균을 영상 전체(1초 간격 24장)로 낸 값 #5A433A(밝기 29%)
   //   → 밝기 한도 20~28%로 보정 = #574138. 원본(rodnine) 값 #263447 상속으로 돌리려면 이 줄 삭제
   backgroundGradient: '#574138',
+  panelAction: 'play', // 12-03 하단 패널 큰 버튼 = 플레이(설치된 게임) (사용자 "로드나인은 플레이로 변경"). 원복 = 이 줄 삭제(설치)
 });
 
 // 사이드바 항목 id(즐겨찾기는 'fav-lostark' 같은 별도 id) → 게임 카탈로그 id
