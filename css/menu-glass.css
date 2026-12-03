@@ -147,6 +147,9 @@
   --stds-sem-color-on-surface-elevation-4: var(--stds-glob-color-white-40);  /* 원래 gray500 #7f7f7f (=흰 44%) — 섹션 라벨 · 초기화 */
   --stds-sem-color-border: var(--stds-glob-color-white-30);                  /* 원래 gray650 #595959 (=흰 28%) — 체크박스 선 */
   --stds-sem-color-neutral-variant-3: var(--stds-glob-color-white-8);        /* 원래 gray840 #292929 (=흰 7%) — 체크박스 바탕 */
+  /* 12-03 사용자 "호버 · 프레스 값이 약한 것 같아 한 단계씩 올릴게": 흰 4 → 6 · 10 → 15 (투명도 토큰 한 칸씩). 직전 = 시멘틱 기본(white-4 · white-10) */
+  --stds-sem-color-interaction-hover: var(--stds-glob-color-white-6);
+  --stds-sem-color-interaction-pressed: var(--stds-glob-color-white-15);
   --stds-sem-color-disabled-variant-1: var(--stds-glob-color-white-40);      /* 원래 gray500 */
   --stds-sem-color-disabled-variant-2: var(--stds-glob-color-white-30);      /* 원래 gray600 #666 (=흰 33.5%) */
   --stds-sem-color-disabled-variant-3: var(--stds-glob-color-white-15);      /* 원래 gray750 #404040 (=흰 17%) */
@@ -161,6 +164,8 @@
   --stds-sem-color-on-surface-elevation-4: var(--stds-glob-color-black-40);
   --stds-sem-color-border: var(--stds-glob-color-black-30);                  /* 체크박스 선 */
   --stds-sem-color-neutral-variant-3: var(--stds-glob-color-black-8);        /* 체크박스 바탕 */
+  --stds-sem-color-interaction-hover: var(--stds-glob-color-black-6);        /* 12-03 라이트도 한 칸씩: 검정 4 → 6 · 10 → 15 */
+  --stds-sem-color-interaction-pressed: var(--stds-glob-color-black-15);
   --stds-sem-color-disabled-variant-1: var(--stds-glob-color-black-40);
   --stds-sem-color-disabled-variant-2: var(--stds-glob-color-black-30);
   --stds-sem-color-disabled-variant-3: var(--stds-glob-color-black-15);
