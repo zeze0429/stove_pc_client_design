@@ -124,6 +124,9 @@ var LibraryFilterLayer = {
     this.onResize = this.place.bind(this);
     window.addEventListener('resize', this.onResize);
     window.addEventListener('scroll', this.onResize, true); // 보유게임 영역이 스크롤되면 레이어 위치가 바뀐다
+    // 12-03 런처 영역(.app) 크기가 바뀌면(PR 영역 끄기 · 켜기 등) 바닥 여백 기준이 달라지니 다시 계산 (사용자 "PR 영역 꺼지면 필터도 길어져야 돼")
+    var app = this.anchor && this.anchor() && this.anchor().closest('.app');
+    if (app && typeof ResizeObserver === 'function') { this.appObserver = new ResizeObserver(this.onResize); this.appObserver.observe(app); }
     // Esc — 정렬 드롭다운이 열려 있으면 그것만, 아니면 레이어를 닫는다
     this.onKeydown = function (e) {
       if (e.key !== 'Escape') return;
@@ -142,6 +145,7 @@ var LibraryFilterLayer = {
   beforeUnmount: function () {
     window.removeEventListener('resize', this.onResize);
     window.removeEventListener('scroll', this.onResize, true);
+    if (this.appObserver) this.appObserver.disconnect();
     document.removeEventListener('keydown', this.onKeydown);
     document.removeEventListener('library-filter-open', this.onOtherOpen);
     window.__filterLayerCount = Math.max(0, (window.__filterLayerCount || 1) - 1);
