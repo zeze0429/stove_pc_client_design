@@ -64,14 +64,51 @@ function gamePanelInfo(id) {
 
 var GamePanel = {
   props: { gameId: { type: String, default: '' } },
-  data: function () { return { tipOpen: true, glassW: 0, glassH: 0 }; },
+  data: function () {
+    return {
+      tipOpen: true, glassW: 0, glassH: 0,
+      // 12-03 설정 버튼 메뉴 — 라이브러리 게임 우클릭 메뉴와 같은 항목 · 규칙(js/game-menu-data.js, 사용자 "룰은 같은데 설정 버튼 클릭할 때도 뜸")
+      gameMenu: null, // { gameId, left, top, width, depth, back, measuring }
+      gameToggles: {}, // 게임 id → { autoUpdate, cloud }
+      menuBlur: typeof protoSettingsRead === 'function' ? protoSettingsRead().containerBlur : false, // 보기 옵션 "컨테이너 블러" — 라이브러리 메뉴와 같이
+    };
+  },
   computed: {
     p: function () { return gamePanelInfo(this.gameId); },
+    menuGameId: function () { return typeof gameDetailKey === 'function' ? gameDetailKey(this.gameId) : this.gameId; },
+    // 그룹 — 라이브러리 화면에서만 있는 데이터(LIBRARY_STORE). 게임 상세에선 없음 → 2뎁스는 "그룹 없음" 상태
+    groups: function () { return typeof LIBRARY_STORE !== 'undefined' ? LIBRARY_STORE.groups : []; },
+    canCreate: function () { return true; },
+    // 1뎁스 — 라이브러리 gameMenuItems와 같은 규칙: 즐겨찾기면 "즐겨찾기에서 제거", 그룹에 없으면 "그룹에서 제거" 뺌,
+    //   설치 전(패널 버튼이 설치 · PC방 무료 플레이)이면 play 항목 비활성
+    gameMenuItems: function () {
+      var id = this.menuGameId;
+      var isFav = typeof gnbIsFavorite === 'function' && gnbIsFavorite(id);
+      var notInstalled = true; // 패널 큰 버튼이 항상 설치(또는 PC방 무료 플레이) — 설치 전 게임
+      var inGroup = this.groups.some(function (g) { return g.gameIds.indexOf(id) >= 0; });
+      return LIBRARY_GAME_MENU.filter(function (item) { return item.sub !== 'remove' || inGroup; }).map(function (item) {
+        if (item.fav && isFav) return { label: '즐겨찾기에서 제거', fav: true };
+        if (item.play && notInstalled) return Object.assign({}, item, { disabled: true });
+        return item;
+      });
+    },
     glass: function () { return !!(this.p && this.p.glass); },
     glassMap: function () { return this.glassW ? gamePanelGlassMap(this.glassW, this.glassH) : ''; },
   },
   mounted: function () {
     var self = this;
+    this._onDocDown = function (e) {
+      if (!self.gameMenu) return;
+      var m = self.$refs.gameMenuEl, b = self.$refs.settingBtn;
+      if ((m && m.contains(e.target)) || (b && b.contains(e.target))) return;
+      self.closeGameMenu();
+    };
+    this._onKey = function (e) { if (e.key === 'Escape' && self.gameMenu) self.closeGameMenu(); };
+    this._onResize = function () { if (self.gameMenu) self.closeGameMenu(); };
+    document.addEventListener('mousedown', this._onDocDown, true);
+    document.addEventListener('keydown', this._onKey);
+    window.addEventListener('resize', this._onResize);
+    if (typeof protoSettingsSubscribe === 'function') protoSettingsSubscribe(function (st) { self.menuBlur = st.containerBlur; });
     if (!this.glass || !this.$refs.panel || typeof ResizeObserver === 'undefined') return;
     this._ro = new ResizeObserver(function () {
       var el = self.$refs.panel; if (!el) return;
@@ -79,8 +116,53 @@ var GamePanel = {
     });
     this._ro.observe(this.$refs.panel);
   },
-  beforeUnmount: function () { if (this._ro) this._ro.disconnect(); },
+  beforeUnmount: function () {
+    if (this._ro) this._ro.disconnect();
+    document.removeEventListener('mousedown', this._onDocDown, true);
+    document.removeEventListener('keydown', this._onKey);
+    window.removeEventListener('resize', this._onResize);
+  },
   methods: {
+    blurTheme: function (blur) { return typeof protoBlurTheme === 'function' ? protoBlurTheme(blur) : null; },
+    // 12-03 설정 버튼 → 게임 메뉴 (사용자 "버튼을 셀렉티드 상태로, 4 간격 두고 위로, 너비는 설치 버튼까지"):
+    //   폭 = 큰 버튼(설치 · PC방 무료 플레이) 왼쪽 끝 ~ 설정 버튼 오른쪽 끝, 아래 끝 = 버튼 윗변 − 4. 다시 누르면 닫힘
+    toggleGameMenu: function () {
+      if (this.gameMenu) { this.closeGameMenu(); return; }
+      var id = this.menuGameId;
+      if (!this.gameToggles[id]) this.gameToggles[id] = Object.assign({}, LIBRARY_GAME_TOGGLE_DEFAULT);
+      this.gameMenu = { gameId: id, left: 0, top: 0, width: 0, depth: 1, back: 'add', multi: false, cascade: false, measuring: true };
+      this.$nextTick(this.placeGameMenu);
+    },
+    placeGameMenu: function () {
+      var el = this.$refs.gameMenuEl, btn = this.$refs.settingBtn, panel = this.$refs.panel;
+      if (!el || !btn || !panel || !this.gameMenu) return;
+      var play = panel.querySelector('.game-panel__play') || btn;
+      var pr = play.getBoundingClientRect(), br = btn.getBoundingClientRect();
+      this.gameMenu.left = Math.round(pr.left);
+      this.gameMenu.width = Math.round(br.right - pr.left);
+      this.$nextTick(function () {
+        if (!this.gameMenu) return;
+        var h = el.querySelector('.game-menu__face--front').getBoundingClientRect().height;
+        this.gameMenu.top = Math.round(Math.min(pr.top, br.top) - 4 - h);
+        this.gameMenu.measuring = false;
+      });
+    },
+    closeGameMenu: function () { this.gameMenu = null; },
+    flipBack: function () { if (this.gameMenu) this.gameMenu.depth = 1; },
+    onGameItemEnter: function () {}, // 옆에 띄우는 2뎁스(cascade)는 콘텐츠 카드 메뉴 전용 — 여기선 플립
+    onGameMenuItem: function (item) {
+      var m = this.gameMenu;
+      if (item.sub) { m.back = item.sub; m.depth = 2; }
+      else if (item.toggle) { var t = this.gameToggles[m.gameId]; t[item.toggle] = !t[item.toggle]; }
+      else if (item.disabled) return;
+      else if (item.fav) {
+        if (gnbIsFavorite(m.gameId)) gnbRemoveFavorite(m.gameId); else gnbAddFavorite(m.gameId);
+        this.closeGameMenu();
+      }
+      else this.closeGameMenu(); // 숨기기 등 나머지 — 게임 상세엔 라이브러리 목록이 없어 닫기만 (라이브러리도 대부분 동작 없음)
+    },
+    openCreateFromMenu: function () { this.closeGameMenu(); }, // 그룹 만들기 창은 라이브러리 화면에만 — 여기선 닫기만
+
     // 12-02 사용자 "글라스 패널에 마우스가 있어도 콘텐츠 영역 스크롤이 되게": 패널은 스크롤 영역(.app > .main) 밖에 떠 있어 휠이 안 먹음 → 휠 양만큼 .main을 스크롤
     onWheel: function (e) {
       var main = document.querySelector('.app > .main');
@@ -144,14 +226,38 @@ var GamePanel = {
           '</div>' +
           // PC방 무료 플레이(그린)
           '<button v-else class="stds-button stds-button-pcbang game-panel__play" type="button"><i class="ic-v2-media-av-play-round-fill"></i>PC방 무료 플레이</button>' +
-          '<button class="stds-button stds-button-tertiary is-icon-only game-panel__setting" type="button" aria-label="게임 설정"><i class="ic-v2-navigation-setting-fill"></i></button>' +
+          '<button ref="settingBtn" class="stds-button stds-button-tertiary is-icon-only game-panel__setting" :class="{ \'is-pressed\': !!gameMenu }" type="button" aria-label="게임 설정" :aria-expanded="String(!!gameMenu)" @click="toggleGameMenu"><i class="ic-v2-navigation-setting-fill"></i></button>' + // 12-03 메뉴가 열려 있으면 선택 상태(눌림 색 is-pressed)
         '</template>' +
       '</div>' +
     '</div>' +
     // 12-01 가장자리 빛(사용자 "보라 색면 위에 하이라이트가 닿으면 채도 높은 보랏빛") — 흰 하이라이트 선과 같은 모양 · 자리에서 흰색 대신 뒤를 밝게 · 진하게.
     // 패널 안에 두면 패널 뒤 배경을 못 봄(패널 자체가 뒤 흐림을 가져서) → 패널 바깥 형제로 겹침 (css/game-panel.css .game-panel-edge)
     // 12-01 기존 게임 바에도 넣어 봤다가 사용자 "여기선 하이라이트 없앨게"로 뺌 — 글라스 패널만. 바 시험(.game-panel-edge--bar, 위 선 한 줄 · 밝기 1.4)은 git 이력
-    '<div v-if="p && glass" class="game-panel-edge" aria-hidden="true"></div>',
+    '<div v-if="p && glass" class="game-panel-edge" aria-hidden="true"></div>' +
+    // 12-03 설정 버튼 메뉴 — 라이브러리 패널 게임 메뉴(js/library-panel-component.js)와 같은 마크업 · 클래스(css/library-panel.css), 2뎁스는 플립.
+    //   패널(글라스는 backdrop-filter라 fixed 기준이 됨) 밖 형제로 둠. 위치 · 폭은 placeGameMenu
+    '<div v-if="gameMenu" ref="gameMenuEl" class="game-menu game-menu--panel" :class="{ \'is-measuring\': gameMenu.measuring, \'is-blur\': menuBlur }" :data-theme="blurTheme(menuBlur)" ' +
+      ':style="{ left: gameMenu.left + \'px\', top: gameMenu.top + \'px\', width: gameMenu.width + \'px\' }" @contextmenu.prevent data-context-menu data-name="컨텍스트메뉴">' +
+      '<div class="game-menu__flip" :class="{ \'is-flipped\': gameMenu.depth === 2 }">' +
+        '<div class="game-menu__face game-menu__face--front" role="menu" :aria-hidden="gameMenu.depth === 2">' +
+          '<button v-for="item in gameMenuItems" :key="item.label" class="game-menu__item stds-btn3 fw-medium" ' +
+            ':class="{ \'has-sub\': item.sub, \'has-toggle\': item.toggle }" type="button" role="menuitem" :disabled="item.disabled" @click="onGameMenuItem(item)" data-name="menu">' +
+            '<span class="game-menu__label">{{ item.label }}</span>' +
+            '<span v-if="item.sub" class="game-menu__icon" aria-hidden="true"><i class="ic-v2-control-arrow-right-line"></i></span>' +
+            '<span v-if="item.toggle" class="game-menu__toggle" :class="{ \'is-on\': gameToggles[gameMenu.gameId][item.toggle] && !item.disabled }" ' +
+              'role="switch" :aria-checked="String(gameToggles[gameMenu.gameId][item.toggle])" data-name="Toggle"></span>' +
+          '</button>' +
+        '</div>' +
+        '<div class="game-menu__face game-menu__face--back" role="menu" :aria-hidden="gameMenu.depth === 1">' +
+          '<button class="game-menu__head stds-btn3 fw-medium" type="button" @click="flipBack" data-name="menu">' +
+            '<span class="game-menu__icon game-menu__back" aria-hidden="true"><i class="ic-v2-control-arrow-left-line"></i></span>' +
+            '<span class="game-menu__label">{{ gameMenu.back === \'add\' ? \'그룹에 추가\' : \'그룹에서 제거\' }}</span>' +
+          '</button>' +
+          '<div class="game-menu__div" aria-hidden="true"></div>' +
+          GAME_MENU_SUB_TPL +
+        '</div>' +
+      '</div>' +
+    '</div>',
 };
 
 function mountGamePanel(selector, gameId) {

@@ -385,3 +385,10 @@
 /* 12-02 사용자 "스크롤도 끝까지": 글라스 패널은 오른쪽에서 40 떨어져 있어 스크롤바(오른쪽 8)와 안 겹침 → 트랙을 맨 아래 0.8rem까지.
    패널 뒤 페이드(z 29, 전체 폭)에 묻히지 않게 z 32(스토어 상세 머리 위 값과 같음). 직전 = bottom calc(8.4rem + 1.6rem + 0.8rem) · z 20 */
 .app:has(.game-panel--glass) .page-scrollbar { bottom: 0.8rem; z-index: 32; }
+
+/* 12-03 설정 버튼 메뉴 (js/game-panel-component.js — 라이브러리 게임 우클릭 메뉴와 같은 항목 · 모양, css/game-menu.css):
+   사용자 "설정 버튼 클릭할 때도 뜸 — 버튼을 셀렉티드 상태로, 4 간격 두고 위로, 너비는 설치 버튼까지".
+   폭 = 큰 버튼 왼쪽 끝 ~ 설정 버튼 오른쪽 끝(.game-menu 인라인 width), 1뎁스 면은 그 폭을 채움(원래 내용만큼 176~240).
+   2뎁스(그룹에 추가) 뒷면은 아래에 붙임 — 메뉴가 버튼 위 4에 바닥을 맞춰 뜨니, 뒷면이 짧아도 버튼과의 간격 4 유지(원래는 위에 붙음) */
+.game-menu--panel .game-menu__face--front { width: 100%; min-width: 0; max-width: none; }
+.game-menu--panel .game-menu__face--back { top: auto; bottom: 0; }
