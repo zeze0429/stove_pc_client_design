@@ -46,7 +46,7 @@ var LIBRARY_OWNED = [
   { id: 'critter-cove', action: 'update' }, // 12-02 사용자 "크리터 코브랑 세 번째 아톰이랑 위치 바꿔" — 아톰 RPG 자리(3번째)로
   { id: 'store-47', action: 'update' }, // 12-02 사용자 "리프레시를 네 번째 고스트러너랑 위치 바꿔" — 4번째로
   { id: 'deluvian-winds', action: 'play', played: 10, total: '총 24시간 30분' },
-  { id: 'scarf', action: 'install' },
+  { id: 'flower-survivors-ribo', action: 'install' }, // 12-04 사용자 "스카프랑 위치 바꿔" — 스카프 자리(6번째)로
   { id: 'floppy-knight', action: 'update', played: 50000, total: '총 87시간 21분' },
   { id: 'novena-diabolos', action: 'play', played: 1500, total: '총 117시간 5분' },
   { id: 'bullet-delivery', action: 'install' },
@@ -87,7 +87,7 @@ var LIBRARY_OWNED = [
   { id: 'store-06', action: 'install' },
   { id: 'store-07', action: 'update' },
   { id: 'store-08', action: 'play', played: 67000, total: '총 6시간 52분' },
-  { id: 'flower-survivors-ribo', action: 'install' },
+  { id: 'scarf', action: 'install' }, // 12-04 플라워 서바이버스 DLC - 영웅 리보와 자리 바꿈 — 직전 자리 6번째
   { id: 'lovein-login', action: 'install' },
   { id: 'store-10', action: 'update' },
   { id: 'store-11', action: 'install' },
