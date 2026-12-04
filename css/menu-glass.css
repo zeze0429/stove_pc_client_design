@@ -268,3 +268,10 @@
 :root.menu-glass-on .game-menu.is-blur .game-menu__toggle.is-on { background: var(--stds-sem-color-brand-primary); }
 .menu-glass-on .game-menu.is-blur .game-menu__item:disabled .game-menu__toggle { opacity: 0.5; }
 .menu-glass-on .game-menu.is-blur .game-menu__item:disabled .game-menu__toggle::after { background: var(--stds-glob-color-white); }
+
+/* 12-04 게임 상세 설정 메뉴(.game-menu--panel, 1 · 2뎁스)만 — 바탕에 흰 20%를 한 겹 더 (사용자 "메뉴 바탕이 글라스 패널과 비슷해서 좀 다르게,
+   설정 버튼 셀렉티드처럼 화이트가 좀 더 올라와도"). 흰 20% = 설정 버튼 셀렉티드(눌림) 바탕 neutral-variant-2-pressed(글라스 패널 white-20, css/game-panel.css)와 같은 값.
+   직전 = 다른 글라스 메뉴와 같은 바탕(회색 50%만). 라이브러리 메뉴들은 그대로 */
+.menu-glass-on .game-menu.game-menu--panel.is-blur {
+  --menu-glass-bg: linear-gradient(var(--stds-glob-color-white-20), var(--stds-glob-color-white-20)), color-mix(in srgb, var(--menu-glass-tint) 50%, transparent);
+}
