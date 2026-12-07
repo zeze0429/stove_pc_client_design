@@ -547,12 +547,14 @@ var LibraryMain = {
     quickStep: function () { return this.quickPer; },
     // 보유게임 단 수 — 빠른 실행 장수와 짝 (Figma 12300:6658 4장 5단 · 6장 6단 · 8장 7단, 사용자 11-17 "빠른 실행과 같이")
     ownedCols: function () {
-      var q = this.libTest ? this.quickPerBase : this.quickPer;
       // 12-02 test: 카드 안에 정보가 들어가 5열은 빠듯 → 최소 창 4열부터(사용자).
-      // 12-07 test(사용자 "1559일 때 4개, 2139일 때 5개는 커 — 한 개씩 더, 1280은 4열 유지"): 구간을 잘게 —
-      //   원래 기준 장수(quickPerBase) 4장 4열(창 1280~1419) · 5 · 6장 5열(1420~1999) · 7 · 8장 6열(2000~, 우측패널 켠 창 기준 실측). 카드 폭 약 148~204.
-      //   (직전: 4 · 5장 4열 / 6 · 7장 5열 / 8장 6열 = 아래 원래 단 수 - 1)
-      if (this.libTest) return q >= 7 ? 6 : q >= 5 ? 5 : 4;
+      // 12-07 test(사용자 "1559일 때 4개, 2139일 때 5개는 커 — 한 개씩 더, 1280은 4열 유지"): 구간을 잘게.
+      // 12-07 2차(사용자 "1396에서 빠른 실행이 5개로 변할 때 같이 5개로"): 원래 기준 장수(quickPerBase) 대신
+      //   test 빠른 실행 실제 장수(quickPer, 펼친 카드 236 기준)를 따른다 —
+      //   4장 4열(창 1280~1395) · 5 · 6장 5열(1396~1975) · 7 · 8장 6열(1976~, 우측패널 켠 창 기준 실측). 카드 폭 약 143~204.
+      //   (1차: quickPerBase 기준이라 5열 1420~ · 6열 2000~ / 그 전: 원래 단 수 - 1)
+      if (this.libTest) { var t = this.quickPer; return t >= 7 ? 6 : t >= 5 ? 5 : 4; }
+      var q = this.quickPer;
       return q >= 8 ? 7 : q >= 6 ? 6 : 5;
     },
     quickPages: function () { return Math.ceil(this.quickCards.length / this.quickPer); },
