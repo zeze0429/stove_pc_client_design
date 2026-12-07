@@ -548,8 +548,12 @@ var LibraryMain = {
     // 보유게임 단 수 — 빠른 실행 장수와 짝 (Figma 12300:6658 4장 5단 · 6장 6단 · 8장 7단, 사용자 11-17 "빠른 실행과 같이")
     ownedCols: function () {
       var q = this.libTest ? this.quickPerBase : this.quickPer;
-      var n = q >= 8 ? 7 : q >= 6 ? 6 : 5;
-      return this.libTest ? n - 1 : n; // 12-02 test: 카드 안에 정보가 들어가 5열은 빠듯 → 최소 창 4열부터(사용자) — 4 · 5 · 6
+      // 12-02 test: 카드 안에 정보가 들어가 5열은 빠듯 → 최소 창 4열부터(사용자).
+      // 12-07 test(사용자 "1559일 때 4개, 2139일 때 5개는 커 — 한 개씩 더, 1280은 4열 유지"): 구간을 잘게 —
+      //   원래 기준 장수(quickPerBase) 4장 4열(창 1280~1419) · 5 · 6장 5열(1420~1999) · 7 · 8장 6열(2000~, 우측패널 켠 창 기준 실측). 카드 폭 약 148~204.
+      //   (직전: 4 · 5장 4열 / 6 · 7장 5열 / 8장 6열 = 아래 원래 단 수 - 1)
+      if (this.libTest) return q >= 7 ? 6 : q >= 5 ? 5 : 4;
+      return q >= 8 ? 7 : q >= 6 ? 6 : 5;
     },
     quickPages: function () { return Math.ceil(this.quickCards.length / this.quickPer); },
     // 한 페이지 장수(quickPer)씩 묶은 페이지 — 각 카드에 전체 순번(index)을 붙여 둔다
