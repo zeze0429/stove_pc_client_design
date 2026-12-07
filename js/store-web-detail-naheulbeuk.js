@@ -13,6 +13,7 @@ STORE_WEB_DETAIL_DATA.naheulbeuk = {
   "reviews": "104 후기"
  },
  "price": "₩36,000",
+ "coupon": { "price": "₩31,680" },
  "purchased": false,
  "glassPanel": true,
  "cover": [

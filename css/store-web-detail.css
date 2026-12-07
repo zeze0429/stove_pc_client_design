@@ -152,6 +152,23 @@
 .store-web-buy__reviews i { font-size: 1.6rem; }
 .store-web-buy__price { margin-top: 1.6rem; white-space: nowrap; font-size: 2rem; line-height: 3rem; letter-spacing: -0.06rem; font-weight: 700; color: var(--stds-sem-color-on-surface-elevation-1); } /* title5 */
 .store-web-buy__btns { display: flex; flex-direction: column; gap: 1rem; }
+/* 12-07 쿠폰 가격 줄 (웹 1027 그대로) — 줄 위 16(lg 20) · 양끝 정렬 · 줄바꿈 허용. 정가는 글자색 그대로(취소선 없음 — 웹과 같음)
+   쿠폰 적용가 · 가격 빨강 = 웹 고정 헥스 #FF1739(시멘틱 없음). 가격 아래 줄 위 -1(lg 0), 가격과 라벨 사이 4, 라벨과 정보 버튼 사이 4 */
+.store-web-buy__price-row { position: relative; z-index: 1; margin-top: 1.6rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.store-web-buy__prices { flex: 1 0 0%; }
+.store-web-buy__price-row .store-web-buy__price { display: block; margin-top: 0; }
+.store-web-buy__coupon-price { margin-top: -0.1rem; display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.4rem; }
+.store-web-buy__sale { flex-shrink: 0; white-space: nowrap; font-size: 2rem; line-height: 3rem; letter-spacing: -0.06rem; font-weight: 700; color: #FF1739; } /* title5 */
+.store-web-buy__coupon-label { display: flex; flex-shrink: 0; align-items: center; gap: 0.4rem; }
+.store-web-buy__coupon-label > span { font-size: 1.4rem; line-height: 2.4rem; letter-spacing: -0.042rem; font-weight: 700; color: #FF1739; } /* text3 */
+.store-web-buy__coupon-label button { display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; cursor: pointer; }
+.store-web-buy__coupon-label i { font-size: 1.6rem; color: var(--stds-sem-color-on-surface-elevation-4); }
+/* 쿠폰 받기 — 웹: 최소 높이 36 · 위아래 7 · 왼 12 · 오른 8 · 글자와 아이콘 사이 2 · 테두리 1 brand-blue · 바탕 brand-blue 8%(호버 · 프레스 16%) · btn3 · 다운로드 아이콘 16 */
+.store-web-coupon { position: relative; flex-shrink: 0; display: flex; align-items: center; gap: 0.2rem; min-height: 3.6rem; padding: 0.7rem 0.8rem 0.7rem 1.2rem; overflow: hidden; border: 1px solid var(--stds-sem-color-brand-blue); border-radius: var(--stds-glob-border-radius-full); background: color-mix(in srgb, var(--stds-sem-color-brand-blue) 8%, transparent); color: var(--stds-sem-color-brand-blue); cursor: pointer; }
+.store-web-coupon:active { background: color-mix(in srgb, var(--stds-sem-color-brand-blue) 16%, transparent); }
+@media (hover: hover) { .store-web-coupon:hover { background: color-mix(in srgb, var(--stds-sem-color-brand-blue) 16%, transparent); } }
+.store-web-coupon > span { font-size: 1.2rem; line-height: 1.8rem; letter-spacing: -0.024rem; font-weight: 500; } /* btn3 */
+.store-web-coupon > i { font-size: 1.6rem; }
 /* 큰 버튼 48(1440 아래 = 웹 inds-cta-adaptive: 좌우 20, 글자 14/20) / lg 56 · 좌우 24 · btn1 */
 .store-web-detail .store-web-buy__now,
 .store-web-detail .store-web-buy__sub .stds-button { height: 4.8rem; min-width: 0; padding: 0 2rem; border-radius: var(--stds-glob-border-radius-full); }
@@ -165,6 +182,10 @@
   .store-web-buy { gap: 2.8rem; }
   .store-web-buy__title h3 { font-size: 2.8rem; line-height: 3.8rem; letter-spacing: -0.084rem; }
   .store-web-buy__price { margin-top: 2rem; font-size: 2.4rem; line-height: 3.4rem; letter-spacing: -0.072rem; } /* title4 */
+  .store-web-buy__price-row { margin-top: 2rem; }
+  .store-web-buy__sale { font-size: 2.4rem; line-height: 3.4rem; letter-spacing: -0.072rem; } /* title4 */
+  .store-web-buy__coupon-price { margin-top: 0; }
+  .store-web-buy__coupon-label > span { font-size: 1.5rem; line-height: 2.4rem; letter-spacing: -0.045rem; } /* text2 */
   .store-web-detail .store-web-buy__now,
   .store-web-detail .store-web-buy__sub .stds-button { height: 5.6rem; padding: 0 2.4rem; }
   .store-web-buy__now > span, .store-web-buy__sub .stds-button > span { padding: 1.4rem 0; font-size: 1.6rem; line-height: 2.4rem; letter-spacing: -0.025rem; } /* btn1 */

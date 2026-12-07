@@ -420,7 +420,17 @@ function mountStoreWebDetail(selector, key) {
                       '<p v-if="d.evaluation" class="store-web-buy__reviews store-web-buy__reviews--eval"><button type="button"><i class="ic-v2-community-thumbs-up-fill"></i><span>{{ d.evaluation.rate }}</span></button><i class="store-web-buy__dot" aria-hidden="true"></i><button type="button"><i class="ic-v2-community-reply-line"></i><span>{{ d.evaluation.reviews }}</span></button></p>' +
                       '<p v-else class="store-web-buy__reviews"><span><i class="ic-v2-community-reply-line"></i><span>{{ d.reviews }}</span></span></p>' +
                     '</div>' +
-                    '<div class="store-web-buy__price">{{ d.price }}</div>' +
+                    // 12-07 쿠폰(사용자 스크린샷, 웹 1027 가격 줄 그대로): 정가 · 아래 쿠폰 적용가(빨강) + 정보 버튼, 오른쪽 쿠폰 받기 — 데이터 coupon 있을 때만
+                    '<div v-if="d.coupon" class="store-web-buy__price-row">' +
+                      '<div class="store-web-buy__prices">' +
+                        '<span class="store-web-buy__price">{{ d.price }}</span>' +
+                        '<div class="store-web-buy__coupon-price"><span class="store-web-buy__sale">{{ d.coupon.price }}</span>' +
+                          '<div class="store-web-buy__coupon-label"><span>쿠폰 적용가</span><button type="button"><i class="ic-v2-state-info-circle-line"></i><span class="sr-only">쿠폰 적용가 안내</span></button></div>' +
+                        '</div>' +
+                      '</div>' +
+                      '<button type="button" class="store-web-coupon"><span>쿠폰 받기</span><i class="ic-v2-object-download-line"></i></button>' +
+                    '</div>' +
+                    '<div v-else class="store-web-buy__price">{{ d.price }}</div>' +
                   '</div>' +
                   '<div v-if="!d.purchased" class="store-web-buy__btns">' + // 구매한 게임은 버튼 없음
                     '<button type="button" class="stds-button stds-button-primary store-web-buy__now"><span>바로구매</span></button>' +
