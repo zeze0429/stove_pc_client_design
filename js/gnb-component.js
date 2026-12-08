@@ -139,9 +139,9 @@ function gnbSaveCollapsed(map) {
 // 라운지 메뉴 옆 롤링 뱃지 (사용자 12-08) — 순서대로 3초씩, 위로 넘김. key = CSS 변형(.badge-menu-challenge--{key}: 폭 · 그라데이션)
 var GNB_LOUNGE_BADGES = [
   { key: 'challenge', label: '챌린지', icon: 'flash' },
-  // 12-08 아이콘 교체(Figma 68616:459778): ic-v2-object-satisfied-fill(웃는 얼굴) 벡터.
-  // 거쳐 간 시안: icon: 'gift'(68616:459675 선물상자 벡터, 개발 전달 WebP) · icon: 'emoji', emoji: '🎁'(68616:459710)
-  { key: 'quiz', label: '퀴즈 타임', icon: 'satisfied' },
+  // 12-08 사용자 "선물 아이콘으로 다시" → 선물상자 벡터(Figma 68616:459675, 개발 전달 WebP와 같은 상태)로 되돌림.
+  // 거쳐 간 시안: icon: 'emoji', emoji: '🎁'(68616:459710, 폭 70 필요) · icon: 'satisfied'(68616:459778 웃는 얼굴)
+  { key: 'quiz', label: '퀴즈 타임', icon: 'gift' },
 ];
 var GNB_LOUNGE_BADGE_INTERVAL = 3000;
 

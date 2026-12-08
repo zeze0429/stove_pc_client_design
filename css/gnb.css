@@ -410,7 +410,7 @@ body { margin: 0; }
 .badge-menu-roll {
   position: relative;
   flex: 0 0 auto;
-  width: 6.8rem; /* 퀴즈 타임 시안 교체로 68 → 69 → 이모지 12로 70 → 웃는 얼굴 아이콘으로 68 (12-08) */
+  width: 6.8rem; /* 퀴즈 타임 시안 교체로 68 → 69 → 이모지 12로 70 → 웃는 얼굴 · 선물상자로 68 (12-08) */
   height: 2rem;
 }
 .badge-menu-roll .badge-menu-challenge {
@@ -448,7 +448,8 @@ body { margin: 0; }
    (직전: 폭 69 · 이모지 11 · top 5. 그라데이션 위치는 폭 70 기준으로 다시 계산)
    12-08 아이콘 교체(Figma 68616:459778, ic-v2-object-satisfied-fill 12 — 얼굴 그림은 칸 안 0.75~11.25):
    폭 70 → 68, 아이콘 칸은 위 .badge-menu-challenge--quiz .badge-menu-challenge__icon(오른쪽 5 → 칸 x 51, 위 4) 그대로 씀 →
-   글자 끝 ↔ 얼굴 1.75 · 얼굴 오른쪽 여백 5.75 (정수 픽셀 칸에서 2 · 6에 가장 가까움, Figma 시안은 폭 69 · 칸 x 51). 이모지 규칙은 icon: 'emoji'로 되돌릴 때용 */
+   글자 끝 ↔ 얼굴 1.75 · 얼굴 오른쪽 여백 5.75 (정수 픽셀 칸에서 2 · 6에 가장 가까움, Figma 시안은 폭 69 · 칸 x 51). 이모지 규칙은 icon: 'emoji'로 되돌릴 때용
+   12-08 선물상자 벡터로 다시 되돌림(js icon: 'gift') — 폭 68 · 칸 x 51 그대로, 선물 그림 52~62 → 글자 ↔ 그림 2 · 오른쪽 6 (개발 전달 WebP와 같음) */
 .badge-menu-challenge--quiz {
   width: 6.8rem;
   /* 12-08 사용자 "컬러 기존 컬러로" → 처음 퀴즈 타임 컬러(Figma 68616:459675, 개발 전달 WebP와 같은 색) #FC4420 → #DD48FB,
