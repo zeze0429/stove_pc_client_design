@@ -448,7 +448,9 @@ body { margin: 0; }
    (직전: 폭 69 · 이모지 11 · top 5. 그라데이션 위치는 폭 70 기준으로 다시 계산) */
 .badge-menu-challenge--quiz {
   width: 7rem;
-  background: linear-gradient(102.4deg, #ff5252 1.6%, #3fafff 100.3%);
+  /* 12-08 Figma 컬러 업데이트: #6327E3(20.2%) → #6CA1FF(87.5%), 핸들 (0,0)→(56.2,35.7) — 폭 70 · 높이 20 기준 CSS로 옮김, 치환할 시멘틱 없음.
+     (직전: linear-gradient(102.4deg, #ff5252 1.6%, #3fafff 100.3%)) */
+  background: linear-gradient(122.4deg, #6327e3 19.2%, #6ca1ff 83.4%);
 }
 .badge-menu-challenge__emoji {
   position: absolute;
