@@ -410,7 +410,7 @@ body { margin: 0; }
 .badge-menu-roll {
   position: relative;
   flex: 0 0 auto;
-  width: 6.8rem;
+  width: 6.9rem; /* 퀴즈 타임 시안 교체로 68 → 69 (12-08) */
   height: 2rem;
 }
 .badge-menu-roll .badge-menu-challenge {
@@ -440,6 +440,22 @@ body { margin: 0; }
   background: linear-gradient(101.7deg, #fc4420 1.5%, #dd48fb 94.8%);
 }
 .badge-menu-challenge--quiz .badge-menu-challenge__icon { right: 0.5rem; }
+/* 12-08 시안 교체(사용자 "컬러랑 아이콘을 다르게", 애니메이션은 유지) — Figma img_badge_lounge 68616:459710:
+   배경 #FF5252 → #3FAFFF(핸들 (-1,10)→(69.0,25.3), 폭 69 · 높이 20 기준 CSS 위치로 옮김, 치환할 시멘틱 없음),
+   아이콘 = 🎁 이모지 글자 11(Figma x 52 · 글자와 같은 그림자) → 폭 69(글자 끝 50 ↔ 이모지 2, 오른쪽 6 — 직전 간격 규칙과 같음).
+   되돌리기: 아래 규칙 지우고 js GNB_LOUNGE_BADGES quiz icon: 'gift' → 위 주황→보라 + 선물상자 벡터(개발 전달 WebP와 같은 상태) */
+.badge-menu-challenge--quiz {
+  width: 6.9rem;
+  background: linear-gradient(102.4deg, #ff5252 1.6%, #3fafff 103%);
+}
+.badge-menu-challenge__emoji {
+  position: absolute;
+  top: 0.5rem;
+  left: 5.2rem;
+  font-size: 1.1rem;
+  line-height: 1.1rem;
+  text-shadow: 0 0 0.771px rgba(0, 0, 0, 0.51);
+}
 
 /* 빛이 흐르는 효과 — 예전 오늘의 1등 뱃지와 같음(실제 라운지 웹 EVENT 뱃지 animate-shine):
    흰 50% 띠를 4초마다 처음 30% 동안 오른쪽 밖 → 왼쪽 밖으로 한 번 */
