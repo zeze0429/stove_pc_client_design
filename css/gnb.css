@@ -384,6 +384,9 @@ body { margin: 0; }
   overflow: hidden;
 }
 .badge-menu-challenge__label {
+  position: relative;
+  top: 0.05rem; /* 시각 보정(사용자 12-08 "텍스트가 위로 붙은 거 같아") — 한글 글자 그림이 줄 박스 안에서 위로 ~0.6px 치우쳐(8배 확대 캡처 실측: 위 여백 < 아래 여백)
+                   0.5px 내림 → 위아래 여백 같아짐, 아이콘(세로 가운데)과도 맞음. 챌린지 · 퀴즈 타임 공통 */
   font-size: 1.1rem;
   font-weight: 700;
   line-height: 1.4rem;
