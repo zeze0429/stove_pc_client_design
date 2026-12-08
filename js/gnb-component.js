@@ -136,6 +136,13 @@ function gnbSaveCollapsed(map) {
 // 게임 리스트 뱃지 — 이미지 리소스 (Figma 2026_웹전환 11716:51837, 2배수 32 → 16 표시).
 // 게임마다 카탈로그(js/game-catalog.js) badges: ['link', 'multiplay'] 중 필요한 것만 달면 어느 게임에든 붙는다.
 // 파일명은 Figma 컴포넌트 이름 그대로 (공백은 %20)
+// 라운지 메뉴 옆 롤링 뱃지 (사용자 12-08) — 순서대로 3초씩, 위로 넘김. key = CSS 변형(.badge-menu-challenge--{key}: 폭 · 그라데이션)
+var GNB_LOUNGE_BADGES = [
+  { key: 'challenge', label: '챌린지', icon: 'flash' },
+  { key: 'quiz', label: '퀴즈 타임', icon: 'gift' },
+];
+var GNB_LOUNGE_BADGE_INTERVAL = 3000;
+
 var GNB_BADGE_ICON = {
   link: 'assets/gnb-badge/img_badge_link.png',
   multiplay: 'assets/gnb-badge/img_badge_free%20game.png',
@@ -353,6 +360,11 @@ var GnbComponent = {
       thumbHeight: 0,
       thumbTop: 0,
       badgeIcon: GNB_BADGE_ICON,
+      // 라운지 롤링 뱃지 — 지금 보이는 칸 · 방금 나간 칸(-1 = 없음) · 한 번이라도 넘겼나(첫 화면은 들어오는 모션 없이)
+      loungeBadges: GNB_LOUNGE_BADGES,
+      loungeBadgeIdx: 0,
+      loungeBadgePrev: -1,
+      loungeBadgeRolled: false,
       // 우클릭 컨텍스트 메뉴 (Figma Make 레퍼런스: 스토브게임="즐겨찾기 추가", 즐겨찾기="즐겨찾기에서 제거")
       contextMenu: { visible: false, x: 0, y: 0, game: null, isFavorite: false },
       // 즐겨찾기 롱프레스 드래그 순서변경 중인 항목 (진행 중엔 is-dragging 클래스로 시각 피드백)
@@ -386,6 +398,21 @@ var GnbComponent = {
     },
   },
   methods: {
+    // 라운지 롤링 뱃지 — 2개 이상일 때만 돈다
+    startLoungeBadgeRoll: function () {
+      var self = this;
+      if (this.loungeBadges.length < 2) return;
+      this._loungeBadgeTimer = setInterval(function () {
+        self.loungeBadgePrev = self.loungeBadgeIdx;
+        self.loungeBadgeIdx = (self.loungeBadgeIdx + 1) % self.loungeBadges.length;
+        self.loungeBadgeRolled = true;
+      }, GNB_LOUNGE_BADGE_INTERVAL);
+    },
+    loungeBadgeState: function (i) {
+      if (i === this.loungeBadgeIdx) return this.loungeBadgeRolled ? 'is-enter' : 'is-current';
+      if (i === this.loungeBadgePrev) return 'is-leave';
+      return 'is-idle';
+    },
     blurTheme: function (b) { return typeof protoBlurTheme === 'function' ? protoBlurTheme(b) : (b ? 'dark' : null); }, // 컨테이너 블러 data-theme(js/proto-settings.js, 12-02 test는 앱 테마 따름)
     // 인디케이터(호버/선택 공용)를 targetEl 위치로 옮긴다. 좌표는 .gnb-menu
     // (스크롤 컨테이너) 기준으로 계산 — 그래야 인디케이터가 .gnb-menu의 자식으로
@@ -962,6 +989,7 @@ var GnbComponent = {
   },
   mounted: function () {
     var scrollEl = this.$refs.scrollEl;
+    this.startLoungeBadgeRoll();
     if (scrollEl) scrollEl.addEventListener('scroll', this.handleGnbScroll);
     document.addEventListener('mousemove', this.handleDocumentMouseMove);
     document.addEventListener('mouseleave', this.handleDocumentMouseLeave);
@@ -1007,6 +1035,7 @@ var GnbComponent = {
     }
   },
   unmounted: function () {
+    clearInterval(this._loungeBadgeTimer);
     document.removeEventListener('mouseup', this._onPressRelease);
     (this._dlTimers || []).forEach(function (id) { clearTimeout(id); });
     if (this._dlSim) this._dlSim.unsubscribe(this._onDlTick);
@@ -1046,11 +1075,15 @@ var GnbComponent = {
               '<i :class="item.icon"></i>' +
               '<span class="menu-item__label stds-title8">{{ item.label }}</span>' +
               '<img v-if="item.badge === \'new\' && proto.menuNew" class="badge-new" src="assets/gnb-badge/badge-new@2x.png" alt="NEW" data-name="component/badge/menu_title" />' +
-              // 메뉴 강조 > 뱃지 — 라운지 "챌린지" (Figma 클라이언트_v3.1 img_badge_lounge 68267:393384, 사용자 11-18)
-              // 예전 "오늘의 1등" 뱃지 자리 그대로. 번개 아이콘은 ic-v2-media-image-flash-on-fill 벡터(12 박스, 2.5 · 1 위치)
-              '<span v-if="item.id === \'lounge\' && proto.menuBadge" class="badge-menu-challenge" data-name="img_badge_lounge">' +
-                '<span class="badge-menu-challenge__label">챌린지</span>' +
-                '<svg class="badge-menu-challenge__icon" viewBox="-5 -2 24 24" aria-hidden="true"><path fill="currentColor" d="M8.88235 1.00009C8.88235 0.552201 8.58455 0.15894 8.15343 0.0375285C7.72232 -0.0838831 7.26305 0.0961692 7.02932 0.47823L0.146967 11.7282C-0.0418469 12.0369 -0.0492193 12.4234 0.127688 12.739C0.304596 13.0546 0.638189 13.2501 1 13.2501H5.35294V19.0001C5.35294 19.4391 5.63926 19.8268 6.05886 19.9559C6.47845 20.085 6.93318 19.9253 7.17997 19.5622L14.827 8.31225C15.0353 8.00591 15.0571 7.60956 14.8838 7.2822C14.7105 6.95483 14.3704 6.75009 14 6.75009H8.88235V1.00009Z"/></svg>' +
+              // 메뉴 강조 > 뱃지 — 라운지 롤링 뱃지 2개 (사용자 12-08): "챌린지"(Figma img_badge_lounge 68267:393384) ↔ "퀴즈 타임"(68616:459675)
+              // 3초마다 위로 한 칸(0.45초). 번개 = ic-v2-media-image-flash-on-fill, 선물상자 = ic-v2-navigation-community-event-fill(GNB 이벤트 메뉴와 같은 아이콘) Figma 벡터
+              // 롤링 없이 챌린지 하나로 되돌리려면 GNB_LOUNGE_BADGES에서 quiz 항목만 지우면 됨(1개면 안 돎)
+              '<span v-if="item.id === \'lounge\' && proto.menuBadge" class="badge-menu-roll" data-name="img_badge_lounge">' +
+                '<span v-for="(b, bi) in loungeBadges" :key="b.key" class="badge-menu-challenge" :class="[\'badge-menu-challenge--\' + b.key, loungeBadgeState(bi)]" :aria-hidden="bi !== loungeBadgeIdx">' +
+                  '<span class="badge-menu-challenge__label">{{ b.label }}</span>' +
+                  '<svg v-if="b.icon === \'flash\'" class="badge-menu-challenge__icon" viewBox="-5 -2 24 24" aria-hidden="true"><path fill="currentColor" d="M8.88235 1.00009C8.88235 0.552201 8.58455 0.15894 8.15343 0.0375285C7.72232 -0.0838831 7.26305 0.0961692 7.02932 0.47823L0.146967 11.7282C-0.0418469 12.0369 -0.0492193 12.4234 0.127688 12.739C0.304596 13.0546 0.638189 13.2501 1 13.2501H5.35294V19.0001C5.35294 19.4391 5.63926 19.8268 6.05886 19.9559C6.47845 20.085 6.93318 19.9253 7.17997 19.5622L14.827 8.31225C15.0353 8.00591 15.0571 7.60956 14.8838 7.2822C14.7105 6.95483 14.3704 6.75009 14 6.75009H8.88235V1.00009Z"/></svg>' +
+                  '<svg v-else class="badge-menu-challenge__icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M6 5.5C6 3.567 7.567 2 9.5 2C10.4793 2 11.3647 2.40223 12 3.05051C12.6353 2.40223 13.5207 2 14.5 2C16.433 2 18 3.567 18 5.5C18 6.0368 17.8792 6.54537 17.6632 7H19C19.9319 7 20.3978 7 20.7654 7.15224C21.2554 7.35523 21.6448 7.74458 21.8478 8.23463C22 8.60218 22 9.06812 22 10C22 10.9319 22 11.3978 21.8478 11.7654C21.6448 12.2554 21.2554 12.6448 20.7654 12.8478C20.3978 13 19.9319 13 19 13H5C4.06812 13 3.60218 13 3.23463 12.8478C2.74458 12.6448 2.35523 12.2554 2.15224 11.7654C2 11.3978 2 10.9319 2 10C2 9.06812 2 8.60218 2.15224 8.23463C2.35523 7.74458 2.74458 7.35523 3.23463 7.15224C3.60218 7 4.06812 7 5 7H6.33682C6.12085 6.54537 6 6.0368 6 5.5ZM9.5 7H11V5.5C11 4.67157 10.3284 4 9.5 4C8.67157 4 8 4.67157 8 5.5C8 6.32843 8.67157 7 9.5 7ZM13 7H14.5C15.3284 7 16 6.32843 16 5.5C16 4.67157 15.3284 4 14.5 4C13.6716 4 13 4.67157 13 5.5V7Z"/><path fill="currentColor" d="M3 15.9969L3 15H11V22H10.9453C9.34177 22 8.06411 22 7.06224 21.902C6.04455 21.8025 5.16368 21.5917 4.43696 21.0632C3.6653 20.502 3.30636 19.7578 3.1448 18.8839C2.99982 18.0996 2.9999 17.1215 3 15.9969Z"/><path fill="currentColor" d="M13 22H13.0546C14.6582 22 15.9359 22 16.9378 21.902C17.9555 21.8025 18.8363 21.5917 19.563 21.0632C20.3347 20.502 20.6936 19.7578 20.8552 18.8839C21.0002 18.0996 21.0001 17.1215 21 15.997L21 15H13V22Z"/></svg>' +
+                '</span>' +
               '</span>' +
               // 다운로드 관리 — 남은 개수(파랑) · 진행률 · 완료 체크 · 에러(빨간 !) 레이어. 데이터는 js/download-sim.js
               // 에러는 난 순간 잠깐, 실패 항목이 남은 채 끝나면 마지막에 계속 (사용자 11-16)
