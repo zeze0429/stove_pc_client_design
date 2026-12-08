@@ -400,14 +400,14 @@ body { margin: 0; }
   filter: drop-shadow(0 0 0.578px rgba(0, 0, 0, 0.51));
 }
 /* 라운지 롤링 뱃지 (사용자 12-08) — "챌린지" ↔ "퀴즈 타임" 두 장을 같은 자리에 겹쳐 두고 3초마다 위로 한 칸(js GNB_LOUNGE_BADGES).
-   틀: 높이 20(뱃지와 같음) · 폭은 넓은 쪽(퀴즈 타임 69)에 맞춰 고정 — 뱃지는 왼쪽 정렬이라 챌린지 땐 오른쪽 16이 빈 칸(투명).
+   틀: 높이 20(뱃지와 같음) · 폭은 넓은 쪽(퀴즈 타임 68)에 맞춰 고정 — 뱃지는 왼쪽 정렬이라 챌린지 땐 오른쪽 15가 빈 칸(투명).
    넘김은 다운로드 관리 숫자와 같은 모션(사용자 12-08 "이전 게 안 보이게 투명도, 다운로드 숫자처럼"):
-   새 뱃지는 아래 6px에서 올라오며 나타남(700ms) · 이전 뱃지는 위로 6px 빠지며 사라짐(500ms), 키프레임 download-queue-in/out 공용.
+   새 뱃지는 아래에서 올라오며 나타남(700ms) · 이전 뱃지는 위로 빠지며 사라짐(500ms) — 거리는 아래 is-enter · is-leave 주석(10px).
    (처음 12-08 구현: overflow hidden + 한 칸(100%) 통째로 위로 0.45초 easeOutCubic — 투명도 없음) */
 .badge-menu-roll {
   position: relative;
   flex: 0 0 auto;
-  width: 6.9rem;
+  width: 6.8rem;
   height: 2rem;
 }
 .badge-menu-roll .badge-menu-challenge {
@@ -428,13 +428,15 @@ body { margin: 0; }
   from { opacity: 1; transform: translateY(0); }
   to   { opacity: 0; transform: translateY(-50%); }
 }
-/* "퀴즈 타임" (Figma img_badge_lounge 68616:459675) — 69 x 18(→ 20, 챌린지와 같게), 글자 왼쪽 7 · 선물상자 아이콘 12 오른쪽 4(챌린지와 같은 자리 규칙).
-   배경: #FC4420 → #DD48FB, Figma 핸들은 챌린지와 같은 (-1,10)→(63.5,23.4) — 폭 69 · 높이 20 기준 CSS 위치로 옮김. 치환할 시멘틱 없음.
+/* "퀴즈 타임" (Figma img_badge_lounge 68616:459675) — 69 x 18(→ 68 x 20: 높이는 챌린지와 같게), 글자 왼쪽 7 · 선물상자 아이콘 12.
+   사용자 12-08: 글자 끝 ↔ 선물 그림 4 → 2("간격 줄여"), 그림 오른쪽 여백은 챌린지 번개와 같은 6(그림 기준 실측) — 선물 그림이 12 칸을 1만 남기고 차서 칸은 오른쪽 5(챌린지는 4).
+   배경: #FC4420 → #DD48FB, Figma 핸들은 챌린지와 같은 (-1,10)→(63.5,23.4) — 폭 68 · 높이 20 기준 CSS 위치로 옮김. 치환할 시멘틱 없음.
    아이콘은 Figma 시안에 없어서(사용자 "아이콘 선물상자") GNB 이벤트 메뉴와 같은 ic-v2-navigation-community-event-fill 벡터 */
 .badge-menu-challenge--quiz {
-  width: 6.9rem;
-  background: linear-gradient(101.7deg, #fc4420 1.5%, #dd48fb 93.5%);
+  width: 6.8rem;
+  background: linear-gradient(101.7deg, #fc4420 1.5%, #dd48fb 94.8%);
 }
+.badge-menu-challenge--quiz .badge-menu-challenge__icon { right: 0.5rem; }
 
 /* 빛이 흐르는 효과 — 예전 오늘의 1등 뱃지와 같음(실제 라운지 웹 EVENT 뱃지 animate-shine):
    흰 50% 띠를 4초마다 처음 30% 동안 오른쪽 밖 → 왼쪽 밖으로 한 번 */
