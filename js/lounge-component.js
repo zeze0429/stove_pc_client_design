@@ -93,8 +93,6 @@ var LOUNGE_MISSION = {
   ],
 };
 
-var LOUNGE_FOOTER = ['회사 소개', '이용 약관', '개인정보처리방침', '청소년보호정책', '운영정책', '이벤트 규약', '고객센터'];
-
 function loungeAsset(name) { return 'assets/lounge/' + name; }
 // 온도 칩 색 단계 (웹 고정 헥스): 100 미만 회색 #858EB4 / 1,000 미만 주황 #FF7B00 / 1,000 이상 빨강 #FF4D00
 function loungeTempTier(t) {
@@ -118,7 +116,6 @@ var LoungeMain = {
       joined: LOUNGE_JOINED,
       winners: LOUNGE_WINNERS,
       mission: LOUNGE_MISSION,
-      footer: LOUNGE_FOOTER,
     };
   },
   methods: { asset: loungeAsset, tier: loungeTempTier },
@@ -319,13 +316,7 @@ var LoungeMain = {
                 '</a>' +
               '</div>' +
             '</div>' +
-            '<footer class="lounge-footer">' +
-              '<nav class="lounge-footer__links"><a v-for="f in footer" :key="f" href="#" :class="{ \'is-strong\': f === \'개인정보처리방침\' }" @click.prevent>{{ f }}</a></nav>' +
-              '<div class="lounge-footer__bottom">' +
-                '<small class="lounge-footer__copy">© Smilegate. All Rights Reserved.</small>' +
-                '<span class="lounge-footer__logo">Smilegate</span>' +
-              '</div>' +
-            '</footer>' +
+            // 12-08 푸터(회사 소개 · 약관 링크 · 저작권 · 로고) 제거 — 사용자 "라운지 우측 푸터는 제거해". 복원은 git 이력(라운지 챌린지 홈 커밋)
           '</aside>' +
         '</div>' +
       '</div>' +

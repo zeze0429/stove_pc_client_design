@@ -724,21 +724,7 @@
   letter-spacing: -0.024rem;
 }
 
-/* 푸터 — 링크(12/18, 개인정보처리방침만 Bold) 아래 12 · 저작권 11/18 · 로고, elevation-3 */
-.lounge-footer { display: flex; flex-direction: column; gap: 1.2rem; }
-.lounge-footer__links { display: flex; flex-wrap: wrap; gap: 0.8rem 0.6rem; }
-.lounge-footer__links a {
-  color: var(--stds-sem-color-on-surface-elevation-3);
-  font-size: 1.2rem;
-  line-height: 1.8rem;
-  letter-spacing: -0.024rem;
-  text-decoration: none;
-}
-.lounge-footer__links a:hover { text-decoration: underline; }
-.lounge-footer__links a.is-strong { font-weight: 700; }
-.lounge-footer__bottom { display: flex; flex-direction: column; align-items: flex-start; gap: 0.8rem; }
-.lounge-footer__copy { color: var(--stds-sem-color-on-surface-elevation-3); font-size: 1.1rem; line-height: 1.8rem; letter-spacing: -0.022rem; }
-.lounge-footer__logo { color: var(--stds-sem-color-on-surface-elevation-3); font-size: 1.3rem; font-weight: 800; line-height: 1.4rem; letter-spacing: -0.02rem; }
+/* 푸터 — 12-08 제거(사용자 "라운지 우측 푸터는 제거해"). 복원은 git 이력 */
 
 /* ---- 반응형 (라운지 화면 폭 = .main) ------------------------------ */
 @container page (min-width: 1280px) {
