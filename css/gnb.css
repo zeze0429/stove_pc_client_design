@@ -410,7 +410,7 @@ body { margin: 0; }
 .badge-menu-roll {
   position: relative;
   flex: 0 0 auto;
-  width: 6.9rem; /* 퀴즈 타임 시안 교체로 68 → 69 (12-08) */
+  width: 7rem; /* 퀴즈 타임 시안 교체로 68 → 69 → 이모지 12로 70 (12-08) */
   height: 2rem;
 }
 .badge-menu-roll .badge-menu-challenge {
@@ -444,16 +444,18 @@ body { margin: 0; }
    배경 #FF5252 → #3FAFFF(핸들 (-1,10)→(69.0,25.3), 폭 69 · 높이 20 기준 CSS 위치로 옮김, 치환할 시멘틱 없음),
    아이콘 = 🎁 이모지 글자 11(Figma x 52 · 글자와 같은 그림자) → 폭 69(글자 끝 50 ↔ 이모지 2, 오른쪽 6 — 직전 간격 규칙과 같음).
    되돌리기: 아래 규칙 지우고 js GNB_LOUNGE_BADGES quiz icon: 'gift' → 위 주황→보라 + 선물상자 벡터(개발 전달 WebP와 같은 상태) */
+/* 12-08 사용자 "선물 이미지 12*12로 키워, 우측 여백도" — 이모지 11 → 12, 글자 ↔ 그림 2 · 오른쪽 그림 여백 6 유지 → 폭 69 → 70.
+   (직전: 폭 69 · 이모지 11 · top 5. 그라데이션 위치는 폭 70 기준으로 다시 계산) */
 .badge-menu-challenge--quiz {
-  width: 6.9rem;
-  background: linear-gradient(102.4deg, #ff5252 1.6%, #3fafff 103%);
+  width: 7rem;
+  background: linear-gradient(102.4deg, #ff5252 1.6%, #3fafff 100.3%);
 }
 .badge-menu-challenge__emoji {
   position: absolute;
-  top: 0.5rem;
+  top: 0.45rem; /* 그림(12) 위아래 가운데 — 이모지 그림이 글자 박스보다 위로 ~0.8 나와서 실측으로 맞춤 */
   left: 5.2rem;
-  font-size: 1.1rem;
-  line-height: 1.1rem;
+  font-size: 1.2rem;
+  line-height: 1.2rem;
   text-shadow: 0 0 0.771px rgba(0, 0, 0, 0.51);
 }
 
