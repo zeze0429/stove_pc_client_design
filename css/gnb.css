@@ -416,8 +416,18 @@ body { margin: 0; }
   left: 0;
 }
 .badge-menu-roll .badge-menu-challenge.is-idle { opacity: 0; visibility: hidden; }
-.badge-menu-roll .badge-menu-challenge.is-enter { animation: download-queue-in 700ms cubic-bezier(0.4, 0, 0.2, 1) backwards; }
-.badge-menu-roll .badge-menu-challenge.is-leave { animation: download-queue-out 500ms cubic-bezier(0.4, 0, 0.2, 1) forwards; pointer-events: none; }
+/* 12-08 사용자 "올라가는 모션이 좀 더" — 시간 · 투명도 · 곡선은 다운로드 숫자 그대로, 움직이는 거리만 6 → 10px(높이 20의 50%).
+   (직전: download-queue-in/out 키프레임 공용, 6px) */
+.badge-menu-roll .badge-menu-challenge.is-enter { animation: gnb-badge-roll-in 700ms cubic-bezier(0.4, 0, 0.2, 1) backwards; }
+.badge-menu-roll .badge-menu-challenge.is-leave { animation: gnb-badge-roll-out 500ms cubic-bezier(0.4, 0, 0.2, 1) forwards; pointer-events: none; }
+@keyframes gnb-badge-roll-in {
+  from { opacity: 0; transform: translateY(50%); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes gnb-badge-roll-out {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(-50%); }
+}
 /* "퀴즈 타임" (Figma img_badge_lounge 68616:459675) — 69 x 18(→ 20, 챌린지와 같게), 글자 왼쪽 7 · 선물상자 아이콘 12 오른쪽 4(챌린지와 같은 자리 규칙).
    배경: #FC4420 → #DD48FB, Figma 핸들은 챌린지와 같은 (-1,10)→(63.5,23.4) — 폭 69 · 높이 20 기준 CSS 위치로 옮김. 치환할 시멘틱 없음.
    아이콘은 Figma 시안에 없어서(사용자 "아이콘 선물상자") GNB 이벤트 메뉴와 같은 ic-v2-navigation-community-event-fill 벡터 */
