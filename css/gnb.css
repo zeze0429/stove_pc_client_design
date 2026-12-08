@@ -410,7 +410,7 @@ body { margin: 0; }
 .badge-menu-roll {
   position: relative;
   flex: 0 0 auto;
-  width: 7rem; /* 퀴즈 타임 시안 교체로 68 → 69 → 이모지 12로 70 (12-08) */
+  width: 6.8rem; /* 퀴즈 타임 시안 교체로 68 → 69 → 이모지 12로 70 → 웃는 얼굴 아이콘으로 68 (12-08) */
   height: 2rem;
 }
 .badge-menu-roll .badge-menu-challenge {
@@ -445,13 +445,16 @@ body { margin: 0; }
    아이콘 = 🎁 이모지 글자 11(Figma x 52 · 글자와 같은 그림자) → 폭 69(글자 끝 50 ↔ 이모지 2, 오른쪽 6 — 직전 간격 규칙과 같음).
    되돌리기: 아래 규칙 지우고 js GNB_LOUNGE_BADGES quiz icon: 'gift' → 위 주황→보라 + 선물상자 벡터(개발 전달 WebP와 같은 상태) */
 /* 12-08 사용자 "선물 이미지 12*12로 키워, 우측 여백도" — 이모지 11 → 12, 글자 ↔ 그림 2 · 오른쪽 그림 여백 6 유지 → 폭 69 → 70.
-   (직전: 폭 69 · 이모지 11 · top 5. 그라데이션 위치는 폭 70 기준으로 다시 계산) */
+   (직전: 폭 69 · 이모지 11 · top 5. 그라데이션 위치는 폭 70 기준으로 다시 계산)
+   12-08 아이콘 교체(Figma 68616:459778, ic-v2-object-satisfied-fill 12 — 얼굴 그림은 칸 안 0.75~11.25):
+   폭 70 → 68, 아이콘 칸은 위 .badge-menu-challenge--quiz .badge-menu-challenge__icon(오른쪽 5 → 칸 x 51, 위 4) 그대로 씀 →
+   글자 끝 ↔ 얼굴 1.75 · 얼굴 오른쪽 여백 5.75 (정수 픽셀 칸에서 2 · 6에 가장 가까움, Figma 시안은 폭 69 · 칸 x 51). 이모지 규칙은 icon: 'emoji'로 되돌릴 때용 */
 .badge-menu-challenge--quiz {
-  width: 7rem;
+  width: 6.8rem;
   /* 12-08 사용자 "컬러 기존 컬러로" → 처음 퀴즈 타임 컬러(Figma 68616:459675, 개발 전달 WebP와 같은 색) #FC4420 → #DD48FB,
      핸들 (-1,10)→(63.5,23.4)을 폭 70 · 높이 20 기준 CSS로 옮김. 치환할 시멘틱 없음.
      (거쳐 간 값: 빨강→파랑 linear-gradient(102.4deg, #ff5252 1.6%, #3fafff 100.3%) · 보라→파랑 linear-gradient(122.4deg, #6327e3 19.2%, #6ca1ff 83.4%)) */
-  background: linear-gradient(101.7deg, #fc4420 1.4%, #dd48fb 92.2%);
+  background: linear-gradient(101.7deg, #fc4420 1.5%, #dd48fb 94.8%); /* 폭 68 기준 (폭 70일 땐 1.4% → 92.2%) */
 }
 .badge-menu-challenge__emoji {
   position: absolute;
