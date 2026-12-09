@@ -94,7 +94,7 @@ var GNB_GAME_GROUPS = [
       { id: 'fav-undying', game: 'undying' },
       { id: 'fav-suicide-countdown', game: 'suicide-countdown' },
       { id: 'fav-novena-diabolos', game: 'novena-diabolos' },
-      { id: 'fav-yoryeong-village', game: 'yoryeong-village' },
+      { id: 'fav-dont-touch-mine', game: 'dont-touch-mine' }, // 12-09 요령 마을 → Don't Touch Mine(보유게임과 같은 데이터). 직전 = fav-yoryeong-village
     ].map(gnbGroupGame),
   },
 ];

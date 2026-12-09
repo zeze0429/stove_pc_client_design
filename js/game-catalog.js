@@ -37,7 +37,8 @@ var GAME_CATALOG = {
   illips: { name: '일립스 (Elypse)', genre: '플랫포머', ext: 'jpg' },
   undying: { name: '언다잉 (UNDYING)', genre: '액션', ext: 'jpg' },
   'bus-world': { name: '버스 월드 (Bus World)', genre: '시뮬레이션' },
-  'yoryeong-village': { name: '요령 마을: 요령사의 길 (Yaoling: Mythical Journey)', genre: 'RPG' },
+  // 12-09 사용자 "요령 마을 → Don't Touch Mine(데이터)": 온스토브 스토어 상품(썸네일 500 원본, 장르 = 스토어 첫 장르). 직전 = 'yoryeong-village' 요령 마을: 요령사의 길 (Yaoling: Mythical Journey) · RPG
+  'dont-touch-mine': { name: "Don't Touch Mine", genre: '캐주얼' },
   hwayeonwol: { name: '화연월의', genre: '비주얼 노벨' },
   'fog-detective': { name: '안개 탐정: 네온 바다의 이야기 (Tales of the Neon Sea)', genre: '어드벤처', ext: 'jpg' },
   'under-blue-horizon': { name: 'Under the blue horizon - Aquarium', genre: '시뮬레이션' },

@@ -54,7 +54,7 @@ var LIBRARY_OWNED = [
   { id: 'illips', action: 'play', played: 4320, total: '총 128시간 12분' },
   { id: 'undying', action: 'update' },
   { id: 'bus-world', action: 'install' },
-  { id: 'yoryeong-village', action: 'play', played: 10080, total: '총 56시간 42분' },
+  { id: 'dont-touch-mine', action: 'play', played: 10080, total: '총 56시간 42분' }, // 12-09 사용자 "요령 마을 → Don't Touch Mine" — 자리 · 상태 · 플레이 기록 그대로. 직전 = yoryeong-village
   { id: 'fog-detective', action: 'update', played: 52000, total: '총 9시간 47분' },
   { id: 'under-blue-horizon', action: 'play', played: 10200, total: '총 128시간 12분' },
   { id: 'suicide-countdown', action: 'install' },
