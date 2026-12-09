@@ -207,6 +207,9 @@
 .library-card__install-status { display: flex; align-items: baseline; gap: 0.4rem; margin: 0; color: var(--stds-glob-color-white); white-space: nowrap; }
 .library-card__install-pct { font-size: 2rem; font-weight: 500; line-height: 3rem; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; } /* Title5-M */
 .library-card__install-label { font-size: 1.1rem; font-weight: 500; line-height: 1.8rem; letter-spacing: -0.02em; } /* Caption2-M */
+/* 대기 중(진행률 없이 라벨만): 줄 높이는 진행률 줄(30) 그대로, 라벨은 설치 중과 같은 자리(진행률 글자 기준선에 맞춘 설치 중 라벨 = 줄 위에서 10, 실측) — 막대 · 버튼 위치 안 바뀜 */
+.library-card__install-status.is-waiting { min-height: 3rem; }
+.library-card__install-status.is-waiting .library-card__install-label { margin-top: 1rem; }
 .library-card__install-bar {
   position: relative;
   height: 0.4rem;
