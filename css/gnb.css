@@ -449,7 +449,10 @@ body { margin: 0; }
    12-08 아이콘 교체(Figma 68616:459778, ic-v2-object-satisfied-fill 12 — 얼굴 그림은 칸 안 0.75~11.25):
    폭 70 → 68, 아이콘 칸은 위 .badge-menu-challenge--quiz .badge-menu-challenge__icon(오른쪽 5 → 칸 x 51, 위 4) 그대로 씀 →
    글자 끝 ↔ 얼굴 1.75 · 얼굴 오른쪽 여백 5.75 (정수 픽셀 칸에서 2 · 6에 가장 가까움, Figma 시안은 폭 69 · 칸 x 51). 이모지 규칙은 icon: 'emoji'로 되돌릴 때용
-   12-08 선물상자 벡터로 다시 되돌림(js icon: 'gift') — 폭 68 · 칸 x 51 그대로, 선물 그림 52~62 → 글자 ↔ 그림 2 · 오른쪽 6 (개발 전달 WebP와 같음) */
+   12-08 선물상자 벡터로 다시 되돌림(js icon: 'gift') — 폭 68 · 칸 x 51 그대로, 선물 그림 52~62 → 글자 ↔ 그림 2 · 오른쪽 6 (개발 전달 WebP와 같음)
+   12-09 아이콘 별로 교체(Figma 68616:459723, ic-v2-community-star-fill 12 · Figma 칸 x 51 · 위 3, 배경은 주황→보라 그대로) — js icon: 'star'.
+   폭 68 · 칸 x 51 그대로, 별 그림은 칸 안 1.0~11.0 → 글자 ↔ 별 2 · 오른쪽 6. 색은 Figma on-surface-elevation-1(다크 #EBEBEB)이지만 라이트에선 어두워져서
+   글자 · 다른 아이콘과 같은 흰색(currentColor) + 같은 그림자 */
 .badge-menu-challenge--quiz {
   width: 6.8rem;
   /* 12-08 사용자 "컬러 기존 컬러로" → 처음 퀴즈 타임 컬러(Figma 68616:459675, 개발 전달 WebP와 같은 색) #FC4420 → #DD48FB,
