@@ -475,7 +475,9 @@ body { margin: 0; }
   /* 12-09 사용자 "컬러 다시"(Figma 68684:459838 갱신) → #FF4D3F → #A8003E(54.8%) → #FF5858, 핸들 (5.5,11.5)→(55.6,37.4)로 바뀌어
      각도 · 위치 다시 계산(폭 68 · 높이 20 기준, 같은 방법). 치환할 시멘틱 없음.
      (직전: linear-gradient(122.8deg, #ff4d3f 6.7%, #ff5858 46.6%, #a8003e 86.5%)) */
-  background: linear-gradient(117.3deg, #ff4d3f 14.6%, #a8003e 59%, #ff5858 95.6%); /* 폭 68 기준 */
+  /* 12-09 사용자 "컬러 다시"(Figma 68684:459838 갱신) → #FF4D3F → #C91A5A(41.1%) → #FF9452, 핸들 같아 각도 · 양끝 위치 그대로(가운데만 다시 계산).
+     (직전: linear-gradient(117.3deg, #ff4d3f 14.6%, #a8003e 59%, #ff5858 95.6%)) */
+  background: linear-gradient(117.3deg, #ff4d3f 14.6%, #c91a5a 47.9%, #ff9452 95.6%); /* 폭 68 기준 */
 }
 .badge-menu-challenge__emoji {
   position: absolute;
