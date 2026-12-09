@@ -260,3 +260,16 @@
 .library-card__thumb.is-installing .library-card__info-dim,
 .library-card__thumb.is-installing .library-card__info-tint,
 .library-card__thumb.is-installing .library-card__info-body { opacity: 0; visibility: hidden; transition: opacity 0.4s ease, visibility 0s linear 0.4s; }
+
+/* 12-09 잘린 게임명 호버 흐름(JS startNameMarquee가 넘친 폭 --marquee-x · 시간 --marquee-t를 넣고 .is-marquee) —
+   초당 30px, 양 끝 15%씩 멈춤, 왕복 반복. 흐르는 동안 말줄임 대신 그냥 자름 + 오른쪽 끝 12px 페이드(글자가 칼같이 끊기지 않게) */
+.library-card__info-name > span { display: inline; }
+.library-card__info-name.is-marquee { text-overflow: clip; -webkit-mask-image: linear-gradient(to left, transparent, #000 1.2rem); mask-image: linear-gradient(to left, transparent, #000 1.2rem); }
+.library-card__info-name.is-marquee > span { display: inline-block; animation: library-name-marquee var(--marquee-t, 4s) ease-in-out 0.4s infinite alternate; }
+@keyframes library-name-marquee {
+  0%, 15% { transform: translateX(0); }
+  85%, 100% { transform: translateX(var(--marquee-x, 0)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .library-card__info-name.is-marquee > span { animation: none; }
+}
