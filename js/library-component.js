@@ -713,20 +713,32 @@ var LibraryMain = {
         this.cardTints[g.id] = libraryTintCap([r / n, gg / n, b / n]).join(',');
       } catch (err) { /* 그림을 못 읽으면 색 없이(검정 20%만) */ }
     },
-    // 12-09 test(사용자 "게임명 대응이 잘 안 돼, 호버하면 텍스트 천천히 흐르는 건"): 말줄임으로 잘린 이름만 — 넘친 만큼(--marquee-x)을
-    // 초당 30px로 왼쪽으로 흘렸다가 되돌아옴(양 끝 잠깐 멈춤, 반복). 안 잘린 이름 · 마우스 떼면 원래(말줄임). 설치 중 카드 위 이름도 같음
+    // 12-09 test(사용자 "게임명 대응이 잘 안 돼, 호버하면 텍스트 천천히 흐르는 건"): 말줄임으로 잘린 이름만 — 넘친 만큼을
+    // 호버하자마자 초당 30px로 왼쪽으로 흘렀다가 되돌아옴(끝 · 처음에 0.8초 멈춤, 반복 — Web Animations, 이름마다 시간이 달라 CSS 키프레임 %로는 못 맞춤).
+    // 안 잘린 이름 · 마우스 떼면 원래(말줄임). 설치 중 카드 위 이름도 같음
     startNameMarquee: function (e) {
       e.currentTarget.querySelectorAll('.library-card__info-name').forEach(function (p) {
-        var over = p.scrollWidth - p.clientWidth;
-        if (over <= 1) return;
+        var over = p.scrollWidth - p.clientWidth, sp = p.firstElementChild;
+        if (over <= 1 || !sp || !sp.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         over += 12; // 오른쪽 끝 페이드(12px)를 지나 마지막 글자까지 또렷하게
-        p.style.setProperty('--marquee-x', -over + 'px');
-        p.style.setProperty('--marquee-t', (over / 30 / 0.7).toFixed(2) + 's'); // 움직이는 구간 = 전체의 70%(양 끝 15%씩 멈춤)
+        // 호버하자마자 일정한 속도(linear)로 흐름 → 끝에서 0.8초 멈춤 → 돌아옴 → 처음에서 0.8초 멈춤 → 반복.
+        // (12-09 사용자 "얘는 안 흘러" — 멈춤을 %로 잡았더니 긴 이름은 처음 2.5초 멈춤 / "호버하자마자 흘렀으면, 쉼이 있는 느낌" — 시작 지연 0.3초 · 시작 멈춤 뺌)
+        var move = over / 30 * 1000, hold = 800, total = (move + hold) * 2, x = 'translateX(' + -over + 'px)';
         p.classList.add('is-marquee');
+        p._marquee = sp.animate([
+          { transform: 'translateX(0)', offset: 0 },
+          { transform: x, offset: move / total },
+          { transform: x, offset: (move + hold) / total },
+          { transform: 'translateX(0)', offset: (move * 2 + hold) / total },
+          { transform: 'translateX(0)', offset: 1 },
+        ], { duration: total, iterations: Infinity });
       });
     },
     stopNameMarquee: function (e) {
-      e.currentTarget.querySelectorAll('.library-card__info-name.is-marquee').forEach(function (p) { p.classList.remove('is-marquee'); });
+      e.currentTarget.querySelectorAll('.library-card__info-name.is-marquee').forEach(function (p) {
+        p.classList.remove('is-marquee');
+        if (p._marquee) { p._marquee.cancel(); p._marquee = null; }
+      });
     },
     cardTintStyle: function (g) { var c = this.cardTints[g.id]; return c ? { '--card-tint': c } : null; },
     actionIcon: function (a) { return LIBRARY_ACTION_ICON[a]; },
