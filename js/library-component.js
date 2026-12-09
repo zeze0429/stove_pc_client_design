@@ -766,6 +766,13 @@ var LibraryMain = {
       var it = this.installs[g.id];
       if (it && !it.done && !it.waiting) it.paused = !it.paused;
     },
+    // 대기 중 취소(사용자 12-09 "버튼명 X 취소") — 진행 카드가 사라지며(0.4초, 완료와 같은 퇴장) 원래 카드(설치 · 업데이트)로
+    cancelInstall: function (g) {
+      var it = this.installs[g.id], vm = this;
+      if (!it || it.done) return;
+      it.done = true;
+      setTimeout(function () { delete vm.installs[g.id]; }, 400);
+    },
     // 진행 더미: 0.1초마다 0.3~1.2%(평균 약 13초) — 막대는 CSS transition으로 이어서 움직임
     runInstallTimer: function () {
       if (this._installTimer) return;
@@ -1281,12 +1288,12 @@ var LibraryMain = {
                     '<p v-if="g.genre" class="library-card__info-genre">{{ g.genre }}</p>' +
                   '</div>' +
                   '<div class="library-card__install-bottom">' +
-                    '<p class="library-card__install-status"><span class="library-card__install-pct">{{ Math.floor(installs[g.id].pct) }}%</span><span class="library-card__install-label">{{ installs[g.id].waiting ? \'\' : installs[g.id].paused ? \'일시정지 됨\' : installs[g.id].kind === \'update\' ? \'업데이트 중\' : \'설치 중\' }}</span></p>' +
+                    // 대기 중(사용자 12-09 "0% 제거하고 대기 중으로"): 진행률 자리에 "대기 중"(같은 글자 Title5-M), 옆 라벨 없음
+                    '<p class="library-card__install-status"><span class="library-card__install-pct">{{ installs[g.id].waiting ? \'대기 중\' : Math.floor(installs[g.id].pct) + \'%\' }}</span><span v-if="!installs[g.id].waiting" class="library-card__install-label">{{ installs[g.id].paused ? \'일시정지 됨\' : installs[g.id].kind === \'update\' ? \'업데이트 중\' : \'설치 중\' }}</span></p>' +
                     '<span class="library-card__install-bar" aria-hidden="true"><span :style="{ width: installs[g.id].pct + \'%\' }"></span></span>' +
-                    '<button class="stds-button stds-button-tertiary stds-button-sm library-card__install-button" type="button" :disabled="installs[g.id].waiting" @click="toggleInstallPause(g)">' + // 대기 중: 버튼에 "대기 중"(사용자 12-09) — 아직 시작 전이라 누를 수 없음, 모양은 기본 그대로
-                      '<template v-if="installs[g.id].waiting">' + // 아이콘 = 다운로드 관리 'DLC 설치 중' 점 3개(사용자 "--- 애니메이션")
-                        '<svg class="library-card__install-dots" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="12.5" cy="8" r="1.5"/></svg>대기 중' +
-                      '</template>' +
+                    '<button class="stds-button stds-button-tertiary stds-button-sm library-card__install-button" type="button" @click="installs[g.id].waiting ? cancelInstall(g) : toggleInstallPause(g)">' +
+                      // 대기 중 버튼 = X 취소(사용자 12-09, 직전 = 점 3개 애니메이션 + "대기 중" · 비활성)
+                      '<template v-if="installs[g.id].waiting"><i class="ic-v2-control-close-line"></i>취소</template>' +
                       '<template v-else><i :class="installs[g.id].paused ? \'ic-v2-object-download-line\' : \'ic-v2-media-av-pause-fill\'"></i>{{ installs[g.id].paused ? \'이어받기\' : \'일시정지\' }}</template>' +
                     '</button>' +
                   '</div>' +
