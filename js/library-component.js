@@ -687,33 +687,15 @@ var LibraryMain = {
     // 12-02 test: 썸네일이 뜨면 아래 절반(카드 4:5로 보이는 영역)의 평균색을 정보 칸 그라데이션 색으로 — 온스토브는 상품마다 색 값(--from-color)을 받음, 여긴 그림에서 뽑음
     onCardImgLoad: function (e, g) {
       if (!this.libTest || this.cardTints[g.id]) return;
-      // 12-09 사용자 "가끔 매칭 안 돼 보여" → 2번(많이 쓰인 색 중 채도 있는 색)으로 시험:
-      //   썸네일 아래 절반(폭 전체 — 정사각형 그대로 위에 놓이니까)을 32×16으로 줄여 픽셀마다 비슷한 색끼리 묶음(RGB 채널당 8단계 = 512칸).
-      //   점수 = 픽셀 수 × (0.25 + 그 묶음 평균 채도) — 많이 쓰였고 색이 있는 묶음이 이김. 너무 밝은(흰 글자가 안 보임 L>0.7) · 너무 어두운(L<0.12) 묶음은 점수 0.15배.
-      //   (0.85로 했을 땐 해피 퀘스트가 밝은 하늘색 173,234,246 → 흰 글자 안 보임 → 0.7이면 로고 분홍 239,82,134)
-      //   고른 묶음 안 픽셀들의 평균 = 그림에 실제 있는 색(전체 평균처럼 섞여 탁해지지 않음).
-      //   직전(1차) = 4:5 가운데 자른 영역 아래 절반 16×10 전체 평균 — 여러 색이 섞인 그림은 탁한 회색 계열(해피 퀘스트 152,128,131)
       try {
-        var img = e.target, w = img.naturalWidth, h = img.naturalHeight, S = 32;
-        var cv = document.createElement('canvas'); cv.width = S; cv.height = S / 2;
+        var img = e.target, w = img.naturalWidth, h = img.naturalHeight;
+        var cw = Math.min(w, h * 4 / 5), ch = Math.min(h, w * 5 / 4); // 4:5로 가운데 자른 영역
+        var cv = document.createElement('canvas'); cv.width = 16; cv.height = 10;
         var ctx = cv.getContext('2d');
-        ctx.drawImage(img, 0, h / 2, w, h / 2, 0, 0, S, S / 2);
-        var d = ctx.getImageData(0, 0, S, S / 2).data, bins = {};
-        for (var i = 0; i < d.length; i += 4) {
-          var r = d[i], gg = d[i + 1], b = d[i + 2];
-          var mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), sum = mx + mn;
-          var sat = mx === mn ? 0 : (mx - mn) / (255 - Math.abs(sum - 255)); // HSL 채도
-          var k = (r >> 5) * 64 + (gg >> 5) * 8 + (b >> 5);
-          var o = bins[k] || (bins[k] = { n: 0, r: 0, g: 0, b: 0, s: 0, l: 0 });
-          o.n++; o.r += r; o.g += gg; o.b += b; o.s += sat; o.l += sum / 510;
-        }
-        var best = null, bestScore = -1;
-        Object.keys(bins).forEach(function (k) {
-          var o = bins[k], l = o.l / o.n;
-          var score = o.n * (0.25 + o.s / o.n) * (l > 0.7 || l < 0.12 ? 0.15 : 1);
-          if (score > bestScore) { bestScore = score; best = o; }
-        });
-        this.cardTints[g.id] = Math.round(best.r / best.n) + ',' + Math.round(best.g / best.n) + ',' + Math.round(best.b / best.n);
+        ctx.drawImage(img, (w - cw) / 2, (h - ch) / 2 + ch / 2, cw, ch / 2, 0, 0, 16, 10);
+        var d = ctx.getImageData(0, 0, 16, 10).data, r = 0, gg = 0, b = 0, n = d.length / 4;
+        for (var i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; }
+        this.cardTints[g.id] = Math.round(r / n) + ',' + Math.round(gg / n) + ',' + Math.round(b / n);
       } catch (err) { /* 그림을 못 읽으면 색 없이(검정 20%만) */ }
     },
     cardTintStyle: function (g) { var c = this.cardTints[g.id]; return c ? { '--card-tint': c } : null; },
