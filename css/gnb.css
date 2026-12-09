@@ -431,65 +431,13 @@ body { margin: 0; }
   from { opacity: 1; transform: translateY(0); }
   to   { opacity: 0; transform: translateY(-50%); }
 }
-/* "퀴즈 타임" (Figma img_badge_lounge 68616:459675) — 69 x 18(→ 68 x 20: 높이는 챌린지와 같게), 글자 왼쪽 7 · 선물상자 아이콘 12.
-   사용자 12-08: 글자 끝 ↔ 선물 그림 4 → 2("간격 줄여"), 그림 오른쪽 여백은 챌린지 번개와 같은 6(그림 기준 실측) — 선물 그림이 12 칸을 1만 남기고 차서 칸은 오른쪽 5(챌린지는 4).
-   배경: #FC4420 → #DD48FB, Figma 핸들은 챌린지와 같은 (-1,10)→(63.5,23.4) — 폭 68 · 높이 20 기준 CSS 위치로 옮김. 치환할 시멘틱 없음.
-   아이콘은 Figma 시안에 없어서(사용자 "아이콘 선물상자") GNB 이벤트 메뉴와 같은 ic-v2-navigation-community-event-fill 벡터 */
+/* "퀴즈 타임" (Figma 68684:459838) — 68 x 20, 시계 아이콘(ic-v2-object-clock-fill 12) 칸 x 51 · 글자 ↔ 그림 2 · 오른쪽 6.
+   배경 #F65949 → #EC637E(41.1%) → #F23242, Figma 핸들 (13.5,15)→(55.0,24.9)을 폭 68 · 높이 20 기준 CSS 위치로 옮김. 치환할 시멘틱 없음 */
 .badge-menu-challenge--quiz {
   width: 6.8rem;
-  background: linear-gradient(101.7deg, #fc4420 1.5%, #dd48fb 94.8%);
+  background: linear-gradient(103.4deg, #f65949 23.5%, #ec637e 48.3%, #f23242 83.8%);
 }
 .badge-menu-challenge--quiz .badge-menu-challenge__icon { right: 0.5rem; }
-/* 12-08 시안 교체(사용자 "컬러랑 아이콘을 다르게", 애니메이션은 유지) — Figma img_badge_lounge 68616:459710:
-   배경 #FF5252 → #3FAFFF(핸들 (-1,10)→(69.0,25.3), 폭 69 · 높이 20 기준 CSS 위치로 옮김, 치환할 시멘틱 없음),
-   아이콘 = 🎁 이모지 글자 11(Figma x 52 · 글자와 같은 그림자) → 폭 69(글자 끝 50 ↔ 이모지 2, 오른쪽 6 — 직전 간격 규칙과 같음).
-   되돌리기: 아래 규칙 지우고 js GNB_LOUNGE_BADGES quiz icon: 'gift' → 위 주황→보라 + 선물상자 벡터(개발 전달 WebP와 같은 상태) */
-/* 12-08 사용자 "선물 이미지 12*12로 키워, 우측 여백도" — 이모지 11 → 12, 글자 ↔ 그림 2 · 오른쪽 그림 여백 6 유지 → 폭 69 → 70.
-   (직전: 폭 69 · 이모지 11 · top 5. 그라데이션 위치는 폭 70 기준으로 다시 계산)
-   12-08 아이콘 교체(Figma 68616:459778, ic-v2-object-satisfied-fill 12 — 얼굴 그림은 칸 안 0.75~11.25):
-   폭 70 → 68, 아이콘 칸은 위 .badge-menu-challenge--quiz .badge-menu-challenge__icon(오른쪽 5 → 칸 x 51, 위 4) 그대로 씀 →
-   글자 끝 ↔ 얼굴 1.75 · 얼굴 오른쪽 여백 5.75 (정수 픽셀 칸에서 2 · 6에 가장 가까움, Figma 시안은 폭 69 · 칸 x 51). 이모지 규칙은 icon: 'emoji'로 되돌릴 때용
-   12-08 선물상자 벡터로 다시 되돌림(js icon: 'gift') — 폭 68 · 칸 x 51 그대로, 선물 그림 52~62 → 글자 ↔ 그림 2 · 오른쪽 6 (개발 전달 WebP와 같음)
-   12-09 아이콘 별로 교체(Figma 68616:459723, ic-v2-community-star-fill 12 · Figma 칸 x 51 · 위 3, 배경은 주황→보라 그대로) — js icon: 'star'.
-   폭 68 · 칸 x 51 그대로, 별 그림은 칸 안 1.0~11.0 → 글자 ↔ 별 2 · 오른쪽 6. 색은 Figma on-surface-elevation-1(다크 #EBEBEB)이지만 라이트에선 어두워져서
-   글자 · 다른 아이콘과 같은 흰색(currentColor) + 같은 그림자 */
-.badge-menu-challenge--quiz {
-  width: 6.8rem;
-  /* 12-08 사용자 "컬러 기존 컬러로" → 처음 퀴즈 타임 컬러(Figma 68616:459675, 개발 전달 WebP와 같은 색) #FC4420 → #DD48FB,
-     핸들 (-1,10)→(63.5,23.4)을 폭 70 · 높이 20 기준 CSS로 옮김. 치환할 시멘틱 없음.
-     (거쳐 간 값: 빨강→파랑 linear-gradient(102.4deg, #ff5252 1.6%, #3fafff 100.3%) · 보라→파랑 linear-gradient(122.4deg, #6327e3 19.2%, #6ca1ff 83.4%)) */
-  /* 12-09 사용자 "뱃지 컬러 · 아이콘 그림자 추가"(Figma 68616:459723) → #4179FF → #C1D456, 핸들은 그대로 (-1,10)→(63.5,23.4)라 각도 · 위치 같음. 치환할 시멘틱 없음.
-     별 그림자(검정 51% · 흐림 0.578)는 .badge-menu-challenge__icon drop-shadow와 같은 값이라 그대로.
-     (직전 주황→보라: linear-gradient(101.7deg, #fc4420 1.5%, #dd48fb 94.8%) — 개발 전달 WebP 색) */
-  /* 12-09 사용자 "뱃지 컬러 변경"(Figma 68684:459838) → #DD48FB → #5673F6(챌린지 색을 거꾸로), 핸들 같아 각도 · 위치 그대로. 치환할 시멘틱 없음.
-     (직전 파랑→연두: linear-gradient(101.7deg, #4179ff 1.5%, #c1d456 94.8%) — Figma 68616:459723) */
-  /* 12-09 사용자 "컬러 다시"(Figma 68684:459838 갱신, 시안 폭도 68) → #BCFB48 → #5673F6, 핸들 같아 각도 · 위치 그대로. 치환할 시멘틱 없음.
-     (직전 보라→파랑: linear-gradient(101.7deg, #dd48fb 1.5%, #5673f6 94.8%)) */
-  /* 12-09 사용자 "컬러 다시" 한 번 더(Figma 68684:459838 갱신) → #61DF4B → #5673F6, 핸들 같아 각도 · 위치 그대로. 치환할 시멘틱 없음.
-     (직전 연두→파랑: linear-gradient(101.7deg, #bcfb48 1.5%, #5673f6 94.8%)) */
-  /* 12-09 사용자 "뱃지 컬러 · 아이콘 다시 변경"(Figma 68684:459838 갱신) → #FF4D3F → #FF7B7B(가운데 50%) → #A8000E, 아이콘 시계(js icon: 'clock').
-     핸들이 (-1,10)→(44.6,39.4)로 바뀌어 각도 · 위치 다시 계산(폭 68 · 높이 20 기준, 직전과 같은 방법). 치환할 시멘틱 없음.
-     (직전 초록→파랑: linear-gradient(101.7deg, #61df4b 1.5%, #5673f6 94.8%)) */
-  /* 12-09 사용자 "뱃지 컬러 다시"(Figma 68684:459838 갱신) → 가운데 #FF7B7B → #FF5858, 끝 #A8000E → #A8003E. 핸들 같아 각도 · 위치 그대로.
-     (직전: linear-gradient(122.8deg, #ff4d3f 6.7%, #ff7b7b 46.6%, #a8000e 86.5%)) */
-  /* 12-09 사용자 "컬러 다시"(Figma 68684:459838 갱신) → #FF4D3F → #A8003E(54.8%) → #FF5858, 핸들 (5.5,11.5)→(55.6,37.4)로 바뀌어
-     각도 · 위치 다시 계산(폭 68 · 높이 20 기준, 같은 방법). 치환할 시멘틱 없음.
-     (직전: linear-gradient(122.8deg, #ff4d3f 6.7%, #ff5858 46.6%, #a8003e 86.5%)) */
-  /* 12-09 사용자 "컬러 다시"(Figma 68684:459838 갱신) → #FF4D3F → #C91A5A(41.1%) → #FF9452, 핸들 같아 각도 · 양끝 위치 그대로(가운데만 다시 계산).
-     (직전: linear-gradient(117.3deg, #ff4d3f 14.6%, #a8003e 59%, #ff5858 95.6%)) */
-  /* 12-09 사용자 "컬러 다시"(Figma 68684:459838 갱신) → #F65949 → #EC637E(41.1%) → #F23242, 핸들 (13.5,15)→(55.0,24.9)로 바뀌어
-     각도 · 위치 다시 계산(폭 68 · 높이 20 기준, 같은 방법). 치환할 시멘틱 없음.
-     (직전: linear-gradient(117.3deg, #ff4d3f 14.6%, #c91a5a 47.9%, #ff9452 95.6%)) */
-  background: linear-gradient(103.4deg, #f65949 23.5%, #ec637e 48.3%, #f23242 83.8%); /* 폭 68 기준 */
-}
-.badge-menu-challenge__emoji {
-  position: absolute;
-  top: 0.45rem; /* 그림(12) 위아래 가운데 — 이모지 그림이 글자 박스보다 위로 ~0.8 나와서 실측으로 맞춤 */
-  left: 5.2rem;
-  font-size: 1.2rem;
-  line-height: 1.2rem;
-  text-shadow: 0 0 0.771px rgba(0, 0, 0, 0.51);
-}
 
 /* 빛이 흐르는 효과 — 예전 오늘의 1등 뱃지와 같음(실제 라운지 웹 EVENT 뱃지 animate-shine):
    흰 50% 띠를 4초마다 처음 30% 동안 오른쪽 밖 → 왼쪽 밖으로 한 번 */
@@ -507,10 +455,8 @@ body { margin: 0; }
   0%       { background-position: 200% 50%; }
   30%, 100% { background-position: -100% 50%; }
 }
-/* 라운지 롤링 뱃지 빛(사용자 12-09 "퀴즈 타임 빛이 가끔 안 보여"): 빛 4초 주기 ↔ 롤링 3초 주기가 따로 돌아서
-   12초마다 퀴즈 타임이 보이는 3초 동안 빛이 한 번도 안 지나가는 때가 생겼음(챌린지는 우연히 매번 걸림).
-   → 롤링 안에선 무한 반복 대신 뱃지가 나타날 때마다(is-current · is-enter) 한 번만 — 올라오는 모션(700ms) 끝나고 바로 지나감.
-   지나가는 속도 · 곡선은 그대로(4초의 30% = 1.2초, ease-in-out). 롤링 아닌(뱃지 1개) 경우는 위 무한 반복 그대로 */
+/* 롤링 안에선 뱃지가 나타날 때마다(is-current · is-enter) 빛이 한 번 — 올라오는 모션(700ms) 끝나고 바로 지나감
+   (4초의 30% = 1.2초, ease-in-out). 롤링 아닌(뱃지 1개) 경우는 위 무한 반복 */
 .badge-menu-roll .badge-menu-challenge::after { animation: none; }
 .badge-menu-roll .badge-menu-challenge.is-current::after,
 .badge-menu-roll .badge-menu-challenge.is-enter::after { animation: gnb-badge-shine 4s ease-in-out 700ms 1 both; }
