@@ -458,7 +458,10 @@ body { margin: 0; }
   /* 12-08 사용자 "컬러 기존 컬러로" → 처음 퀴즈 타임 컬러(Figma 68616:459675, 개발 전달 WebP와 같은 색) #FC4420 → #DD48FB,
      핸들 (-1,10)→(63.5,23.4)을 폭 70 · 높이 20 기준 CSS로 옮김. 치환할 시멘틱 없음.
      (거쳐 간 값: 빨강→파랑 linear-gradient(102.4deg, #ff5252 1.6%, #3fafff 100.3%) · 보라→파랑 linear-gradient(122.4deg, #6327e3 19.2%, #6ca1ff 83.4%)) */
-  background: linear-gradient(101.7deg, #fc4420 1.5%, #dd48fb 94.8%); /* 폭 68 기준 (폭 70일 땐 1.4% → 92.2%) */
+  /* 12-09 사용자 "뱃지 컬러 · 아이콘 그림자 추가"(Figma 68616:459723) → #4179FF → #C1D456, 핸들은 그대로 (-1,10)→(63.5,23.4)라 각도 · 위치 같음. 치환할 시멘틱 없음.
+     별 그림자(검정 51% · 흐림 0.578)는 .badge-menu-challenge__icon drop-shadow와 같은 값이라 그대로.
+     (직전 주황→보라: linear-gradient(101.7deg, #fc4420 1.5%, #dd48fb 94.8%) — 개발 전달 WebP 색) */
+  background: linear-gradient(101.7deg, #4179ff 1.5%, #c1d456 94.8%); /* 폭 68 기준 (폭 70일 땐 1.4% → 92.2%) */
 }
 .badge-menu-challenge__emoji {
   position: absolute;
