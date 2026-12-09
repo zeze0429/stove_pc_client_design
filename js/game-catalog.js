@@ -50,7 +50,8 @@ var GAME_CATALOG = {
   'gigabash-4-titans': { name: 'GigaBash - 4 Titans DLC', genre: '액션', type: 'dlc', ext: 'jpg' },
   'flower-survivors-ribo': { name: '플라워 서바이버스 DLC - 영웅 리보', genre: '액션', type: 'dlc' },
   'storm-maid': { name: '폭풍의 메이드: 시크릿 커리큘럼 콜라보 DLC', genre: '퍼즐', type: 'dlc' },
-  'eyes-nose-mouth': { name: '눈, 코, 입', genre: '기타', type: 'demo' },
+  // 12-09 사용자 "눈, 코, 입 → 스푸키친(이미지 · 데이터만)": 온스토브 스토어 스푸키친 DEMO 상품(썸네일 500 원본, 장르 = 스토어 첫 장르). 직전 = 'eyes-nose-mouth' 눈, 코, 입 · 기타 · demo (썸네일 파일은 남겨 둠)
+  spookitchen: { name: '스푸키친 Spookitchen', genre: '시뮬레이션', type: 'demo' },
   'hamster-talk': { name: '햄스터 톡', genre: '시뮬레이션' },
   gigabash: { name: '기가배시 (GigaBash) : 괴수 몬스터 대난투', genre: '액션' },
   sisters: { name: '시스터즈: 여름의 마지막 날 (Sisters: Last Day of Summer)', genre: '비주얼 노벨' },

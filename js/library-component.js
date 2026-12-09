@@ -60,7 +60,7 @@ var LIBRARY_OWNED = [
   { id: 'suicide-countdown', action: 'install' },
   { id: 'happy-quest', action: 'play', played: 20160, total: '총 146시간 8분' },
   { id: 'four-lights', action: 'install' },
-  { id: 'eyes-nose-mouth', action: 'install' },
+  { id: 'spookitchen', action: 'install' }, // 12-09 사용자 "눈, 코, 입 → 스푸키친" — 같은 자리 · 같은 상태(설치). 직전 = eyes-nose-mouth
   { id: 'cabbage', action: 'update' },
   { id: 'utawarerumono', action: 'install' },
   { id: 'hamster-talk', action: 'update' },
