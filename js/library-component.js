@@ -721,14 +721,15 @@ var LibraryMain = {
         var sp = p.firstElementChild;
         if (p.scrollWidth - p.clientWidth <= 1 || !sp || !sp.animate) return;
         // 한 방향 반복(12-09 사용자 "끝까지 갔다 거꾸로 흐르는 게 맞나" → 선택): 흐를 때만 같은 이름을 24px 뒤에 하나 더 붙이고(aria-hidden),
-        // 둘 다 왼쪽으로 (이름 폭 + 24)만큼 — 그 자리에 오면 붙인 이름이 원래 이름 자리와 같아서 이어 보임 → 0.8초 멈춤 → 반복.
+        // 둘 다 왼쪽으로 (이름 폭 + 24)만큼 — 그 자리에 오면 붙인 이름이 원래 이름 자리와 같아서 이어 보임 → 1.5초 멈춤 → 반복.
         // 호버하자마자 linear 초당 30px. 직전 = 왕복(끝 · 처음 0.8초 멈춤)
         var gap = 24, dist = sp.getBoundingClientRect().width / (p.getBoundingClientRect().width / p.offsetWidth || 1) + gap;
         var dup = sp.cloneNode(true);
         dup.className = 'library-card__info-name-dup';
         dup.setAttribute('aria-hidden', 'true');
         p.appendChild(dup);
-        var move = dist / 30 * 1000, hold = 800, total = move + hold, x = 'translateX(' + -dist + 'px)';
+        var move = dist / 30 * 1000, hold = 1500, total = move + hold, // 12-09 멈춤 0.8 → 1.5초(사용자 "한 번 멈추고 다시 시작할 때 좀 더 길게")
+             x = 'translateX(' + -dist + 'px)';
         var frames = [
           { transform: 'translateX(0)', offset: 0 },
           { transform: x, offset: move / total },
