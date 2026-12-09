@@ -754,10 +754,10 @@ var LibraryMain = {
       var url = 'game-detail.html?id=' + encodeURIComponent(g.id);
       location.href = typeof gnbFreshUrl === 'function' ? gnbFreshUrl(url) : url;
     },
-    // 12-09 test 카드 실행 버튼 — 지금은 설치만 동작(설치 중 카드로). 플레이 · 업데이트는 그대로 아무 일 없음
+    // 12-09 test 카드 실행 버튼 — 설치 · 업데이트면 진행 카드로(사용자 "다른 카드들도 이렇게", 업데이트도 같은 카드 · 문구만 "업데이트 중"). 플레이는 아무 일 없음
     onCardAction: function (g) {
-      if (!this.libTest || g.action !== 'install' || this.installs[g.id]) return;
-      this.installs[g.id] = { pct: 0, paused: false, done: false };
+      if (!this.libTest || (g.action !== 'install' && g.action !== 'update') || this.installs[g.id]) return;
+      this.installs[g.id] = { kind: g.action, pct: 0, paused: false, done: false };
       this.runInstallTimer();
     },
     toggleInstallPause: function (g) {
@@ -1276,7 +1276,7 @@ var LibraryMain = {
                     '<p v-if="g.genre" class="library-card__info-genre">{{ g.genre }}</p>' +
                   '</div>' +
                   '<div class="library-card__install-bottom">' +
-                    '<p class="library-card__install-status"><span class="library-card__install-pct">{{ Math.floor(installs[g.id].pct) }}%</span><span class="library-card__install-label">{{ installs[g.id].paused ? \'일시정지 됨\' : \'설치 중\' }}</span></p>' +
+                    '<p class="library-card__install-status"><span class="library-card__install-pct">{{ Math.floor(installs[g.id].pct) }}%</span><span class="library-card__install-label">{{ installs[g.id].paused ? \'일시정지 됨\' : installs[g.id].kind === \'update\' ? \'업데이트 중\' : \'설치 중\' }}</span></p>' +
                     '<span class="library-card__install-bar" aria-hidden="true"><span :style="{ width: installs[g.id].pct + \'%\' }"></span></span>' +
                     '<button class="stds-button stds-button-tertiary stds-button-sm library-card__install-button" type="button" @click="toggleInstallPause(g)">' +
                       '<i :class="installs[g.id].paused ? \'ic-v2-object-download-line\' : \'ic-v2-media-av-pause-fill\'"></i>{{ installs[g.id].paused ? \'이어받기\' : \'일시정지\' }}' +
