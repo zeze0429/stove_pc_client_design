@@ -183,10 +183,12 @@
   /* 12-09 사용자 "컬러랑 블러가 너무 위에까지 차있어, 이미지가 좀 보여야" — Figma 시안과 나란히 비교:
      Figma 배경 블러는 칠(검정 20% → 0) 투명도만큼 위로 갈수록 옅어지고 세기 10 = CSS blur(5px)(Figma 값의 절반).
      직전 = blur(10px) 카드 전체 같은 세기(위쪽 그림이 거의 안 보였음) */
+  /* 12-09 2차(사용자 "블러 위치 좀 더 조정", Figma와 나란히 스크린샷): Figma는 위에서 28~34% 사이에서 빨리 블러가 시작되고 아래는 전부 블러 —
+     줄마다 선명도를 재서 맞춤 → 마스크 = 아래 61%까지 가득, 61~71%에서 smoothstep으로 사라짐(카드 위 29~39%). 직전 = 0~100% 전체에 걸쳐 서서히 */
   -webkit-backdrop-filter: blur(5px);
   backdrop-filter: blur(5px);
-  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.957) 12.5%, rgba(0, 0, 0, 0.844) 25%, rgba(0, 0, 0, 0.684) 37.5%, rgba(0, 0, 0, 0.5) 50%, rgba(0, 0, 0, 0.316) 62.5%, rgba(0, 0, 0, 0.156) 75%, rgba(0, 0, 0, 0.043) 87.5%, transparent 100%);
-  mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.957) 12.5%, rgba(0, 0, 0, 0.844) 25%, rgba(0, 0, 0, 0.684) 37.5%, rgba(0, 0, 0, 0.5) 50%, rgba(0, 0, 0, 0.316) 62.5%, rgba(0, 0, 0, 0.156) 75%, rgba(0, 0, 0, 0.043) 87.5%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 61%, rgba(0, 0, 0, 0.957) 62.25%, rgba(0, 0, 0, 0.844) 63.5%, rgba(0, 0, 0, 0.684) 64.75%, rgba(0, 0, 0, 0.5) 66%, rgba(0, 0, 0, 0.316) 67.25%, rgba(0, 0, 0, 0.156) 68.5%, rgba(0, 0, 0, 0.043) 69.75%, transparent 71%);
+  mask-image: linear-gradient(to top, #000 0%, #000 61%, rgba(0, 0, 0, 0.957) 62.25%, rgba(0, 0, 0, 0.844) 63.5%, rgba(0, 0, 0, 0.684) 64.75%, rgba(0, 0, 0, 0.5) 66%, rgba(0, 0, 0, 0.316) 67.25%, rgba(0, 0, 0, 0.156) 68.5%, rgba(0, 0, 0, 0.043) 69.75%, transparent 71%);
 }
 .library-card__install-tint {
   top: 16%; /* Figma 200 중 아래 168 */
