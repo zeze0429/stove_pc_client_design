@@ -757,24 +757,29 @@ var LibraryMain = {
     // 12-09 test 카드 실행 버튼 — 설치 · 업데이트면 진행 카드로(사용자 "다른 카드들도 이렇게", 업데이트도 같은 카드 · 문구만 "업데이트 중"). 플레이는 아무 일 없음
     onCardAction: function (g) {
       if (!this.libTest || (g.action !== 'install' && g.action !== 'update') || this.installs[g.id]) return;
-      this.installs[g.id] = { kind: g.action, pct: 0, paused: false, done: false };
+      // 12-09 사용자 "동시에 설치는 안 돼, 먼저 진행 중인 카드가 있으면 대기 중" — 누른 순서대로 한 개씩(설치 · 업데이트 같은 줄)
+      var busy = Object.keys(this.installs).some(function (id) { return !this.installs[id].done; }, this);
+      this.installs[g.id] = { kind: g.action, pct: 0, paused: false, done: false, waiting: busy };
       this.runInstallTimer();
     },
     toggleInstallPause: function (g) {
       var it = this.installs[g.id];
-      if (it && !it.done) it.paused = !it.paused;
+      if (it && !it.done && !it.waiting) it.paused = !it.paused;
     },
     // 진행 더미: 0.1초마다 0.3~1.2%(평균 약 13초) — 막대는 CSS transition으로 이어서 움직임
     runInstallTimer: function () {
       if (this._installTimer) return;
       var vm = this;
       this._installTimer = setInterval(function () {
-        var busy = false;
+        // 진행은 맨 앞(누른 순서) 한 개만 — 나머지는 대기 중. 앞 카드를 일시정지하면 뒤도 그대로 기다림(다운로드 관리와 같음)
+        var busy = false, active = null;
         Object.keys(vm.installs).forEach(function (id) {
           var it = vm.installs[id];
           if (it.done) return;
           busy = true;
-          if (it.paused) return;
+          if (!active) active = id;
+          it.waiting = active !== id;
+          if (it.waiting || it.paused) return;
           it.pct = Math.min(100, it.pct + 0.3 + Math.random() * 0.9);
           if (it.pct >= 100) {
             it.done = true;
@@ -1276,10 +1281,13 @@ var LibraryMain = {
                     '<p v-if="g.genre" class="library-card__info-genre">{{ g.genre }}</p>' +
                   '</div>' +
                   '<div class="library-card__install-bottom">' +
-                    '<p class="library-card__install-status"><span class="library-card__install-pct">{{ Math.floor(installs[g.id].pct) }}%</span><span class="library-card__install-label">{{ installs[g.id].paused ? \'일시정지 됨\' : installs[g.id].kind === \'update\' ? \'업데이트 중\' : \'설치 중\' }}</span></p>' +
+                    '<p class="library-card__install-status"><span class="library-card__install-pct">{{ Math.floor(installs[g.id].pct) }}%</span><span class="library-card__install-label">{{ installs[g.id].waiting ? \'\' : installs[g.id].paused ? \'일시정지 됨\' : installs[g.id].kind === \'update\' ? \'업데이트 중\' : \'설치 중\' }}</span></p>' +
                     '<span class="library-card__install-bar" aria-hidden="true"><span :style="{ width: installs[g.id].pct + \'%\' }"></span></span>' +
-                    '<button class="stds-button stds-button-tertiary stds-button-sm library-card__install-button" type="button" @click="toggleInstallPause(g)">' +
-                      '<i :class="installs[g.id].paused ? \'ic-v2-object-download-line\' : \'ic-v2-media-av-pause-fill\'"></i>{{ installs[g.id].paused ? \'이어받기\' : \'일시정지\' }}' +
+                    '<button class="stds-button stds-button-tertiary stds-button-sm library-card__install-button" type="button" :disabled="installs[g.id].waiting" @click="toggleInstallPause(g)">' + // 대기 중: 버튼에 "대기 중"(사용자 12-09) — 아직 시작 전이라 누를 수 없음, 모양은 기본 그대로
+                      '<template v-if="installs[g.id].waiting">' + // 아이콘 = 다운로드 관리 'DLC 설치 중' 점 3개(사용자 "--- 애니메이션")
+                        '<svg class="library-card__install-dots" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="2" cy="8" r="2"/><circle cx="8" cy="8" r="2"/><circle cx="14" cy="8" r="2"/></svg>대기 중' +
+                      '</template>' +
+                      '<template v-else><i :class="installs[g.id].paused ? \'ic-v2-object-download-line\' : \'ic-v2-media-av-pause-fill\'"></i>{{ installs[g.id].paused ? \'이어받기\' : \'일시정지\' }}</template>' +
                     '</button>' +
                   '</div>' +
                 '</div>' +
