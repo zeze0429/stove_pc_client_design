@@ -467,7 +467,10 @@ body { margin: 0; }
      (직전 보라→파랑: linear-gradient(101.7deg, #dd48fb 1.5%, #5673f6 94.8%)) */
   /* 12-09 사용자 "컬러 다시" 한 번 더(Figma 68684:459838 갱신) → #61DF4B → #5673F6, 핸들 같아 각도 · 위치 그대로. 치환할 시멘틱 없음.
      (직전 연두→파랑: linear-gradient(101.7deg, #bcfb48 1.5%, #5673f6 94.8%)) */
-  background: linear-gradient(101.7deg, #61df4b 1.5%, #5673f6 94.8%); /* 폭 68 기준 (폭 70일 땐 1.4% → 92.2%) */
+  /* 12-09 사용자 "뱃지 컬러 · 아이콘 다시 변경"(Figma 68684:459838 갱신) → #FF4D3F → #FF7B7B(가운데 50%) → #A8000E, 아이콘 시계(js icon: 'clock').
+     핸들이 (-1,10)→(44.6,39.4)로 바뀌어 각도 · 위치 다시 계산(폭 68 · 높이 20 기준, 직전과 같은 방법). 치환할 시멘틱 없음.
+     (직전 초록→파랑: linear-gradient(101.7deg, #61df4b 1.5%, #5673f6 94.8%)) */
+  background: linear-gradient(122.8deg, #ff4d3f 6.7%, #ff7b7b 46.6%, #a8000e 86.5%); /* 폭 68 기준 */
 }
 .badge-menu-challenge__emoji {
   position: absolute;
