@@ -1120,9 +1120,8 @@ var LibraryMain = {
            // 페이지(quickPer장)마다 빠른 실행 폭 고정 상자 — 카드들이 동시에 커지고 줄어도 합이 항상 그 폭
            '<div v-for="(page, p) in quickPageList" :key="p" class="library-quick__page" :class="{ \'is-offpage\': p !== quickPage, \'is-full\': page.length === quickStep }">' +
             '<div v-for="g in page" :key="g.key" class="library-quick__card"' +
-              ' :style="libTest ? cardTintStyle(g) : null"' + // 12-09 test: 펼친 카드 검정 60% 대신 게임 색(보유게임 카드와 같은 --card-tint) — css/library-test.css
               ' :class="{ \'is-active\': g.index === quickActive, \'library-quick__card--ad\': g.ad }" @mouseenter="hoverQuick(g.index)" @click="openGameDetail($event, g)" @contextmenu.prevent="g.ad || openCardMenu($event, g)">' + // 클릭 = 게임 상세(12-02, 광고 게임 포함)
-              '<img class="library-quick__thumb" :src="g.thumb" alt="" @load="onCardImgLoad($event, g)" />' + // test: 보유게임 카드 이미지가 아직 안 불렸어도 색을 뽑게(같은 게임 = 같은 색)
+              '<img class="library-quick__thumb" :src="g.thumb" alt="" />' +
               // 펼친 카드 — 같은 이미지를 크게 깔고 흐리게 + 검정 60%
               '<div class="library-quick__expanded">' +
                 '<div class="library-quick__backdrop"><img :src="g.thumb" alt="" /></div>' +
