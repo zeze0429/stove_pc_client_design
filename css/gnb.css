@@ -494,6 +494,13 @@ body { margin: 0; }
   0%       { background-position: 200% 50%; }
   30%, 100% { background-position: -100% 50%; }
 }
+/* 라운지 롤링 뱃지 빛(사용자 12-09 "퀴즈 타임 빛이 가끔 안 보여"): 빛 4초 주기 ↔ 롤링 3초 주기가 따로 돌아서
+   12초마다 퀴즈 타임이 보이는 3초 동안 빛이 한 번도 안 지나가는 때가 생겼음(챌린지는 우연히 매번 걸림).
+   → 롤링 안에선 무한 반복 대신 뱃지가 나타날 때마다(is-current · is-enter) 한 번만 — 올라오는 모션(700ms) 끝나고 바로 지나감.
+   지나가는 속도 · 곡선은 그대로(4초의 30% = 1.2초, ease-in-out). 롤링 아닌(뱃지 1개) 경우는 위 무한 반복 그대로 */
+.badge-menu-roll .badge-menu-challenge::after { animation: none; }
+.badge-menu-roll .badge-menu-challenge.is-current::after,
+.badge-menu-roll .badge-menu-challenge.is-enter::after { animation: gnb-badge-shine 4s ease-in-out 700ms 1 both; }
 
 /* ---- AD 배너 (200 x 40) ---------------------------------- */
 .gnb-ad {
