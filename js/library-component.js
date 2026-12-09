@@ -401,6 +401,9 @@ var LibraryMain = {
       // 12-02 끄는 중 원래 자리 점선 길이 — 카드 둘레를 4+8 단위로 나눈 값(beginCardDrag가 잼). 고정 444(= 120 정사각 카드 둘레 445.7)였을 땐
       // 카드가 커지면(test 4:5 · 158×198 둘레 678) 점 · 간격이 같이 늘어 6/12처럼 넓어 보였음(사용자 "점선 사이가 너무 넓어")
       cardDashLen: 444,
+      // 12-09 test: 설치 버튼 → 카드가 설치 중 모습(Figma 68616:455171)으로 바뀌고 진행률이 올라감 — 게임 id → { pct, paused, done }.
+      // 100%면 done(설치 레이어 사라짐) → 0.4초 뒤 action 'play'. 페이지 안에서만(새로 고침하면 원래 데이터)
+      installs: {},
       cardTints: {}, // test: 카드 아래 정보 칸 그라데이션 색(게임 id → 'r,g,b') — 썸네일 아래쪽 평균색(onCardImgLoad)
       quickPage: 0,
       quickActive: 0, // 넓게 펼쳐진 카드 — 마우스를 올린 카드, 없으면 지금 페이지 첫 카드
@@ -451,6 +454,7 @@ var LibraryMain = {
   },
   unmounted: function () {
     clearTimeout(this._toastTimer);
+    clearInterval(this._installTimer);
     document.removeEventListener('click', this._onDocClick);
     document.removeEventListener('keydown', this._onCardDragKey);
     this.endCardDrag(false);
@@ -749,6 +753,40 @@ var LibraryMain = {
       if (e && e.target && e.target.closest && e.target.closest('button')) return;
       var url = 'game-detail.html?id=' + encodeURIComponent(g.id);
       location.href = typeof gnbFreshUrl === 'function' ? gnbFreshUrl(url) : url;
+    },
+    // 12-09 test 카드 실행 버튼 — 지금은 설치만 동작(설치 중 카드로). 플레이 · 업데이트는 그대로 아무 일 없음
+    onCardAction: function (g) {
+      if (!this.libTest || g.action !== 'install' || this.installs[g.id]) return;
+      this.installs[g.id] = { pct: 0, paused: false, done: false };
+      this.runInstallTimer();
+    },
+    toggleInstallPause: function (g) {
+      var it = this.installs[g.id];
+      if (it && !it.done) it.paused = !it.paused;
+    },
+    // 진행 더미: 0.1초마다 0.3~1.2%(평균 약 13초) — 막대는 CSS transition으로 이어서 움직임
+    runInstallTimer: function () {
+      if (this._installTimer) return;
+      var vm = this;
+      this._installTimer = setInterval(function () {
+        var busy = false;
+        Object.keys(vm.installs).forEach(function (id) {
+          var it = vm.installs[id];
+          if (it.done) return;
+          busy = true;
+          if (it.paused) return;
+          it.pct = Math.min(100, it.pct + 0.3 + Math.random() * 0.9);
+          if (it.pct >= 100) {
+            it.done = true;
+            setTimeout(function () {
+              var g = vm.ownedAll.filter(function (x) { return x.id === id; })[0];
+              if (g) g.action = 'play';
+              delete vm.installs[id];
+            }, 400);
+          }
+        });
+        if (!busy) { clearInterval(vm._installTimer); vm._installTimer = null; }
+      }, 100);
     },
     onOwnedCardClick: function (e, g) {
       if (this.selecting) this.toggleSelect(g);
@@ -1208,7 +1246,7 @@ var LibraryMain = {
               '\'is-drag-origin\': store.cardDrag && store.cardDrag.gameIds.indexOf(g.id) >= 0 }" ' +
             ':aria-checked="selecting ? String(isSelected(g)) : null" :role="selecting ? \'checkbox\' : null" @click="onOwnedCardClick($event, g)" ' +
             '@mousedown="onCardPointerDown($event, g)" @dragstart.prevent @contextmenu.prevent="openCardMenu($event, g)">' +
-            '<div class="library-card__thumb" :style="libTest ? cardTintStyle(g) : null">' + // 12-02 test: 게임 색을 썸네일 칸에 — 이미지 아래 빈칸 바탕 · 정보 칸 그라데이션이 같이 씀
+            '<div class="library-card__thumb" :class="{ \'is-installing\': installs[g.id] && !installs[g.id].done }" :style="libTest ? cardTintStyle(g) : null">' + // 12-02 test: 게임 색을 썸네일 칸에 — 이미지 아래 빈칸 바탕 · 정보 칸 그라데이션이 같이 씀
               '<span class="library-card__media"><img :src="g.thumb" alt="" loading="lazy" @load="onCardImgLoad($event, g)" /></span>' +
               // 12-02 test(libTest): 정보를 썸네일 안 아래로 — 온스토브 프로필 스토어 상품 카드(profile.onstove.com/…/products) 구조 그대로:
               //   블러(아래 절반 가득 → 위로 사라짐) · 검정 20% 그라데이션 · 게임 색 그라데이션 → 뱃지 · 이름 · 장르 · 플레이, 호버하면 아래에 버튼 줄이 열림
@@ -1224,8 +1262,26 @@ var LibraryMain = {
                   // 12-02 사용자 "플레이 정보는 바로 안 보여주고, 호버할 때 넓어지는 자리에 버튼 3개 대신 플레이 정보랑 플레이 · 업데이트 · 설치 버튼(너비에 맞게)"
                   '<div v-if="!selecting" class="library-card__info-actions"><div>' +
                     '<p v-if="g.lastPlayed" class="library-card__info-played"><i class="ic-v2-media-av-play-round-fill" aria-hidden="true"></i><span>{{ g.lastPlayed }}</span></p>' +
-                    '<button class="stds-button stds-button-blue stds-button-sm library-card__info-button" type="button"><i :class="actionIcon(g.action)"></i>{{ LIBRARY_TEST_ACTION_TEXT[g.action] }}</button>' +
+                    '<button class="stds-button stds-button-blue stds-button-sm library-card__info-button" type="button" @click="onCardAction(g)"><i :class="actionIcon(g.action)"></i>{{ LIBRARY_TEST_ACTION_TEXT[g.action] }}</button>' +
                   '</div></div>' +
+                '</div>' +
+              '</div>' +
+              // 12-09 test 설치 중(Figma 68616:455171): 썸네일 게임 색 80% · 카드 전체 블러 + 검정 20% · 게임 색 그라데이션, 이름 · 장르는 위로,
+              // 아래 = 진행률(50% 설치 중) · 막대 · 일시정지 버튼. 일시정지하면 "일시정지 됨" · 이어받기(다운로드 관리와 같은 문구 · 아이콘)
+              '<div v-if="libTest && installs[g.id]" class="library-card__install" :class="{ \'is-done\': installs[g.id].done }" data-name="installing">' +
+                '<span class="library-card__install-dim" aria-hidden="true"></span><span class="library-card__install-blur" aria-hidden="true"></span><span class="library-card__install-tint" aria-hidden="true"></span>' +
+                '<div class="library-card__install-body">' +
+                  '<div class="library-card__info-text library-card__install-top">' +
+                    '<p class="library-card__info-name">{{ g.name }}</p>' +
+                    '<p v-if="g.genre" class="library-card__info-genre">{{ g.genre }}</p>' +
+                  '</div>' +
+                  '<div class="library-card__install-bottom">' +
+                    '<p class="library-card__install-status"><span class="library-card__install-pct">{{ Math.floor(installs[g.id].pct) }}%</span><span class="library-card__install-label">{{ installs[g.id].paused ? \'일시정지 됨\' : \'설치 중\' }}</span></p>' +
+                    '<span class="library-card__install-bar" aria-hidden="true"><span :style="{ width: installs[g.id].pct + \'%\' }"></span></span>' +
+                    '<button class="stds-button stds-button-tertiary stds-button-sm library-card__install-button" type="button" @click="toggleInstallPause(g)">' +
+                      '<i :class="installs[g.id].paused ? \'ic-v2-object-download-line\' : \'ic-v2-media-av-pause-fill\'"></i>{{ installs[g.id].paused ? \'이어받기\' : \'일시정지\' }}' +
+                    '</button>' +
+                  '</div>' +
                 '</div>' +
               '</div>' +
               '<span class="library-card__border" aria-hidden="true"></span>' +

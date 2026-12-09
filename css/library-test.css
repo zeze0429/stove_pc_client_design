@@ -158,3 +158,88 @@
   clip-path: inset(0 -100vw);
   pointer-events: none;
 }
+
+/* ---- 12-09 설치 중 카드 (사용자 "설치 버튼 클릭 시 변하는 카드" Figma 68616:455171 + "설치되는 애니메이션") ----
+   층(아래 → 위): 썸네일 위 게임 색 80% → 카드 전체 블러 10 + 검정 20%(아래 → 위 투명, smoothstep) → 게임 색(카드 아래 84%, 아래 가득 → 위 투명, smoothstep).
+   글자: 이름 · 장르는 위(16, 평소 정보 칸 글자 값 그대로), 아래부터 일시정지 버튼(tertiary sm, 바탕 white-20 = Figma on-surface/white(not in system)/disabled)
+   ↑14 막대(4 · 트랙 white-10 · 채움 white · 둥근 끝) ↑4 진행률(Title5-M 20/30 흰) + 4 + 설치 중(Caption2-M 11/18 흰).
+   등장 · 퇴장은 층마다 opacity(부모에 주면 부모가 backdrop root가 돼 블러가 뒤를 못 봄). 원래 정보 칸도 층마다 숨김 */
+.library-card__install {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+.library-card__install-dim,
+.library-card__install-blur,
+.library-card__install-tint { position: absolute; left: 0; right: 0; bottom: 0; border-radius: inherit; pointer-events: none; }
+.library-card__install-dim { top: 0; background: rgba(var(--card-tint, 0, 0, 0), 0.8); }
+.library-card__install-blur {
+  top: 0;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0.191) 12.5%, rgba(0, 0, 0, 0.169) 25%, rgba(0, 0, 0, 0.137) 37.5%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.063) 62.5%, rgba(0, 0, 0, 0.031) 75%, rgba(0, 0, 0, 0.009) 87.5%, rgba(0, 0, 0, 0) 100%);
+}
+.library-card__install-tint {
+  top: 16%; /* Figma 200 중 아래 168 */
+  background: linear-gradient(to top, rgba(var(--card-tint, 0, 0, 0), 1) 0%, rgba(var(--card-tint, 0, 0, 0), 0.957) 12.5%, rgba(var(--card-tint, 0, 0, 0), 0.844) 25%, rgba(var(--card-tint, 0, 0, 0), 0.684) 37.5%, rgba(var(--card-tint, 0, 0, 0), 0.5) 50%, rgba(var(--card-tint, 0, 0, 0), 0.316) 62.5%, rgba(var(--card-tint, 0, 0, 0), 0.156) 75%, rgba(var(--card-tint, 0, 0, 0), 0.043) 87.5%, rgba(var(--card-tint, 0, 0, 0), 0) 100%);
+}
+.library-card__install-body {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.6rem;
+  pointer-events: none;
+}
+.library-card__install-bottom { display: flex; flex-direction: column; align-items: stretch; }
+.library-card__install-status { display: flex; align-items: baseline; gap: 0.4rem; margin: 0; color: var(--stds-glob-color-white); white-space: nowrap; }
+.library-card__install-pct { font-size: 2rem; font-weight: 500; line-height: 3rem; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; } /* Title5-M */
+.library-card__install-label { font-size: 1.1rem; font-weight: 500; line-height: 1.8rem; letter-spacing: -0.02em; } /* Caption2-M */
+.library-card__install-bar {
+  position: relative;
+  height: 0.4rem;
+  margin-top: 0.4rem;
+  border-radius: 99px;
+  background: var(--stds-glob-color-white-10);
+  overflow: hidden;
+}
+.library-card__install-bar > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--stds-glob-color-white);
+  transition: width 0.1s linear; /* 0.1초마다 오는 진행 값 사이를 이어서 */
+}
+.library-card__install-button {
+  width: 100%;
+  margin-top: 1.4rem;
+  pointer-events: auto;
+  color: var(--stds-glob-color-white);
+}
+.library-card__install-button.stds-button-tertiary,
+.library-card__install-button.stds-button-tertiary:is(:hover, .is-hover, :active, .is-pressed):enabled { --stds-button-background: var(--stds-glob-color-white-20); } /* 호버 · 프레스 값은 Figma에 없어 바탕 그대로(미정) */
+
+/* 등장: 층은 0.4초 페이드, 위 글자는 페이드, 아래 묶음은 아래 8에서 올라오며 페이드(0.1초 늦게) */
+@keyframes library-install-fade { from { opacity: 0; } }
+@keyframes library-install-rise { from { opacity: 0; transform: translateY(0.8rem); } }
+.library-card__install-dim,
+.library-card__install-blur,
+.library-card__install-tint,
+.library-card__install-top { animation: library-install-fade 0.4s cubic-bezier(0.33, 1, 0.68, 1) both; }
+.library-card__install-bottom { animation: library-install-rise 0.4s cubic-bezier(0.33, 1, 0.68, 1) 0.1s both; }
+/* 퇴장(100%): 층 · 글자 0.4초 페이드 아웃 → JS가 플레이 상태로 */
+.library-card__install.is-done > *,
+.library-card__install.is-done .library-card__install-top,
+.library-card__install.is-done .library-card__install-bottom { animation: none; opacity: 0; transition: opacity 0.4s ease; }
+
+/* 설치 중엔 원래 정보 칸(아래 블러 · 검정 · 게임 색 · 글자 · 호버 버튼 줄)을 층마다 숨김 — 끝나면 다시 보임 */
+.library-card__info::before,
+.library-card__info-dim,
+.library-card__info-tint,
+.library-card__info-body { transition: opacity 0.4s ease, visibility 0s; }
+.library-card__thumb.is-installing .library-card__info::before,
+.library-card__thumb.is-installing .library-card__info-dim,
+.library-card__thumb.is-installing .library-card__info-tint,
+.library-card__thumb.is-installing .library-card__info-body { opacity: 0; visibility: hidden; transition: opacity 0.4s ease, visibility 0s linear 0.4s; }
