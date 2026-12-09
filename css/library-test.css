@@ -261,7 +261,9 @@
 .library-card__thumb.is-installing .library-card__info-tint,
 .library-card__thumb.is-installing .library-card__info-body { opacity: 0; visibility: hidden; transition: opacity 0.4s ease, visibility 0s linear 0.4s; }
 /* 12-09 대기 중 버튼 아이콘(사용자 "아이콘은 --- 애니메이션") = 다운로드 관리 'DLC 설치 중' 점 3개(css/download.css .download-item__dots)와 같은 값 —
-   16 칸 · 점 r2, 왼쪽 → 오른쪽 차례로 밝아짐 1.2초(0.2초 간격, 0.3 ↔ 1). download.css는 이 페이지에 없어 값만 옮김 */
+   왼쪽 → 오른쪽 차례로 밝아짐 1.2초(0.2초 간격, 0.3 ↔ 1). download.css는 이 페이지에 없어 값만 옮김.
+   크기(사용자 "아이콘 사이즈 커 보여"): 다운로드 관리 점은 16 칸을 꽉 채움(가로 16 · 점 지름 4) — 옆 아이콘 폰트(일시정지 · 다운로드 · 플레이)는 16 칸에
+   여백 2쯤 두고 그림이 12~13 → 같은 비율로 0.75배: 가로 12(2~14) · 점 지름 3 · 사이 1.5 (js svg circle cx 3.5 · 8 · 12.5, r 1.5) */
 .library-card__install-dots { flex: none; fill: currentColor; }
 .library-card__install-dots circle { opacity: 0.3; animation: library-install-dots 1.2s ease-in-out infinite; }
 .library-card__install-dots circle:nth-child(2) { animation-delay: 0.2s; }

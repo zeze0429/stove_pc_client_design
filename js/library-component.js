@@ -1285,7 +1285,7 @@ var LibraryMain = {
                     '<span class="library-card__install-bar" aria-hidden="true"><span :style="{ width: installs[g.id].pct + \'%\' }"></span></span>' +
                     '<button class="stds-button stds-button-tertiary stds-button-sm library-card__install-button" type="button" :disabled="installs[g.id].waiting" @click="toggleInstallPause(g)">' + // 대기 중: 버튼에 "대기 중"(사용자 12-09) — 아직 시작 전이라 누를 수 없음, 모양은 기본 그대로
                       '<template v-if="installs[g.id].waiting">' + // 아이콘 = 다운로드 관리 'DLC 설치 중' 점 3개(사용자 "--- 애니메이션")
-                        '<svg class="library-card__install-dots" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="2" cy="8" r="2"/><circle cx="8" cy="8" r="2"/><circle cx="14" cy="8" r="2"/></svg>대기 중' +
+                        '<svg class="library-card__install-dots" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="12.5" cy="8" r="1.5"/></svg>대기 중' +
                       '</template>' +
                       '<template v-else><i :class="installs[g.id].paused ? \'ic-v2-object-download-line\' : \'ic-v2-media-av-pause-fill\'"></i>{{ installs[g.id].paused ? \'이어받기\' : \'일시정지\' }}</template>' +
                     '</button>' +
