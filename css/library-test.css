@@ -226,10 +226,14 @@
   width: 100%;
   margin-top: 1.4rem;
   pointer-events: auto;
-  color: var(--stds-glob-color-white);
+  /* 12-09 사용자 "버튼 상태는 다른 곳 적용한 것처럼 투명도" — 게임 하단 패널 글라스의 tertiary 버튼(css/game-panel.css: white-10 → 15 → 20)과 같은 방식:
+     시멘틱을 흰 투명도로 바꾸고 상태마다 투명도 토큰 한 칸씩 → 기본 white-20(Figma) · 호버 white-25 · 프레스 white-30. 글자 · 아이콘 흰.
+     직전 = 호버 · 프레스도 white-20(미정) */
+  --stds-sem-color-neutral-variant-2: var(--stds-glob-color-white-20);
+  --stds-sem-color-neutral-variant-2-hover: var(--stds-glob-color-white-25);
+  --stds-sem-color-neutral-variant-2-pressed: var(--stds-glob-color-white-30);
+  --stds-sem-color-on-surface-elevation-2: var(--stds-glob-color-white);
 }
-.library-card__install-button.stds-button-tertiary,
-.library-card__install-button.stds-button-tertiary:is(:hover, .is-hover, :active, .is-pressed):enabled { --stds-button-background: var(--stds-glob-color-white-20); } /* 호버 · 프레스 값은 Figma에 없어 바탕 그대로(미정) */
 
 /* 등장: 층은 0.4초 페이드, 위 글자는 페이드, 아래 묶음은 아래 8에서 올라오며 페이드(0.1초 늦게) */
 @keyframes library-install-fade { from { opacity: 0; } }
