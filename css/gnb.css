@@ -465,7 +465,9 @@ body { margin: 0; }
      (직전 파랑→연두: linear-gradient(101.7deg, #4179ff 1.5%, #c1d456 94.8%) — Figma 68616:459723) */
   /* 12-09 사용자 "컬러 다시"(Figma 68684:459838 갱신, 시안 폭도 68) → #BCFB48 → #5673F6, 핸들 같아 각도 · 위치 그대로. 치환할 시멘틱 없음.
      (직전 보라→파랑: linear-gradient(101.7deg, #dd48fb 1.5%, #5673f6 94.8%)) */
-  background: linear-gradient(101.7deg, #bcfb48 1.5%, #5673f6 94.8%); /* 폭 68 기준 (폭 70일 땐 1.4% → 92.2%) */
+  /* 12-09 사용자 "컬러 다시" 한 번 더(Figma 68684:459838 갱신) → #61DF4B → #5673F6, 핸들 같아 각도 · 위치 그대로. 치환할 시멘틱 없음.
+     (직전 연두→파랑: linear-gradient(101.7deg, #bcfb48 1.5%, #5673f6 94.8%)) */
+  background: linear-gradient(101.7deg, #61df4b 1.5%, #5673f6 94.8%); /* 폭 68 기준 (폭 70일 땐 1.4% → 92.2%) */
 }
 .badge-menu-challenge__emoji {
   position: absolute;
