@@ -461,7 +461,9 @@ body { margin: 0; }
   /* 12-09 사용자 "뱃지 컬러 · 아이콘 그림자 추가"(Figma 68616:459723) → #4179FF → #C1D456, 핸들은 그대로 (-1,10)→(63.5,23.4)라 각도 · 위치 같음. 치환할 시멘틱 없음.
      별 그림자(검정 51% · 흐림 0.578)는 .badge-menu-challenge__icon drop-shadow와 같은 값이라 그대로.
      (직전 주황→보라: linear-gradient(101.7deg, #fc4420 1.5%, #dd48fb 94.8%) — 개발 전달 WebP 색) */
-  background: linear-gradient(101.7deg, #4179ff 1.5%, #c1d456 94.8%); /* 폭 68 기준 (폭 70일 땐 1.4% → 92.2%) */
+  /* 12-09 사용자 "뱃지 컬러 변경"(Figma 68684:459838) → #DD48FB → #5673F6(챌린지 색을 거꾸로), 핸들 같아 각도 · 위치 그대로. 치환할 시멘틱 없음.
+     (직전 파랑→연두: linear-gradient(101.7deg, #4179ff 1.5%, #c1d456 94.8%) — Figma 68616:459723) */
+  background: linear-gradient(101.7deg, #dd48fb 1.5%, #5673f6 94.8%); /* 폭 68 기준 (폭 70일 땐 1.4% → 92.2%) */
 }
 .badge-menu-challenge__emoji {
   position: absolute;
