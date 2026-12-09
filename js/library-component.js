@@ -715,9 +715,9 @@ var LibraryMain = {
     },
     // 12-09 test(사용자 "게임명 대응이 잘 안 돼, 호버하면 텍스트 천천히 흐르는 건"): 말줄임으로 잘린 이름만 호버하면 한 방향으로 흘러 반복
     // (Web Animations — 이름마다 시간이 달라 CSS 키프레임 %로는 못 맞춤). 안 잘린 이름 · 마우스 떼면 원래(말줄임). 설치 중 카드 위 이름도 같음
-    startNameMarquee: function (e) {
+    startNameMarquee: function (e) { // e = mouseenter 이벤트 또는 카드 요소(진행 카드가 새로 생길 때)
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      e.currentTarget.querySelectorAll('.library-card__info-name').forEach(function (p) {
+      (e.currentTarget || e).querySelectorAll('.library-card__info-name:not(.is-marquee)').forEach(function (p) {
         var sp = p.firstElementChild;
         if (p.scrollWidth - p.clientWidth <= 1 || !sp || !sp.animate) return;
         // 한 방향 반복(12-09 사용자 "끝까지 갔다 거꾸로 흐르는 게 맞나" → 선택): 흐를 때만 같은 이름을 24px 뒤에 하나 더 붙이고(aria-hidden),
@@ -739,7 +739,7 @@ var LibraryMain = {
       });
     },
     stopNameMarquee: function (e) {
-      e.currentTarget.querySelectorAll('.library-card__info-name.is-marquee').forEach(function (p) {
+      (e.currentTarget || e).querySelectorAll('.library-card__info-name.is-marquee').forEach(function (p) {
         p.classList.remove('is-marquee');
         (p._marquee || []).forEach(function (a) { a.cancel(); });
         p._marquee = null;
@@ -804,12 +804,16 @@ var LibraryMain = {
       location.href = typeof gnbFreshUrl === 'function' ? gnbFreshUrl(url) : url;
     },
     // 12-09 test 카드 실행 버튼 — 설치 · 업데이트면 진행 카드로(사용자 "다른 카드들도 이렇게", 업데이트도 같은 카드 · 문구만 "업데이트 중"). 플레이는 아무 일 없음
-    onCardAction: function (g) {
+    onCardAction: function (g, e) {
       if (!this.libTest || (g.action !== 'install' && g.action !== 'update') || this.installs[g.id]) return;
       // 12-09 사용자 "동시에 설치는 안 돼, 먼저 진행 중인 카드가 있으면 대기 중" — 누른 순서대로 한 개씩(설치 · 업데이트 같은 줄)
       var busy = Object.keys(this.installs).some(function (id) { return !this.installs[id].done; }, this);
       this.installs[g.id] = { kind: g.action, pct: 0, paused: false, done: false, waiting: busy };
       this.runInstallTimer();
+      // 12-09 사용자 "설치 중 · 대기 중으로 바뀌어 게임명이 위로 올라가면 안 흘러, 다시 호버해야 흘러": 진행 카드 이름은 버튼을 누른 뒤에 생겨서
+      // 카드 mouseenter를 못 받음 → 그려진 뒤 마우스가 아직 카드 위면 바로 흐르게
+      var card = e && e.currentTarget && e.currentTarget.closest('.library-card'), vm = this;
+      if (card) this.$nextTick(function () { if (card.matches(':hover')) vm.startNameMarquee(card); });
     },
     toggleInstallPause: function (g) {
       var it = this.installs[g.id];
@@ -1324,7 +1328,7 @@ var LibraryMain = {
                   // 12-02 사용자 "플레이 정보는 바로 안 보여주고, 호버할 때 넓어지는 자리에 버튼 3개 대신 플레이 정보랑 플레이 · 업데이트 · 설치 버튼(너비에 맞게)"
                   '<div v-if="!selecting" class="library-card__info-actions"><div>' +
                     '<p v-if="g.lastPlayed" class="library-card__info-played"><i class="ic-v2-media-av-play-round-fill" aria-hidden="true"></i><span>{{ g.lastPlayed }}</span></p>' +
-                    '<button class="stds-button stds-button-blue stds-button-sm library-card__info-button" type="button" @click="onCardAction(g)"><i :class="actionIcon(g.action)"></i>{{ LIBRARY_TEST_ACTION_TEXT[g.action] }}</button>' +
+                    '<button class="stds-button stds-button-blue stds-button-sm library-card__info-button" type="button" @click="onCardAction(g, $event)"><i :class="actionIcon(g.action)"></i>{{ LIBRARY_TEST_ACTION_TEXT[g.action] }}</button>' +
                   '</div></div>' +
                 '</div>' +
               '</div>' +
