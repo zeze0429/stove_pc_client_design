@@ -260,3 +260,9 @@
 .library-card__thumb.is-installing .library-card__info-dim,
 .library-card__thumb.is-installing .library-card__info-tint,
 .library-card__thumb.is-installing .library-card__info-body { opacity: 0; visibility: hidden; transition: opacity 0.4s ease, visibility 0s linear 0.4s; }
+
+/* 12-09 빠른 실행 펼친 카드 (사용자 "검정 레이어 말고 보유게임처럼 컬러값으로 테스트"):
+   흐린 썸네일 위 검정 60%(library.css .library-quick__backdrop::after) → 같은 60%를 게임 색으로(--card-tint, 보유게임 카드와 같은 값 — 같은 게임이면 같은 색).
+   카드 바탕(펼칠 때 잠깐 보이는 검정)도 게임 색. 색을 못 뽑았으면 원래 검정 그대로. 원복 = 이 두 규칙 삭제 */
+.library-test-page .library-quick__card[style] .library-quick__backdrop::after { background: rgba(var(--card-tint), 0.6); }
+.library-test-page .library-quick__card[style].is-active { background: rgb(var(--card-tint)); }
