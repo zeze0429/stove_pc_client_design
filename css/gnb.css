@@ -69,38 +69,57 @@ body { margin: 0; }
   isolation: isolate;
   color: var(--stds-glob-color-white);
   background: rgba(0, 0, 0, 0.6);
-  /* 12-10 입체감 = 유틸 바 글라스 버튼(css/game-detail.css .game-detail-utility-themed 호버)과 같은 방식(사용자 "유틸영역 버튼 체크해봐"):
-     바깥 어두운 1px 선 black-40 + 안쪽 위 · 아래 흰 8% 번짐 + ::after 가장자리 흐린 흰 하이라이트(위가 제일 밝음).
-     직전(같은 날 시험): conic 1px 링(왼쪽 위 · 오른쪽 아래 밝음) + 왼쪽 위 흰 광택 radial + 그림자 0 4 10 black 35%
-     그 전: inset 0 0 0 1px rgba(255,255,255,.15)(균일 테두리) · inset 0 1px 1px rgba(255,255,255,.12) */
-  /* 12-10 사용자 "어두운 보더는 빼도 됨" → 바깥 0 0 0 1px black-40(라이트 black-10) 뺌 */
+  /* 12-10 사용자 레퍼런스 캡처(liquidglass Button "Clear" 라이트) "이런 느낌" — 캡처 픽셀 실측으로 옮김:
+     ① 두꺼운 유리 가장자리 = 테두리 안쪽 약 6px 띠가 가운데보다 진함(라이트: 가운데 230 · 띠 207~215 · 바탕 235) → inset 번짐
+     ② 가장 바깥 1px 반사선 = 왼쪽 · 아래가 제일 밝고(253~254) 위는 거의 없음, 오른쪽은 파란빛 도는 흰 선 → ::after conic 링
+     ③ 아래로 넓게 퍼지는 연한 그림자
+     ④ 파랑(오른쪽) · 주황(아래) 빛은 .gnb-logo__rim 그대로
+     직전(유틸 바 글라스 버튼 방식): inset 0 ±1.6rem 1.6rem −1.6rem white-8 + ::after inset 0 0 1.5px .5px white-60 · 0 0 .6rem .1rem white-15(세로 마스크 100→35→10→30%)
+     그 전(같은 날 시험): conic 1px 링(왼쪽 위 · 오른쪽 아래 밝음) + 왼쪽 위 흰 광택 + 그림자 0 4 10 black 35% / inset 0 0 0 1px rgba(255,255,255,.15) 균일 테두리 */
   box-shadow:
-    inset 0 1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8),
-    inset 0 -1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8);
+    inset 0 0 0.5rem 0.1rem rgba(255, 255, 255, 0.09),  /* ① 가장자리 띠 — 다크는 유리 두께가 밝게 비침 */
+    inset 0 0.2rem 0.3rem rgba(255, 255, 255, 0.05),
+    0 0.5rem 1.2rem -0.2rem rgba(0, 0, 0, 0.45);        /* ③ */
   transform-origin: 50% 50%;
   will-change: transform;
   touch-action: none;
 }
 :root[data-theme="light"] .gnb-logo {
   color: var(--stds-sem-color-brand-primary); /* 라이트 S = Figma usage=light mode #FC4420 */
-  background: rgba(255, 255, 255, 0.6);
+  background: rgba(225, 225, 232, 0.45); /* 캡처 가운데 #E6E6E9 — 흰 사이드바 위에서 살짝 회색 유리 */
   box-shadow:
-    inset 0 1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8),
-    inset 0 -1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8);
+    inset 0 0 0.5rem 0.1rem rgba(60, 60, 80, 0.12),     /* ① 가장자리 띠 진하게 */
+    inset 0 0.2rem 0.3rem rgba(60, 60, 80, 0.06),       /* 위쪽 안 그늘(캡처 위 띠 213) */
+    0 0.5rem 1.2rem -0.2rem rgba(0, 0, 0, 0.14);        /* ③ */
 }
-/* 가장자리 하이라이트 — 유틸 바 글라스 버튼 ::before와 같은 값(세로 세기: 위 100% → 25% 35% → 가운데 10% → 아래 30%). 색 빛 · S 위에 겹침 */
+/* ② 바깥 1px 반사선 — 위치마다 밝기 다름(캡처: 위 0 · 오른쪽 파란 흰 선 · 아래 · 왼쪽 제일 밝음). 1px 링만 남기는 마스크. 색 빛 · S 위에 겹침 */
 .gnb-logo::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 1;
   border-radius: inherit;
+  padding: 1px;
   pointer-events: none;
-  box-shadow:
-    inset 0 0 1.5px 0.5px var(--stds-glob-color-white-60),
-    inset 0 0 0.6rem 0.1rem var(--stds-glob-color-white-15);
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 25%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.3) 100%);
-          mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 25%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.3) 100%);
+  background: conic-gradient(from 0deg,
+    rgba(255, 255, 255, 0.06) 0deg,
+    rgba(225, 245, 255, 0.4) 90deg,
+    rgba(255, 250, 245, 0.5) 180deg,
+    rgba(255, 255, 255, 0.55) 260deg,
+    rgba(255, 255, 255, 0.2) 320deg,
+    rgba(255, 255, 255, 0.06) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+:root[data-theme="light"] .gnb-logo::after {
+  background: conic-gradient(from 0deg,
+    rgba(255, 255, 255, 0.2) 0deg,
+    rgba(225, 248, 255, 0.95) 90deg,
+    rgba(255, 250, 245, 1) 180deg,
+    rgba(255, 255, 255, 1) 260deg,
+    rgba(255, 255, 255, 0.5) 320deg,
+    rgba(255, 255, 255, 0.2) 360deg);
 }
 .gnb-logo__rim,
 .gnb-logo__light {
@@ -109,6 +128,8 @@ body { margin: 0; }
   border-radius: inherit;
   pointer-events: none;
 }
+/* 12-10 라이트만 색 빛 연하게 — 레퍼런스 캡처는 회색 유리에 파랑 · 주황이 은은하게만 맺힘(오른쪽 띠 #BAC5E5 정도). 다크는 그대로 */
+:root[data-theme="light"] .gnb-logo__rim { opacity: 0.5; }
 /* 테두리 빛 — 가장자리에만 맺히게(안쪽 72%까지 투명)
    12-10 기본 상태에서도 출렁임: 파랑(::before) · 주황(::after)을 따로 테두리를 따라 왔다 갔다 + 밝기 숨쉬기.
    마스크가 원이라 돌려도 빛은 테두리에만 맺힘. 회전 · 밝기 주기를 서로 다르게 잡아 같은 모양이 반복돼 보이지 않게.
