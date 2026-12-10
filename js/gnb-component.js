@@ -535,8 +535,10 @@ var GnbComponent = {
     // (edge = 1 − smoothstep(0, bevel×0.35, −dist), edgeClear 0.2) → 윗면 반사(살짝 어둡게) · 안쪽 음영 · 테두리 흰 빛(오른쪽 최대, 왼쪽은 0.6) · 아래 따뜻한 빛.
     // 값은 로고와 같은 기본값(높이 = 설계 120, bevel 50.4, 윗면 .3 · .02, 안쪽 음영 .1, 림 .55, 프레넬 .02, caustic .08). 알약 모양(반지름 = 높이 절반).
     // 그림자는 뱃지가 넘김 · 빛 띠 때문에 overflow hidden이라 생략. 그라데이션은 처음 한 번 CSS에서 읽어 둠(그린 뒤엔 CSS 배경을 끔)
-    paintBadgeGlass: function () {
-      var root = this.$el;
+    // opt(비교용, 선택): { root, sharp } — sharp = 작은 크기(20)용 선명 버전: 테두리 선 1 기기픽셀 · 세기 ↑, 가장자리 섞임 띠 좁게
+    paintBadgeGlass: function (opt) {
+      opt = opt && !Array.isArray(opt) && opt.root ? opt : {};
+      var root = opt.root || this.$el;
       if (!root || !root.querySelectorAll) return;
       var dpr = Math.max(1, Math.round((window.devicePixelRatio || 1) * 100) / 100);
       function sst(a, b, x) { var t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
@@ -569,10 +571,11 @@ var GnbComponent = {
         cv.width = W; cv.height = H;
         var ctx = cv.getContext('2d'), img = ctx.createImageData(W, H), D = img.data;
         var DH = 120, unit = h / DH, uUnit = unit * dpr, devPx = 1 / uUnit, HY = DH / 2, HX = w / 2 / unit, R = HY, bevel = DH * 0.42;
-        var TOPR = 0.3, TOPB = 0.02, INNER = 0.1, RIM = 0.55, FRES = 0.02, CAUS = 0.08, EDGE_CLEAR = 0.2;
+        var SHARP = opt.sharp != null ? !!opt.sharp : true; // 12-10 사용자 "배포해서 볼게" → 선명 버전 기본(직전 = 레퍼런스 값 그대로: opt.sharp false로 비교 가능)
+        var TOPR = 0.3, TOPB = 0.02, INNER = 0.1, RIM = SHARP ? 0.85 : 0.55, FRES = 0.02, CAUS = 0.08, EDGE_CLEAR = SHARP ? 0.1 : 0.2, EDGE_BAND = SHARP ? 0.18 : 0.35;
         function shape(x, y) { var qx = Math.abs(x) - (HX - R), qy = Math.abs(y) - (HY - R); return Math.sqrt(Math.max(qx, 0) * Math.max(qx, 0) + Math.max(qy, 0) * Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - R; }
         function height(x, y) { var t = Math.pow(Math.min(1, Math.max(0, -shape(x, y) / bevel)), 1 / 1.4); return Math.sqrt(1 - (1 - t) * (1 - t)); }
-        var rimW = Math.max(devPx * 1.1, 1), aa = devPx, e = 1.25, k = 0;
+        var rimW = SHARP ? devPx : Math.max(devPx * 1.1, 1), aa = devPx, e = 1.25, k = 0;
         for (var j = 0; j < H; j++) {
           for (var i = 0; i < W; i++, k += 4) {
             var lx = (i + 0.5 - W / 2) / uUnit, ly = (j + 0.5 - H / 2) / uUnit;
@@ -584,7 +587,7 @@ var GnbComponent = {
             var n0 = -gx * 42, n1 = -gy * 42, nz = 1 / Math.sqrt(n0 * n0 + n1 * n1 + 1);
             var dx = shape(lx + e, ly) - dist, dy = shape(lx, ly + e) - dist, dl = Math.sqrt(dx * dx + dy * dy) || 1; dx /= dl; dy /= dl;
             var up = Math.max(0, -dy), right = Math.max(0, dx), left = Math.max(0, -dx), down = Math.max(0, dy);
-            var edge = 1 - sst(0, bevel * 0.35, -dist);
+            var edge = 1 - sst(0, bevel * EDGE_BAND, -dist);
             var base = colorAt((i + 0.5) / dpr, (j + 0.5) / dpr), mixK = 1 - edge * EDGE_CLEAR;
             var top = (1 - sst(-0.05, 0.75, ny)) * (1 - nx * 0.12) * TOPR * 0.6 + TOPB;
             var td = [dim(1 - top), dim(1 - top), dim(1 - 0.72 * top)];
@@ -593,7 +596,7 @@ var GnbComponent = {
             var hx = (dist + bevel * 0.45) / (bevel * 0.26);
             f *= dim(1 - Math.exp(-hx * hx) * (right * 0.9 + up * 0.5 + left * 0.4 + down * 0.3) * INNER * 1.5);
             var fres = Math.pow(Math.min(1, Math.max(0, 1 - nz)), 6);
-            var rimLine = 1 - sst(0, rimW * 1.6, Math.abs(dist + rimW * 1.8));
+            var rimLine = SHARP ? 1 - sst(0, rimW * 0.9, Math.abs(dist + rimW * 1.1)) : 1 - sst(0, rimW * 1.6, Math.abs(dist + rimW * 1.8));
             var fall = Math.exp(-(ly / 30) * (ly / 30));
             var studio = right * right * fall * 0.9 + down * down * 0.2 + left * left * 0.55;
             var rc = 1 + (0.6 - 1) * left * 0.85; // tinted = 주변 반사색 없음 → 흰 빛, 뒤쪽(왼쪽)만 0.6
