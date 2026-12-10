@@ -399,7 +399,7 @@ var GnbComponent = {
   },
   methods: {
     // ── S 로고 리퀴드 글라스 출렁임 (12-10) ──
-    // 레퍼런스(liquid-glass, MIT — bilalgursen/liquid-glass glass-layer.tsx · engine.ts) 값을 그대로: 호버 1.04배 · 누름 1.08배,
+    // 레퍼런스(liquid-glass, MIT — bilalgursen/liquid-glass glass-layer.tsx · engine.ts) 값에서 시작: 호버 1.04배 · 누름 1.08배(12-10 → 1.1 · 1.14로 키움),
     // 스프링 press ω16 ζ0.6 / hoverX ω17 ζ0.42 / hoverY ω12 ζ0.34 — 가로 · 세로가 엇박으로 튀어 물방울처럼 출렁임.
     // 손을 떼면 PULSE_KICK(x 24 · y 20 px/s)을 로고 크기(32)로 나눠 가로 +, 세로 − 로 한 번 차 줌 → 젤리처럼 출렁. 움직임 줄이기면 스프링 없이 바로
     logoSpring: function (mode, e) {
@@ -409,7 +409,8 @@ var GnbComponent = {
       var L = this._logo || (this._logo = { x: 1, y: 1, vx: 0, vy: 0, t: 1, press: false, raf: 0, last: 0 });
       this._logoPressed = mode === 'press';
       L.press = mode === 'press';
-      L.t = mode === 'rest' ? 1 : mode === 'press' ? 1.08 : 1.04;
+      // 12-10 사용자 "호버할 때 좀 더 커지게" → 호버 1.04 → 1.1, 누름 1.08 → 1.14(레퍼런스처럼 누름이 호버보다 큼). 직전 = 1.08 : 1.04
+      L.t = mode === 'rest' ? 1 : mode === 'press' ? 1.14 : 1.1;
       if (mode === 'release') { L.vx += 24 / 32; L.vy -= 20 / 32; }
       el.classList.toggle('is-lit', mode !== 'rest');
       if (e && mode !== 'rest') this.logoLight(e);
