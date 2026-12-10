@@ -164,6 +164,7 @@ var GamePanel = {
       if (mode === 'release') { var sz = el.offsetHeight || 48; L.vx += 24 / sz; L.vy -= 20 / sz; }
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         L.x = L.y = L.t; el.style.transform = L.t === 1 ? '' : 'scale(' + L.t + ')';
+        if (el._rimLight) el._rimLight.style.transform = el.style.transform;
         return;
       }
       if (L.raf) return;
@@ -177,14 +178,16 @@ var GamePanel = {
         var rest = Math.abs(L.x - L.t) < 5e-4 && Math.abs(L.y - L.t) < 5e-4 && Math.abs(L.vx) < 0.005 && Math.abs(L.vy) < 0.005;
         if (rest) { L.x = L.y = L.t; L.vx = L.vy = 0; }
         el.style.transform = (L.x === 1 && L.y === 1) ? '' : 'scale(' + L.x.toFixed(4) + ',' + L.y.toFixed(4) + ')';
+        if (el._rimLight) el._rimLight.style.transform = el.style.transform; // 12-10 패널 바깥 테두리 빛 층도 같이 커짐
         L.raf = rest ? 0 : requestAnimationFrame(step);
       };
       L.raf = requestAnimationFrame(step);
     },
     paintActionGlass: function (opt) {
-      opt = opt && !Array.isArray(opt) && (opt.root || opt.v1) ? opt : {};
+      opt = opt && !Array.isArray(opt) && (opt.root || opt.v1 != null || opt.whiteRim) ? opt : {};
       var panel = this.$refs && this.$refs.panel;
       if (!opt.root && (!this.glass || !panel)) return;
+      var self0 = this;
       var acts = opt.root || panel.querySelector('.game-panel__actions');
       if (!acts) return;
       var dpr = Math.max(1, Math.round((window.devicePixelRatio || 1) * 100) / 100);
@@ -216,6 +219,20 @@ var GamePanel = {
         var W = Math.round(w * dpr), H = Math.round(h * dpr);
         cv.width = W; cv.height = H;
         var ctx = cv.getContext('2d'), img = ctx.createImageData(W, H), D = img.data;
+        // 12-10 11차(사용자 "이 상태에서 스타일은 그대로 고정하고 컬러만 반영"): 링크 · 설정 버튼은 흰 테두리 빛을 canvas에 더하지 않고,
+        //   같은 자리 · 같은 세기(흰 빛 양 ÷ 0.5)를 마스크로 만들어 .game-panel__glass-light(뒤 배경을 밝히는 층)에 씌움 → 빛 색 = 배경 색.
+        //   빛 층은 버튼 흰 바탕보다 먼저 그림(CSS: 버튼 바탕은 canvas로 옮김) → 흰 바탕이 아닌 패널 색을 밝힘. opt.whiteRim true = 직전(흰 빛) 비교용
+        var lightEl = null, holder = !opt.root && self0.$refs && self0.$refs.btnLights;
+        if (holder && host.classList.contains('stds-button-tertiary')) {
+          lightEl = host._rimLight;
+          if (!lightEl || lightEl.parentNode !== holder) { lightEl = document.createElement('div'); lightEl.className = 'game-panel-btn-light'; holder.appendChild(lightEl); host._rimLight = lightEl; }
+          var pr = holder.getBoundingClientRect();
+          lightEl.style.left = (hr.left - pr.left) + 'px'; lightEl.style.top = (hr.top - pr.top) + 'px';
+          lightEl.style.width = w + 'px'; lightEl.style.height = h + 'px'; lightEl.style.borderRadius = rad + 'px';
+        }
+        var colorRim = !!lightEl && !opt.whiteRim;
+        var LD = null, lightCv = null, lctx = null, limg = null;
+        if (colorRim) { lightCv = document.createElement('canvas'); lightCv.width = W; lightCv.height = H; lctx = lightCv.getContext('2d'); limg = lctx.createImageData(W, H); LD = limg.data; }
         var DH = 120, unit = h / DH, uUnit = unit * dpr, devPx = 1 / uUnit, HY = DH / 2, HX = w / 2 / unit, R = rad / unit;
         var bevel = Math.min(DH * 0.42, R * 1.2);
         // 12-10 4차(사용자 "느낌이 너무 다른데" → "소스로 확인해"): 레퍼런스 데모 실측 · 소스 확인 결과 Clear–Save 간격 10px(우리 8과 거의 같음) → 반사 · 질감은 소스 값(1차 값)이 맞음. 2차의 얇게 줄인 값은 opt.v1 false로만
@@ -278,7 +295,9 @@ var GamePanel = {
             for (var q2 = 0; q2 < 3; q2++) {
               var bnc = isPlay ? 1 : 1 + (seen[q2] / Math.max(sMax, 1e-3) - 1) * bw;
               var rc = 1 + (bnc - 1) * up * 0.6; rc = rc + (bnc * 0.6 - rc) * left * 0.85; // 6차: 위아래 뒤집음
-              add[q2] = rc * (rimLine * studio * RIM + fres * right * FRES) + cw[q2] * caus;
+              var rimAdd = rc * (rimLine * studio * RIM + fres * right * FRES);
+              add[q2] = (colorRim ? 0 : rimAdd) + cw[q2] * caus;
+              if (colorRim && q2 === 1) { LD[k + 3] = Math.round(Math.min(1, rimAdd / 0.5) * mask * 255); }
             }
             // 겹침 합성: 목표 = 바탕 × keep + num (keep = 어둡게 남는 비율, num = 비친 색 + 더한 빛).
             //   canvas는 "바탕 × (1 − a) + C × a"만 되므로, 바탕을 버튼 평균 밝기(BASE ≈ 0.3)로 보고 a · C를 풀어 씀(더한 빛이 큰 곳은 a를 키움)
@@ -309,6 +328,10 @@ var GamePanel = {
           }
         }
         ctx.putImageData(img, 0, 0);
+        if (lightEl) {
+          if (colorRim) { lctx.putImageData(limg, 0, 0); var url = 'url(' + lightCv.toDataURL() + ')'; lightEl.style.webkitMaskImage = url; lightEl.style.maskImage = url; lightEl.style.display = ''; }
+          else lightEl.style.display = 'none';
+        }
       });
     },
     blurTheme: function (blur) { return this.glass ? null : typeof protoBlurTheme === 'function' ? protoBlurTheme(blur) : null; },
@@ -459,6 +482,8 @@ var GamePanel = {
     // 패널 안에 두면 패널 뒤 배경을 못 봄(패널 자체가 뒤 흐림을 가져서) → 패널 바깥 형제로 겹침 (css/game-panel.css .game-panel-edge)
     // 12-01 기존 게임 바에도 넣어 봤다가 사용자 "여기선 하이라이트 없앨게"로 뺌 — 글라스 패널만. 바 시험(.game-panel-edge--bar, 위 선 한 줄 · 밝기 1.4)은 git 이력
     '<div v-if="p && glass" class="game-panel-edge" aria-hidden="true"></div>' +
+    // 12-10 11차: 링크 · 설정 버튼 테두리 빛도 패널 바깥 형제 층으로(패널 안에선 뒤 배경을 못 봄 — 위 .game-panel-edge와 같은 이유). js paintActionGlass가 버튼 자리에 겹침
+    '<div v-if="p && glass" ref="btnLights" class="game-panel-btn-lights" aria-hidden="true"></div>' +
     // 12-03 설정 버튼 메뉴 — 라이브러리 게임 메뉴(js/library-panel-component.js)와 같은 마크업 · 클래스(css/game-menu.css), 2뎁스는 옆에 띄움(카드 메뉴와 같은 cascade).
     //   패널(글라스는 backdrop-filter라 fixed 기준이 됨) 밖 형제로 둠. 위치 · 폭은 placeGameMenu
     '<div v-if="gameMenu" ref="gameMenuEl" class="game-menu game-menu--panel" :class="{ \'is-measuring\': gameMenu.measuring, \'is-blur\': menuBlur }" :data-theme="blurTheme(menuBlur)" ' +
