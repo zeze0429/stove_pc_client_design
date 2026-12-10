@@ -22,6 +22,7 @@ var PROTO_SETTINGS_DEFAULTS = {
   notice: false,
   noticeUrgent: false,
   updateBtn: false,
+  animatedLogo: true, // 12-10 GNB 설정 — 애니메이션 로고(리퀴드 글라스 S). 끄면 원래 플랫 로고(assets/logo/stove_dark · light.png, 32)
   download: false,
   downloadStartedAt: 0, // 다운로드 관리를 켠 시각 — GNB 진행 애니메이션이 여기서부터 이어진다
   downloadError: false,

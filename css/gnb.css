@@ -86,6 +86,21 @@ body { margin: 0; }
   background: rgba(255, 255, 255, 0.6);
   box-shadow: inset 0 0 0 1px var(--stds-glob-color-black-10), 0 1px 2px rgba(0, 0, 0, 0.05);
 }
+/* 12-10 GNB 설정 '애니메이션 로고' 끔 = 원래 플랫 로고(3d6d938 직전 그대로): 32 · 이미지 2장(다크 흰 원 + 검정 S / 라이트 주황 원 + 흰 S), 유리 · 빛 · 그림자 없음 */
+.gnb-logo.gnb-logo--flat,
+:root[data-theme="light"] .gnb-logo.gnb-logo--flat {
+  width: 3.2rem;
+  height: 3.2rem;
+  overflow: hidden;
+  background: none;
+  box-shadow: none;
+  will-change: auto;
+}
+.gnb-logo--flat img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.gnb-logo--flat img.logo-dark { display: block; }
+.gnb-logo--flat img.logo-light { display: none; }
+:root[data-theme="light"] .gnb-logo--flat img.logo-dark { display: none; }
+:root[data-theme="light"] .gnb-logo--flat img.logo-light { display: block; }
 /* 유리를 그린 뒤엔 대체 바탕 · 테두리를 끄고(레퍼런스 data-glass-ready와 같음), canvas 그림자가 로고 밖으로 나오게 overflow를 풂 */
 .gnb-logo.is-glass-ready,
 :root[data-theme="light"] .gnb-logo.is-glass-ready {

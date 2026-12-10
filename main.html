@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="css/radio.css?v=1" />
   <link rel="stylesheet" href="css/desktop.css?v=55" />
   <link rel="stylesheet" href="css/notice.css?v=16" />
-  <script src="js/proto-settings.js?v=42"></script>
+  <script src="js/proto-settings.js?v=43"></script>
   <script>
     // 업데이트 버튼·공지사항·다운로드 관리·스튜디오 테스트·메뉴 강조·PR 배너 종류는 저장해 두지 않는다 —
     // 미리보기에 새로 들어올 때마다 아래 기본 상태로 시작한다(
@@ -254,6 +254,11 @@
       <hr class="proto-panel__divider" />
 
       <h2 class="proto-panel__title">GNB 설정</h2>
+      <!-- 12-10 애니메이션 로고 — 켜면 리퀴드 글라스 S(36, 출렁임 · 빛), 끄면 원래 플랫 로고 이미지(32) -->
+      <div class="proto-panel__row">
+        <span class="proto-panel__label">애니메이션 로고</span>
+        <button class="proto-switch" type="button" role="switch" data-proto-key="animatedLogo" aria-label="애니메이션 로고"></button>
+      </div>
       <div class="proto-panel__row">
         <span class="proto-panel__label">업데이트 버튼</span>
         <button class="proto-switch" type="button" role="switch" data-proto-key="updateBtn" aria-label="업데이트 버튼"></button>
