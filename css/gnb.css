@@ -73,8 +73,8 @@ body { margin: 0; }
      바깥 어두운 1px 선 black-40 + 안쪽 위 · 아래 흰 8% 번짐 + ::after 가장자리 흐린 흰 하이라이트(위가 제일 밝음).
      직전(같은 날 시험): conic 1px 링(왼쪽 위 · 오른쪽 아래 밝음) + 왼쪽 위 흰 광택 radial + 그림자 0 4 10 black 35%
      그 전: inset 0 0 0 1px rgba(255,255,255,.15)(균일 테두리) · inset 0 1px 1px rgba(255,255,255,.12) */
+  /* 12-10 사용자 "어두운 보더는 빼도 됨" → 바깥 0 0 0 1px black-40(라이트 black-10) 뺌 */
   box-shadow:
-    0 0 0 1px var(--stds-glob-color-black-40),
     inset 0 1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8),
     inset 0 -1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8);
   transform-origin: 50% 50%;
@@ -84,8 +84,7 @@ body { margin: 0; }
 :root[data-theme="light"] .gnb-logo {
   color: var(--stds-sem-color-brand-primary); /* 라이트 S = Figma usage=light mode #FC4420 */
   background: rgba(255, 255, 255, 0.6);
-  box-shadow: /* 밝은 사이드바 위라 바깥 선만 검정 10%로 약하게, 나머지는 다크와 같음 */
-    0 0 0 1px var(--stds-glob-color-black-10),
+  box-shadow:
     inset 0 1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8),
     inset 0 -1.6rem 1.6rem -1.6rem var(--stds-glob-color-white-8);
 }
@@ -115,10 +114,13 @@ body { margin: 0; }
    마스크가 원이라 돌려도 빛은 테두리에만 맺힘. 회전 · 밝기 주기를 서로 다르게 잡아 같은 모양이 반복돼 보이지 않게.
      12-10 "더 빠르고 면적도 넓게": 주기 5.6/7.2s → 3.2/4.2s, 밝기 3.4/4.1s → 2.2/2.7s, 회전 폭 ±30 → ±48, 빛 크기 · 마스크 안쪽 72% → 60%
    12-10 "빛이 S쪽으로 더 들어와도 됨": 마스크 안쪽 60% → 30%(가운데로 갈수록 서서히 옅어짐), 빛 퍼짐 66% → 80%
+   12-10 "디자인시스템 컬러로, 범위 더 크게 · S 근처로 더": 파랑 = brand-blue(blue500 #3C75FF) · 주황 = brand-primary(orange500 #FC4420)(직전 rgba(70,140,255,.95) · rgba(255,140,70,.8)),
+     빛 크기 90×115 → 120×140 · 105×80 → 130×110, 중심 안쪽으로(106% 42% → 100% 40%, 10% 106% → 14% 100%), 퍼짐 80% → 85%,
+     마스크 = 가운데도 25%는 남기고 85%부터 100%(직전 안쪽 30%까지 0)
    직전: 한 겹 고정(background에 파랑 108% 42% · 주황 8% 108% 두 radial) */
 .gnb-logo__rim {
-  -webkit-mask-image: radial-gradient(circle closest-side, transparent 30%, #000 100%);
-          mask-image: radial-gradient(circle closest-side, transparent 30%, #000 100%);
+  -webkit-mask-image: radial-gradient(circle closest-side, rgba(0, 0, 0, 0.25) 0%, #000 85%);
+          mask-image: radial-gradient(circle closest-side, rgba(0, 0, 0, 0.25) 0%, #000 85%);
 }
 .gnb-logo__rim::before,
 .gnb-logo__rim::after {
@@ -128,13 +130,13 @@ body { margin: 0; }
   border-radius: inherit;
 }
 .gnb-logo__rim::before {
-  background: radial-gradient(90% 115% at 106% 42%, rgba(70, 140, 255, 0.95), rgba(70, 140, 255, 0) 80%);
+  background: radial-gradient(120% 140% at 100% 40%, color-mix(in srgb, var(--stds-sem-color-brand-blue) 95%, transparent), transparent 85%);
   animation:
     gnb-logo-rim-blue 3.2s ease-in-out infinite alternate,
     gnb-logo-rim-glow 2.2s ease-in-out infinite alternate;
 }
 .gnb-logo__rim::after {
-  background: radial-gradient(105% 80% at 10% 106%, rgba(255, 140, 70, 0.8), rgba(255, 140, 70, 0) 80%);
+  background: radial-gradient(130% 110% at 14% 100%, color-mix(in srgb, var(--stds-sem-color-brand-primary) 85%, transparent), transparent 85%);
   animation:
     gnb-logo-rim-orange 4.2s ease-in-out -1.4s infinite alternate,
     gnb-logo-rim-glow 2.7s ease-in-out -0.9s infinite alternate;
