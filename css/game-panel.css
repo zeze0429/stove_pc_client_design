@@ -416,3 +416,16 @@
   transform-origin: 50% 50%;
   will-change: transform;
 }
+/* 12-10 7차 — 버튼 테두리 빛 = 패널 가장자리 빛(.game-panel-edge)과 같은 처리: 흰색을 칠하지 않고 뒤(버튼 색 · 유리 그림 · 패널)를
+   밝기 1.8 · 채도 250%로 끌어올림 → 배경 색에 맞는 빛. 세기 분포(오른쪽 끝 최대 · 왼쪽 끝 .55 · 윗변 .2)는 js가 만든 마스크 이미지 */
+.game-panel__glass-light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-backdrop-filter: brightness(1.8) saturate(250%);
+          backdrop-filter: brightness(1.8) saturate(250%);
+  -webkit-mask-size: 100% 100%;
+          mask-size: 100% 100%;
+}
