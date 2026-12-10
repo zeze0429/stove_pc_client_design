@@ -51,8 +51,9 @@ body { margin: 0; }
 }
 .gnb-logo {
   /* 12-10 사용자 "36으로 키워볼게" 32 → 36. 헤더 높이 76 · 위 24 · 아래 20은 그대로(가운데 정렬이라 로고 중심 y40 유지, 위아래 2px씩 넘침) → 아래 메뉴 위치 안 바뀜 */
-  width: 3.6rem;
-  height: 3.6rem;
+  /* 12-10 사용자 "로고사이즈 40으로, S로고는 두고 원 사이즈만" 36 → 40(원만). S는 36 때 크기 그대로(.gnb-logo__s 3.6rem 가운데). 위아래 4px씩 헤더 패딩으로 넘침 */
+  width: 4rem;
+  height: 4rem;
   padding: 0;
   border: none;
   border-radius: var(--stds-glob-border-radius-full);
@@ -191,10 +192,12 @@ body { margin: 0; }
 }
 .gnb-logo.is-lit .gnb-logo__light { opacity: 1; transition-duration: 0.24s; }
 .gnb-logo__s {
-  position: relative;
+  position: absolute; /* 12-10 원 40 · S는 36 때 크기 그대로 가운데. 직전 = relative · block · 100% */
+  inset: 0;
+  margin: auto;
   display: block;
-  width: 100%;
-  height: 100%;
+  width: 3.6rem;
+  height: 3.6rem;
   pointer-events: none;
 }
 /* UPDATE 버튼 — 이미지 2장 대응 (80x24 표시, 소스는 160x48 @2x 고해상도) */
