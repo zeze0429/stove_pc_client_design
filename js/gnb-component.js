@@ -454,10 +454,11 @@ var GnbComponent = {
       // 직전 = 레퍼런스 값: 어두운 바탕엔 검정 60%(가운데 #0B0B0B). 비교한 값: 검정 30%(#131314) · 흰 8%(#2D2D2E)
       // 12-10 사용자 "1번" — 다크는 어두운 유리라 음영이 묻혀 심플해 보여서 안쪽 음영 0.1 → 2.5배(0.25). 라이트는 레퍼런스 0.1 그대로. 비교한 다른 안 = 음영 대신 밝은 띠(opt.lift)
       var lum = 0.2126 * S[0] + 0.7152 * S[1] + 0.0722 * S[2], dark = lum <= 0.5;
-      var C = opt.tintColor != null ? opt.tintColor : 1;
+      // 12-10 테스트(사용자 "BG컬러 어둡게 한번만, 회색톤 말고 더 진하게"): 다크는 검정 30% 섞음(가운데 ≈ #141414). 직전 = 흰 12%(#343434) — 되돌리려면 C = 1 · TINT dark 0.12
+      var C = opt.tintColor != null ? opt.tintColor : dark ? 0 : 1;
       var DH = 120, unit = size / DH, uUnit = unit * dpr, devPx = 1 / uUnit, R = DH / 2, bevel = DH * 0.42;
       // 12-10 사용자 "외곽은 그대로 두고 화이트를 좀 더 올려서 진회색처럼" → 다크 흰 5% → 12%(가운데 #262627 → 진회색). 안쪽 음영 2.5배는 그대로
-      var TINT = opt.tint != null ? opt.tint : dark ? 0.12 : 0.6, TOPR = 0.3, TOPB = 0.02, INNER = 0.1 * (opt.innerScale || (dark ? 2.5 : 1)), RIM = 0.55, FRES = 0.02, CAUS = 0.08;
+      var TINT = opt.tint != null ? opt.tint : dark ? 0.3 : 0.6, TOPR = 0.3, TOPB = 0.02, INNER = 0.1 * (opt.innerScale || (dark ? 2.5 : 1)), RIM = 0.55, FRES = 0.02, CAUS = 0.08;
       // 12-10 라이트 그림자 1.6배 시험 → 사용자 "이 전이 낫다"로 복원(레퍼런스 값 0.066, 두 테마 같음). opt.shadowScale은 비교용으로 남김
       var SH = 0.12 * 0.55 * (opt.shadowScale || 1), SOFT = 34 * 0.6, OFF = 22 * 0.5, BOUNCE = 0.6;
       function sst(a, b, x) { var t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
