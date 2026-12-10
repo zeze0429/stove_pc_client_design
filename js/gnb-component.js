@@ -438,7 +438,7 @@ var GnbComponent = {
     // 로고 뒤가 단색(사이드바)이라 굴절 · 주변 반사는 결과가 바탕색 그대로 → 빼고, 그 위 빛 계산만 한 번 그림(테마 바뀌면 다시).
     // 값(쉐이더 · glass-layer.tsx 기본값, 누르지 않은 상태): 높이 120 = 설계 단위, bevel 120×0.42, 틴트 0.6(밝은 바탕 흰 · 어두운 바탕 검정),
     //   윗면 반사 0.3 · 0.02, 안쪽 음영 0.1, 테두리 빛 0.55 · 폭 1, 프레넬 0.02, 아래 따뜻한 빛(caustic) 0.08, 그림자 0.12×0.55 · 퍼짐 34×0.6 · 아래로 22×0.5
-    // opt(비교용, 선택): { canvas, host, tint, tintColor(0 검정 · 1 흰), innerScale(안쪽 음영 배수), lift(true = 음영 대신 그만큼 밝게) } — 없으면 기본(레퍼런스 값)
+    // opt(비교용, 선택): { canvas, host, tint, tintColor(0 검정 · 1 흰), innerScale(안쪽 음영 배수), lift(true = 음영 대신 그만큼 밝게), shadowScale(그림자 배수) } — 없으면 기본(레퍼런스 값)
     paintLogoGlass: function (opt) {
       opt = opt && !Array.isArray(opt) ? opt : {};
       var cv = opt.canvas || this.$refs.logoGlass, host = opt.host || this.$refs.logoEl;
@@ -458,7 +458,8 @@ var GnbComponent = {
       var DH = 120, unit = size / DH, uUnit = unit * dpr, devPx = 1 / uUnit, R = DH / 2, bevel = DH * 0.42;
       // 12-10 사용자 "외곽은 그대로 두고 화이트를 좀 더 올려서 진회색처럼" → 다크 흰 5% → 12%(가운데 #262627 → 진회색). 안쪽 음영 2.5배는 그대로
       var TINT = opt.tint != null ? opt.tint : dark ? 0.12 : 0.6, TOPR = 0.3, TOPB = 0.02, INNER = 0.1 * (opt.innerScale || (dark ? 2.5 : 1)), RIM = 0.55, FRES = 0.02, CAUS = 0.08;
-      var SH = 0.12 * 0.55, SOFT = 34 * 0.6, OFF = 22 * 0.5, BOUNCE = 0.6;
+      // 12-10 사용자 "라이트모드에서는 밑에 그림자 좀 더 진하게" → 라이트만 그림자 1.6배(0.066 → 0.106). 다크는 레퍼런스 값
+      var SH = 0.12 * 0.55 * (opt.shadowScale || (dark ? 1 : 1.6)), SOFT = 34 * 0.6, OFF = 22 * 0.5, BOUNCE = 0.6;
       function sst(a, b, x) { var t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
       function dim(k) { return Math.pow(Math.min(1, Math.max(0, k)), 1 / 2.2); }
       function shape(x, y) { return Math.sqrt(x * x + y * y) - R; }
