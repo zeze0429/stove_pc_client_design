@@ -469,7 +469,7 @@ var GnbComponent = {
       var rimW = Math.max(devPx * 1.1, 1), aa = devPx, e = 1.25, k = 0;
       // 12-10 사용자 "그림자 세기는 원래값으로 하고 진한 곳 컬러를 8%로" — 라이트만: 퍼짐 · 옅은 끝은 레퍼런스 그대로, 가장 진한 곳만 검정 8%가 되게
       //   진한 정도에 비례해 더 올림(oa × (1 + (8%/원래 최고 − 1) × (oa/원래 최고)²)) → 끝자락은 거의 그대로. 원래 최고 ≈ 5%. 다크는 그대로
-      var shPeak = 0, SH_TOP = opt.shadowTop != null ? opt.shadowTop : dark ? 0 : 0.08;
+      var shPeak = 0, SH_TOP = opt.shadowTop != null ? opt.shadowTop : 0; // 12-10 사용자 "라이트모드 그림자 원래대로" → 기본 끔(레퍼런스 그림자 그대로). 직전 = 라이트 0.08. 비교용 opt.shadowTop은 남김
       for (var py = R; py < R + 80; py += 0.5) {
         var pn = 1 - sst(-6, SOFT, shape(0, py - OFF)), pf = 1 - sst(-10, SOFT * 1.5, shape(0, py - OFF * 1.6));
         var psh = Math.min(0.85, Math.max(0, (pn + pf) * SH * (sst(-0.1, 0.9, py / R) * 0.92 + 0.08) * sst(-4, 14, shape(0, py))));
