@@ -421,7 +421,7 @@
    모서리 lg(8) → full(캡슐, 설정 48×48은 원). 커짐 · 출렁임 = js buttonSpring(레퍼런스 스프링 값: 호버 1.04 · 누름 1.08, 로고와 같은 방식).
    유리 canvas는 모서리를 읽어 그려서 캡슐 모양 그대로 따라감. 원복 = 이 묶음 + js buttonSpring 연결 삭제 */
 .game-panel--glass .game-panel__actions .stds-button.stds-button {
-  /* border-radius: var(--stds-glob-border-radius-full); — 12-11 사용자 "캡슐을 원래 라운드 사각형으로" → 원래 lg(8)로(위 .game-panel__play · __setting · __link 값). 캡슐로 되돌리려면 이 주석 풀기 */
+  border-radius: var(--stds-glob-border-radius-full); /* 12-11 사용자 라운드 사각형(lg 8) 잠깐 봤다가 "다시 캡슐로" */
   transform-origin: 50% 50%;
   will-change: transform;
 }
