@@ -118,6 +118,8 @@
 /* 12-02 글라스 패널 큰 버튼 밑 색 그림자 — 바로구매(css/store-web-detail.css .store-web-buy__now: 0 5 10 brand-primary 20%)와 같은 크기,
    색 = 버튼 바탕색 20%(--stds-button-background — 설치 blue · 장바구니 primary · PC방 pcbang · 호버 색까지 따라감) (사용자 "바로구매처럼 컬러빛이 밑에 살짝"). 원복 = 이 줄 삭제 */
 .game-panel--glass .stds-button.game-panel__play { box-shadow: 0 0.8rem 2rem 0 color-mix(in srgb, var(--stds-button-background) 50%, transparent); } /* 12-02 카드 버튼과 같이 "좀 더 강하게" 20 → 40% → "더 넓게 퍼지고 진하게" 0 8 20 · 50%(직전 0 5 10 · 40%) */
+/* 12-11 사용자 "버튼 밑에 비치는 파란 빛 잠깐 숨겨볼게" → 글라스 패널 큰 버튼 색 그림자 끔(임시). 원복 = 이 줄 삭제 */
+.game-panel--glass .stds-button.game-panel__play { box-shadow: none; }
 /* 12-03 바 타입 패널(글라스 아님) 큰 버튼 — 사용자 "버튼 사이즈도 콘텐츠 우측(최소 기준)에 맞추고, 버튼 하단에 파란 빛 그림자":
    폭 200 → 244 = 최소 창 1280에서 오른쪽 열 300(.game-detail__columns 940~1240) − 설정 48 − 간격 8 → 설치 왼쪽 끝 = 오른쪽 열 왼쪽 끝(940). 창이 커져도 고정.
    그림자 = 글라스 패널과 같은 값(버튼 바탕색 50% · 0 8 20 — 설치는 파랑, 다른 버튼 종류면 그 색). 원복 = 이 두 줄 삭제 */
