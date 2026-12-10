@@ -107,7 +107,7 @@ body { margin: 0; }
   -webkit-mask-image: radial-gradient(circle closest-side, transparent 68%, #000 100%);
           mask-image: radial-gradient(circle closest-side, transparent 68%, #000 100%);
   animation:
-    gnb-logo-rim-flow 7s infinite,
+    gnb-logo-rim-flow 10s infinite, /* 12-10 "속도는 좀 더 느려도" 한 바퀴 7s → 10s */
     gnb-logo-rim-flow-glow 3.3s ease-in-out infinite alternate;
 }
 @keyframes gnb-logo-rim-flow {
