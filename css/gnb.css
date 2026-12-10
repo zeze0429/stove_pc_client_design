@@ -60,54 +60,6 @@ body { margin: 0; }
   cursor: pointer;
 }
 .gnb-logo img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-/* 12-10 사용자 "S 로고에 약간 유리, 글라스 효과" + "호버하면 프리즘 컬러 샥 지나가고" (시험 적용)
-   바탕이 단색이라 뒤 블러는 의미 없음 → 유리 질감으로: 위쪽 빛 반사 + 가장자리 어둡게(볼록) + 안쪽 림.
-   효과용 빛 · 그림자라 맞는 STDS 토큰 없음 → rgba. 직전: 로고 이미지만 */
-.gnb-logo { position: relative; isolation: isolate; }
-.gnb-logo::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: inherit;
-  pointer-events: none;
-  background:
-    radial-gradient(120% 80% at 30% 0%, rgba(255, 255, 255, 0.7) 0, rgba(255, 255, 255, 0.15) 38%, rgba(255, 255, 255, 0) 40%), /* 위쪽 반사 */
-    radial-gradient(90% 90% at 50% 50%, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.28) 100%);                                       /* 가장자리 볼록 */
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),      /* 윗 테 빛 */
-    inset 0 -1.5px 2px rgba(0, 0, 0, 0.25),      /* 아래 두께 */
-    inset 0 0 0 1px rgba(255, 255, 255, 0.35);   /* 림 */
-}
-/* 호버 프리즘 — 12-10 사용자 "너무 직선이 지나가서 어색, 빛이 천천히 흐르면서 은은하게, 원의 모양을 활용" (직전: 115° 직선 띠가 0.7초 한 번 지나감)
-   원 둘레에 무지개빛(conic)이 맺히고 천천히 돎: 가장자리 진하게 → 안쪽으로 사라짐(radial mask), 살짝 번지게 blur.
-   호버하면 0.6초 페이드 인, 한 바퀴 6초로 계속 돌다가 벗어나면 페이드 아웃 */
-.gnb-logo::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
-  background: conic-gradient(from 0deg,
-    rgba(255, 90, 170, 0.6), rgba(255, 200, 80, 0.6), rgba(90, 230, 170, 0.6),
-    rgba(80, 160, 255, 0.6), rgba(180, 110, 255, 0.6), rgba(255, 90, 170, 0.6));
-  -webkit-mask-image: radial-gradient(circle closest-side, transparent 52%, #000 100%);
-          mask-image: radial-gradient(circle closest-side, transparent 52%, #000 100%);
-  filter: blur(0.15rem);
-  transition: opacity 0.6s ease;
-  animation: gnb-logo-prism 6s linear infinite;
-  animation-play-state: paused;
-}
-:root[data-theme="light"] .gnb-logo::after { mix-blend-mode: screen; } /* 라이트 로고(주황)는 그냥 얹으면 탁해져서 밝게 섞기 */
-.gnb-logo:hover::after { opacity: 1; animation-play-state: running; }
-@keyframes gnb-logo-prism {
-  to { transform: rotate(360deg); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .gnb-logo::after { animation: none; }
-}
 /* 로고 다크/라이트 테마 대응 (이미지 2장) — 기본 다크, [data-theme="light"]에서 전환 */
 .gnb-logo img.logo-dark { display: block; }
 .gnb-logo img.logo-light { display: none; }
