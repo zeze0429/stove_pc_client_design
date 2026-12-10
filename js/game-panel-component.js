@@ -246,15 +246,14 @@ var GamePanel = {
             var n0 = -gx * 42, n1 = -gy * 42, nz = 1 / Math.sqrt(n0 * n0 + n1 * n1 + 1);
             var dx = shape(lx + e, ly) - dist, dy = shape(lx, ly + e) - dist, dl = Math.sqrt(dx * dx + dy * dy) || 1; dx /= dl; dy /= dl;
             var up = Math.max(0, -dy), right = Math.max(0, dx), left = Math.max(0, -dx), down = Math.max(0, dy);
-            // 12-10 5차(사용자 "패널에 맺힌 빛에 맞춰야, 지금은 윗면이 어둡게 잡혀 있음"): 계산식은 레퍼런스 그대로, 빛 방향만 패널처럼 위에서.
-            //   레퍼런스 = 오른쪽에서 오는 빛(오른쪽 림 최대 · 윗면 어둡게) → 위 = 빛 받는 쪽, 아래 = 반대쪽, 좌우 = 옆.
-            //   · 어둡게 하는 면: 윗면 → 아랫면(ny 뒤집음) · 안쪽 음영 띠: 아래 쪽이 진하게
-            var side = (left + right) * 0.5;
-            var top = (1 - sst(-0.05, 0.75, -ny)) * TOPR * 0.6 + TOPB;
-            var f = dim(1 - sst(bevel * -0.19, bevel * -0.024, dist) * (down + side * 0.6 + up * 0.15) * INNER * 2.2);
-            f *= dim(1 - sst(bevel * -0.73, bevel * -0.13, dist) * down * INNER * 2);
+            // 12-10 6차(사용자 "레퍼런스를 뒤집어서 비교, 하이라이트가 너무 강해"): 5차의 회전(위 전체에 림 .9)은 긴 윗변 전체가 밝아져 과함 →
+            //   레퍼런스 계산식을 위아래만 뒤집음: 어둡게 하는 면 = 아랫면, 안쪽 음영 띠는 아래 쪽, 림 = 오른쪽 끝 .9(가운데 높이에서만) · 왼쪽 끝 .55 · 윗변 .2,
+            //   반대쪽 반사색 = 위, 따뜻한 빛(caustic) = 위 안쪽. 직전 5차 = 위 .9 · 좌우 .2 · 아래 .3
+            var top = (1 - sst(-0.05, 0.75, -ny)) * (1 - nx * 0.12) * TOPR * 0.6 + TOPB;
+            var f = dim(1 - sst(bevel * -0.19, bevel * -0.024, dist) * (down + left * 0.6 + right * 0.3 + up * 0.15) * INNER * 2.2);
+            f *= dim(1 - sst(bevel * -0.73, bevel * -0.13, dist) * left * INNER * 2);
             var hxr = (dist + bevel * 0.45) / (bevel * 0.26);
-            f *= dim(1 - Math.exp(-hxr * hxr) * (up * 0.9 + side * 0.5 + down * 0.4) * INNER * 1.5);
+            f *= dim(1 - Math.exp(-hxr * hxr) * (right * 0.9 + down * 0.5 + left * 0.4 + up * 0.3) * INNER * 1.5);
             var F = f * dim(1 - top * 0.91);
             // 주변 반사: 테두리 점에서 바깥으로 본 색(화면 px 기준)
             var distPx = dist * unit, into = Math.min(1, Math.max(0, -distPx / DEPTH)), look = REACH * (1 - into);
@@ -273,13 +272,13 @@ var GamePanel = {
             var sMax = Math.max(seen[0], seen[1], seen[2]), bw = sst(0.08, 0.5, sMax);
             var fres = Math.pow(Math.min(1, Math.max(0, 1 - nz)), 6);
             var fall = Math.exp(-(ly / 30) * (ly / 30));
-            var studio = up * up * 0.9 + (left * left + right * right) * 0.2 + down * down * 0.3; // 5차: 위 .9(빛 받는 쪽) · 좌우 .2 · 아래 .3(패널 아래 30%와 같은 비율). 직전 = 오른쪽 .9 · 왼쪽 .55 · 아래 .2
-            var caus = sst(0.72, 0.98, depth) * down * CAUS, cw = [1, 0.92, 0.86];
+            var studio = right * right * fall * 0.9 + up * up * 0.2 + left * left * 0.55; // 6차: 레퍼런스 위아래 뒤집음(아래 .2 → 위 .2)
+            var caus = sst(0.72, 0.98, depth) * up * CAUS, cw = [1, 0.92, 0.86]; // 6차: 뒤집어 위 안쪽
             var add = [0, 0, 0];
             for (var q2 = 0; q2 < 3; q2++) {
               var bnc = isPlay ? 1 : 1 + (seen[q2] / Math.max(sMax, 1e-3) - 1) * bw;
-              var rc = 1 + (bnc - 1) * down * 0.6; rc = rc + (bnc * 0.6 - rc) * down * 0.85; // 5차: 반대쪽 = 아래
-              add[q2] = rc * (rimLine * studio * RIM + fres * up * FRES) + cw[q2] * caus;
+              var rc = 1 + (bnc - 1) * up * 0.6; rc = rc + (bnc * 0.6 - rc) * left * 0.85; // 6차: 위아래 뒤집음
+              add[q2] = rc * (rimLine * studio * RIM + fres * right * FRES) + cw[q2] * caus;
             }
             // 겹침 합성: 목표 = 바탕 × keep + num (keep = 어둡게 남는 비율, num = 비친 색 + 더한 빛).
             //   canvas는 "바탕 × (1 − a) + C × a"만 되므로, 바탕을 버튼 평균 밝기(BASE ≈ 0.3)로 보고 a · C를 풀어 씀(더한 빛이 큰 곳은 a를 키움)
