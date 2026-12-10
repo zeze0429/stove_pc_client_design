@@ -280,10 +280,17 @@ var GamePanel = {
             // 겹침 합성: 목표 = 바탕 × keep + num (keep = 어둡게 남는 비율, num = 비친 색 + 더한 빛).
             //   canvas는 "바탕 × (1 − a) + C × a"만 되므로, 바탕을 버튼 평균 밝기(BASE ≈ 0.3)로 보고 a · C를 풀어 씀(더한 빛이 큰 곳은 a를 키움)
             if (isPlay && playC) { // tinted: 결과 색을 알고 있으니(버튼 색) 그 색 위에 덮을 C · a를 바로 풂
+              // 12-10 3차(사용자 "파란 버튼 하이라이트 줄이고, 패널 반사 방향에 맞게 위는 밝은 하이라이트 · 아래는 어둡게"):
+              //   패널 가장자리 빛처럼 위에서 오는 빛 — 테두리 흰 빛 = 위 중심(위² × 1 · 좌우² × 0.15, 아래 0) · 세기 .55 → .3,
+              //   위 안쪽에 은은한 빛 띠(.12), 아래 절반은 점점 어둡게(최대 18%), 윗면 어둡게 · 아래 따뜻한 빛은 뺌.
+              //   직전 = 레퍼런스 tinted 그대로(오른쪽 최대 림 .55 · 윗면 어둡게 · 아래 따뜻한 빛)
               var edgeT = 1 - sst(0, bevel * 0.35, -dist), mixT = 1 - edgeT * 0.2, Rr = [], need = 0;
+              var studioP = up * up + (left * left + right * right) * 0.15;
+              var topGlow = (1 - sst(0, bevel * 0.3, -dist)) * up * up * 0.12;
+              var lowShade = 1 - sst(0.1, 1, ny) * 0.18;
+              var addP = rimLine * studioP * 0.3 + topGlow;
               for (var qp = 0; qp < 3; qp++) {
-                var tdq = qp === 2 ? dim(1 - 0.72 * top) : dim(1 - top);
-                Rr[qp] = Math.min(1, Math.max(0, (UNDER[qp] + (playC[qp] - UNDER[qp]) * mixT) * tdq * f + add[qp]));
+                Rr[qp] = Math.min(1, Math.max(0, (UNDER[qp] + (playC[qp] - UNDER[qp]) * mixT) * f * lowShade + addP));
                 var Bq = playC[qp], aq = Rr[qp] < Bq ? (Bq - Rr[qp]) / Math.max(Bq, 1e-3) : (Rr[qp] - Bq) / Math.max(1 - Bq, 1e-3);
                 need = Math.max(need, aq);
               }
