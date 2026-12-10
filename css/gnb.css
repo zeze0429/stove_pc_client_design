@@ -81,7 +81,8 @@ body { margin: 0; }
   touch-action: none;
 }
 :root[data-theme="light"] .gnb-logo {
-  color: var(--stds-glob-color-black); /* 12-10 사용자 "로고색 블랙으로" — 순수 검정 시멘틱이 없어(on-surface-elevation-1 = gray880 #1F1F1F, 검정은 pressed 상태 토큰뿐) 글로벌 black #000. 직전 = brand-primary #FC4420 */
+  color: var(--stds-sem-color-on-surface-elevation-2); /* 12-10 사용자 "S로고 컬러 진회색으로 변경 한번 해볼게" → on-surface-elevation-2(라이트 gray800 #333333). 직전 = glob black #000 */
+  /* 직전 주석: 12-10 사용자 "로고색 블랙으로" — 순수 검정 시멘틱이 없어(on-surface-elevation-1 = gray880 #1F1F1F, 검정은 pressed 상태 토큰뿐) 글로벌 black #000. 직전 = brand-primary #FC4420 */
   background: rgba(255, 255, 255, 0.6);
   box-shadow: inset 0 0 0 1px var(--stds-glob-color-black-10), 0 1px 2px rgba(0, 0, 0, 0.05);
 }
