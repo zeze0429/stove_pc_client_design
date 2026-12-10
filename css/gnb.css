@@ -117,10 +117,12 @@ body { margin: 0; }
    12-10 "디자인시스템 컬러로, 범위 더 크게 · S 근처로 더": 파랑 = brand-blue(blue500 #3C75FF) · 주황 = brand-primary(orange500 #FC4420)(직전 rgba(70,140,255,.95) · rgba(255,140,70,.8)),
      빛 크기 90×115 → 120×140 · 105×80 → 130×110, 중심 안쪽으로(106% 42% → 100% 40%, 10% 106% → 14% 100%), 퍼짐 80% → 85%,
      마스크 = 가운데도 25%는 남기고 85%부터 100%(직전 안쪽 30%까지 0)
+   12-10 "범위는 좀 전이 낫다" → 범위만 되돌림(색 = 시스템 토큰 유지): 빛 90×115 at 106% 42% · 105×80 at 10% 106%, 퍼짐 80%, 마스크 안쪽 30%까지 0.
+     직전(되돌린 값) = 120×140 at 100% 40% · 130×110 at 14% 100%, 퍼짐 85%, 마스크 가운데 25% → 85%
    직전: 한 겹 고정(background에 파랑 108% 42% · 주황 8% 108% 두 radial) */
 .gnb-logo__rim {
-  -webkit-mask-image: radial-gradient(circle closest-side, rgba(0, 0, 0, 0.25) 0%, #000 85%);
-          mask-image: radial-gradient(circle closest-side, rgba(0, 0, 0, 0.25) 0%, #000 85%);
+  -webkit-mask-image: radial-gradient(circle closest-side, transparent 30%, #000 100%);
+          mask-image: radial-gradient(circle closest-side, transparent 30%, #000 100%);
 }
 .gnb-logo__rim::before,
 .gnb-logo__rim::after {
@@ -130,13 +132,13 @@ body { margin: 0; }
   border-radius: inherit;
 }
 .gnb-logo__rim::before {
-  background: radial-gradient(120% 140% at 100% 40%, color-mix(in srgb, var(--stds-sem-color-brand-blue) 95%, transparent), transparent 85%);
+  background: radial-gradient(90% 115% at 106% 42%, color-mix(in srgb, var(--stds-sem-color-brand-blue) 95%, transparent), transparent 80%);
   animation:
     gnb-logo-rim-blue 3.2s ease-in-out infinite alternate,
     gnb-logo-rim-glow 2.2s ease-in-out infinite alternate;
 }
 .gnb-logo__rim::after {
-  background: radial-gradient(130% 110% at 14% 100%, color-mix(in srgb, var(--stds-sem-color-brand-primary) 85%, transparent), transparent 85%);
+  background: radial-gradient(105% 80% at 10% 106%, color-mix(in srgb, var(--stds-sem-color-brand-primary) 80%, transparent), transparent 80%);
   animation:
     gnb-logo-rim-orange 4.2s ease-in-out -1.4s infinite alternate,
     gnb-logo-rim-glow 2.7s ease-in-out -0.9s infinite alternate;
