@@ -827,7 +827,10 @@ var LibraryMain = {
       it.done = true;
       setTimeout(function () { delete vm.installs[g.id]; }, 400);
     },
-    // 진행 더미: 0.1초마다 0.3~1.2%(평균 약 13초) — 막대는 CSS transition으로 이어서 움직임
+    // 진행 더미 — 12-10 사용자 "다운로드 관리 바처럼 다른 속도감, 지금은 똑같이 수치가 올라가서 설치되는 느낌이 덜해":
+    // 다운로드 관리(js/download-sim.js downloadBurst)와 같은 규칙 — 한 걸음마다 0(멈칫, 연달아 두 번은 없음) 또는 0.5~1.8배 덩어리로
+    // 확 늘었다가 툭 멈춤(막대는 css 0.45s cubic-bezier(.2,.8,.2,1), 다운로드 막대와 같음). 걸음 간격은 1초 · 기본 8%(평균 약 14초 —
+    // 다운로드 관리는 2초 걸음, 카드는 전체 길이를 직전과 비슷하게 1초로). 직전: 0.1초마다 0.3~1.2% 고르게(평균 약 13초)
     runInstallTimer: function () {
       if (this._installTimer) return;
       var vm = this;
@@ -841,14 +844,20 @@ var LibraryMain = {
           if (!active) active = id;
           it.waiting = active !== id;
           if (it.waiting || it.paused) return;
-          it.pct = Math.min(100, it.pct + 0.3 + Math.random() * 0.9);
+          if (it.pct >= 100) return; // 100% 막대가 다 차는 동안(아래 0.5초) 기다림
+          it.ticks = (it.ticks || 0) + 1;
+          if (it.ticks % 10) return; // 1초(0.1초 × 10)마다 한 걸음
+          it.pct = Math.min(100, it.pct + 8 * downloadBurst(it, Math.random));
           if (it.pct >= 100) {
-            it.done = true;
+            // 막대가 100%까지 차는 걸(0.45초) 보여 준 뒤 사라짐(0.4초) → 플레이 카드로
             setTimeout(function () {
-              var g = vm.ownedAll.filter(function (x) { return x.id === id; })[0];
-              if (g) g.action = 'play';
-              delete vm.installs[id];
-            }, 400);
+              it.done = true;
+              setTimeout(function () {
+                var g = vm.ownedAll.filter(function (x) { return x.id === id; })[0];
+                if (g) g.action = 'play';
+                delete vm.installs[id];
+              }, 400);
+            }, 500);
           }
         });
         if (!busy) { clearInterval(vm._installTimer); vm._installTimer = null; }
