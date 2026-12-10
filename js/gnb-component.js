@@ -456,7 +456,8 @@ var GnbComponent = {
       var lum = 0.2126 * S[0] + 0.7152 * S[1] + 0.0722 * S[2], dark = lum <= 0.5;
       var C = opt.tintColor != null ? opt.tintColor : 1;
       var DH = 120, unit = size / DH, uUnit = unit * dpr, devPx = 1 / uUnit, R = DH / 2, bevel = DH * 0.42;
-      var TINT = opt.tint != null ? opt.tint : dark ? 0.05 : 0.6, TOPR = 0.3, TOPB = 0.02, INNER = 0.1 * (opt.innerScale || (dark ? 2.5 : 1)), RIM = 0.55, FRES = 0.02, CAUS = 0.08;
+      // 12-10 사용자 "외곽은 그대로 두고 화이트를 좀 더 올려서 진회색처럼" → 다크 흰 5% → 12%(가운데 #262627 → 진회색). 안쪽 음영 2.5배는 그대로
+      var TINT = opt.tint != null ? opt.tint : dark ? 0.12 : 0.6, TOPR = 0.3, TOPB = 0.02, INNER = 0.1 * (opt.innerScale || (dark ? 2.5 : 1)), RIM = 0.55, FRES = 0.02, CAUS = 0.08;
       var SH = 0.12 * 0.55, SOFT = 34 * 0.6, OFF = 22 * 0.5, BOUNCE = 0.6;
       function sst(a, b, x) { var t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
       function dim(k) { return Math.pow(Math.min(1, Math.max(0, k)), 1 / 2.2); }
