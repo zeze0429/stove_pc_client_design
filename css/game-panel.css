@@ -367,6 +367,13 @@
   --stds-sem-color-neutral-variant-2-pressed: var(--stds-glob-color-black-15);  /* (다크 = white-20) */
 }
 :root[data-theme="light"] .game-panel--page .game-panel__favorite { color: var(--stds-glob-color-black-20); } /* 별 (다크 = white-20) */
+/* 12-11 사용자 "설정 버튼이 레퍼런스 Clear 버튼처럼 맑게" — 라이트 스토어게임 패널의 링크 · 설정 바탕만 검정 6% → 흰 60%(레퍼런스 clear 틴트 = 밝은 바탕에서 흰 60%).
+   호버 · 누름 = 라이트 글라스 패널 4차 값(흰 40 · 20, 아래 :not([data-theme="dark"]) 묶음과 같음). 즐겨찾기 별 바탕은 그대로. 원복 = 이 묶음 삭제 */
+:root[data-theme="light"] .game-panel.game-panel--glass.game-panel--page .game-panel__actions {
+  --stds-sem-color-neutral-variant-2: var(--stds-glob-color-white-60);
+  --stds-sem-color-neutral-variant-2-hover: var(--stds-glob-color-white-40);
+  --stds-sem-color-neutral-variant-2-pressed: var(--stds-glob-color-white-20);
+}
 .game-panel__glass-svg { position: absolute; width: 0; height: 0; overflow: hidden; }
 :root[data-theme="light"] .game-panel.game-panel--glass:not([data-theme="dark"]) {
   /* 4차 라이트: 버튼 바탕은 흰 투명도(바탕보다 밝은 회색이라), 글자는 검정 투명도 */

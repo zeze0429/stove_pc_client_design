@@ -200,6 +200,12 @@ var GamePanel = {
         return g ? g.split(',').slice(0, 3).map(function (v) { return parseFloat(v) / 255; }) : null;
       }
       var UNDER = [0.23, 0.2, 0.19], BASE = 0.3; // 12-10 4차: 바탕 = 패널 실제 색(캡처 #3A3330 근처). 직전 회색 #404040(테두리가 뿌옇게 보인 원인) // 바탕(패널) · 버튼 평균 밝기 추정 — 패널 뒤 그림은 알 수 없음
+      // 12-11 사용자 "설정 버튼이 레퍼런스 Clear처럼 맑게 · 파란 설치 버튼이 탁해" (라이트 스토어게임 패널): 레퍼런스 소스는 바탕(uSurface) = 부모 실제 색,
+      //   유리 틴트 = 밝은 바탕이면 흰 60%. 우리는 다크 패널 값(갈색 · 0.3)만 써서 라이트에선 버튼이 회색으로 눌리고, 큰 버튼 가장자리가 갈색 쪽으로 섞여 탁했음 →
+      //   라이트 패널(스토어게임 · 앱 라이트)은 바탕 = 실측 패널 색(#F1F1F1), BASE = 버튼 바탕(흰 60%)을 그 위에 겹친 밝기. 다크는 그대로
+      var panelEl = acts.closest('.game-panel');
+      var lightPanel = document.documentElement.getAttribute('data-theme') === 'light' && !!panelEl && panelEl.classList.contains('game-panel--page');
+      if (lightPanel) UNDER = [0.945, 0.945, 0.945];
       var btns = [].slice.call(acts.querySelectorAll('.stds-button'));
       var others = btns.map(function (b) {
         var c = colorOf(b); if (!c) return null;
@@ -236,6 +242,8 @@ var GamePanel = {
         var DH = 120, unit = h / DH, uUnit = unit * dpr, devPx = 1 / uUnit, HY = DH / 2, HX = w / 2 / unit, R = rad / unit;
         var bevel = Math.min(DH * 0.42, R * 1.2);
         // 12-10 4차(사용자 "느낌이 너무 다른데" → "소스로 확인해"): 레퍼런스 데모 실측 · 소스 확인 결과 Clear–Save 간격 10px(우리 8과 거의 같음) → 반사 · 질감은 소스 값(1차 값)이 맞음. 2차의 얇게 줄인 값은 opt.v1 false로만
+        if (lightPanel) { var hc = colorOf(host), ha = (getComputedStyle(host).backgroundColor.match(/[\d.]+/g) || [0, 0, 0, 1]).map(Number), al = ha.length >= 4 ? ha[3] : 1;
+          BASE = hc ? [0, 1, 2].reduce(function (sum, q) { return sum + [0.2126, 0.7152, 0.0722][q] * (UNDER[q] + (hc[q] - UNDER[q]) * al); }, 0) : UNDER[1]; }
         var V1 = opt.v1 != null ? !!opt.v1 : true, isPlay = host.classList.contains('game-panel__play'), playC = isPlay ? colorOf(host) : null;
         var TOPR = 0.3, TOPB = 0.02, INNER = isPlay || V1 ? 0.1 : 0.05, RIM = 0.55, FRES = 0.02, CAUS = 0.08;
         var REACH = V1 ? Math.min(96, Math.max(24, h * 0.55)) : 14, DEPTH = V1 ? Math.min(w, h) / 2 * 0.58 : 6, SOFT = V1 ? REACH : 8, BAND = V1 ? 0.7 : 0.5, GAIN = 1.8, DIMN = 0.65;
@@ -314,6 +322,24 @@ var GamePanel = {
               need = Math.min(1, need);
               for (var qq = 0; qq < 3; qq++) D[k + qq] = Math.round(Math.min(1, Math.max(0, need > 1e-3 ? (Rr[qq] - playC[qq] * (1 - need)) / need : 0)) * 255);
               D[k + 3] = Math.round(need * mask * 255);
+              continue;
+            }
+            if (lightPanel && hc) { // 12-11 라이트: 레퍼런스 clear 순서 그대로 — 바탕 × 윗면 어둡게 → 흰 틴트(버튼 바탕 흰 60%) 덮기 → 안쪽 음영 곱 → 반사 → 테두리 빛 · caustic 더하기.
+              //   (틴트가 윗면 어둡게 뒤에 덮여서 어둡게 된 양이 40%만 남음 = 레퍼런스 Clear 가운데가 바탕보다 살짝 밝은 이유). canvas는 버튼 바탕(BASE) 위에 겹칠 색 · 알파를 풂
+              var Gq = [], needL = 0, ML = M * 0.5; // 반사 세기 ×0.5 = 레퍼런스 Clear 실측(옆 Save 쪽 끝 빨강 239 → 183~190 ≈ 세기 .35, 우리 계산 .7). 레퍼런스는 주변을 줄인 그림에서 흐리게 읽어 파랑이 덜 섞임
+              for (var ql = 0; ql < 3; ql++) {
+                var g = UNDER[ql] * dim(1 - (ql === 2 ? 0.72 : 1) * top);
+                g = g * (1 - al) + hc[ql] * al;
+                g *= f;
+                g *= 1 - Math.max(-hue[ql], 0) * ML * DIMN;
+                g += Math.max(T[ql] - g, 0) * ML;
+                g = Math.min(1, Math.max(0, g + add[ql]));
+                var Bl = UNDER[ql] + (hc[ql] - UNDER[ql]) * al;
+                Gq[ql] = g; needL = Math.max(needL, g < Bl ? (Bl - g) / Math.max(Bl, 1e-3) : (g - Bl) / Math.max(1 - Bl, 1e-3));
+              }
+              needL = Math.min(1, needL);
+              for (var ql2 = 0; ql2 < 3; ql2++) { var Bl2 = UNDER[ql2] + (hc[ql2] - UNDER[ql2]) * al; D[k + ql2] = Math.round(Math.min(1, Math.max(0, needL > 1e-3 ? (Gq[ql2] - Bl2 * (1 - needL)) / needL : 0)) * 255); }
+              D[k + 3] = Math.round(needL * mask * 255);
               continue;
             }
             var keep = F * (1 - darkM) * (1 - M);
