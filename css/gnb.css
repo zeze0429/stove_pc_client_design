@@ -50,8 +50,9 @@ body { margin: 0; }
   background: var(--stds-sem-color-background-variant-2);
 }
 .gnb-logo {
-  width: 3.2rem;
-  height: 3.2rem;
+  /* 12-10 사용자 "36으로 키워볼게" 32 → 36. 헤더 높이 76 · 위 24 · 아래 20은 그대로(가운데 정렬이라 로고 중심 y40 유지, 위아래 2px씩 넘침) → 아래 메뉴 위치 안 바뀜 */
+  width: 3.6rem;
+  height: 3.6rem;
   padding: 0;
   border: none;
   border-radius: var(--stds-glob-border-radius-full);

@@ -411,7 +411,8 @@ var GnbComponent = {
       L.press = mode === 'press';
       // 12-10 사용자 "호버할 때 좀 더 커지게" → 호버 1.04 → 1.1, 누름 1.08 → 1.14(레퍼런스처럼 누름이 호버보다 큼). 직전 = 1.08 : 1.04
       L.t = mode === 'rest' ? 1 : mode === 'press' ? 1.14 : 1.1;
-      if (mode === 'release') { L.vx += 24 / 32; L.vy -= 20 / 32; }
+      var sz = el.offsetWidth || 36; // 로고 크기(12-10 32 → 36)로 나눔. 직전 = 32 고정
+      if (mode === 'release') { L.vx += 24 / sz; L.vy -= 20 / sz; }
       el.classList.toggle('is-lit', mode !== 'rest');
       if (e && mode !== 'rest') this.logoLight(e);
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
