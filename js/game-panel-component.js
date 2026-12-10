@@ -284,7 +284,14 @@ var GamePanel = {
             var distPx = dist * unit, into = Math.min(1, Math.max(0, -distPx / DEPTH)), look = REACH * (1 - into);
             var rx = cx + lx * unit - dx * distPx, ry = cy + ly * unit - dy * distPx;
             var seen = [0, 0, 0], wts = [0.25, 0.35, 0.4];
-            for (var s3 = 0; s3 < 3; s3++) { var ah = look * (0.4 + 0.3 * s3), sc = around(rx + dx * ah, ry + dy * ah); for (var q1 = 0; q1 < 3; q1++) seen[q1] += sc[q1] * wts[s3]; }
+            // 12-11 사용자 "비치는 모양이 버튼 모양(설정 원형)을 따라가게": 레퍼런스 소스는 한 점에서 바깥을 볼 때 테두리를 따라 양옆(±0.7 × 번짐 폭)도 같이 봄(가운데 .4 · 양옆 .3씩) —
+            //   빠뜨려서 원 위 · 아래 테두리는 옆 버튼을 못 보고 정면에만 반사가 몰려 세로 덩어리처럼 보였음. 직전 = 가운데 한 곳만
+            var acx = -dy * SOFT * 0.7, acy = dx * SOFT * 0.7;
+            for (var s3 = 0; s3 < 3; s3++) {
+              var ah = look * (0.4 + 0.3 * s3), ax = rx + dx * ah, ay = ry + dy * ah;
+              var sc = around(ax, ay), sa = around(ax + acx, ay + acy), sb = around(ax - acx, ay - acy);
+              for (var q1 = 0; q1 < 3; q1++) seen[q1] += (sc[q1] * 0.4 + sa[q1] * 0.3 + sb[q1] * 0.3) * wts[s3];
+            }
             var diff = [0, 1, 2].map(function (q) { return (seen[q] - UNDER[q]) * GAIN; });
             var much = Math.max(Math.abs(diff[0]), Math.abs(diff[1]), Math.abs(diff[2]));
             var hue = diff.map(function (v) { return v / Math.max(much, 1e-4); }); much = Math.min(much, 1);
