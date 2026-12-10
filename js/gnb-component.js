@@ -571,7 +571,7 @@ var GnbComponent = {
         cv.width = W; cv.height = H;
         var ctx = cv.getContext('2d'), img = ctx.createImageData(W, H), D = img.data;
         var DH = 120, unit = h / DH, uUnit = unit * dpr, devPx = 1 / uUnit, HY = DH / 2, HX = w / 2 / unit, R = HY, bevel = DH * 0.42;
-        var SHARP = opt.sharp != null ? !!opt.sharp : true; // 12-10 사용자 "배포해서 볼게" → 선명 버전 기본(직전 = 레퍼런스 값 그대로: opt.sharp false로 비교 가능)
+        var SHARP = !!opt.sharp; // 12-10 선명 버전 배포 → 사용자 "날카롭네, 이 전을 해줘"로 레퍼런스 값 기본 복원. 선명 버전은 opt.sharp true로 비교용
         var TOPR = 0.3, TOPB = 0.02, INNER = 0.1, RIM = SHARP ? 0.85 : 0.55, FRES = 0.02, CAUS = 0.08, EDGE_CLEAR = SHARP ? 0.1 : 0.2, EDGE_BAND = SHARP ? 0.18 : 0.35;
         function shape(x, y) { var qx = Math.abs(x) - (HX - R), qy = Math.abs(y) - (HY - R); return Math.sqrt(Math.max(qx, 0) * Math.max(qx, 0) + Math.max(qy, 0) * Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - R; }
         function height(x, y) { var t = Math.pow(Math.min(1, Math.max(0, -shape(x, y) / bevel)), 1 / 1.4); return Math.sqrt(1 - (1 - t) * (1 - t)); }
