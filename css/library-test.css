@@ -222,10 +222,21 @@
   position: absolute;
   inset: 0 auto 0 0;
   border-radius: inherit;
-  background: var(--stds-glob-color-white);
+  /* 12-10 사용자 "흰색 빗금 지나가도 좋을 것 같아, 통일된 디자인으로" — 다운로드 관리 진행 바(css/download.css .download-progress__bar)와 같은 무늬 ·
+     속도: 12×4 타일 평행사변형(M4 0H10L6 4H0Z)이 오른쪽으로 0.6s linear 반복. 다운로드는 파랑 위 흰 15%, 여기는 흰 채움이라
+     바탕을 white-70으로 낮추고 빗금을 흰 100%로(순백 위 흰 빗금은 안 보임 — 60·70·80 비교 후 70). 직전: 채움 white 단색(Figma) */
+  background-color: var(--stds-glob-color-white-70);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='4'%3E%3Cpath d='M4 0H10L6 4H0Z' fill='%23fff'/%3E%3C/svg%3E");
+  background-size: 1.2rem 0.4rem;
+  background-repeat: repeat-x;
+  animation: library-install-flow 0.6s linear infinite;
   /* 12-10 설치 중 빛 효과 — Figma progress-fill 드롭 섀도 0 0 8 흰 50% (Figma white(not in system)/primary) */
   box-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
   transition: width 0.1s linear; /* 0.1초마다 오는 진행 값 사이를 이어서 */
+}
+@keyframes library-install-flow {
+  from { background-position: 0 0; }
+  to   { background-position: 1.2rem 0; }
 }
 /* 12-10 일시정지 됨 — Figma progress-fill white(not in system)/secondary = 흰 50%(시멘틱 없음 → 글로벌), 빛 없음.
    깜박임: Figma엔 모션 값이 없어 코드에서 정함 — 채움 투명도 100% ↔ 20%(실제 흰 50% ↔ 10%; 12-10 사용자 "흐린 정도 더 낮아도" — 직전 40%), 1.2초 왕복 ease-in-out 반복 */
@@ -241,6 +252,7 @@
   to   { opacity: 0.2; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .library-card__install-bar > span,
   .library-card__install-bar.is-paused > span { animation: none; }
 }
 .library-card__install-button {
