@@ -59,12 +59,62 @@ body { margin: 0; }
   flex: 0 0 auto;
   cursor: pointer;
 }
-.gnb-logo img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-/* 로고 다크/라이트 테마 대응 (이미지 2장) — 기본 다크, [data-theme="light"]에서 전환 */
-.gnb-logo img.logo-dark { display: block; }
-.gnb-logo img.logo-light { display: none; }
-:root[data-theme="light"] .gnb-logo img.logo-dark { display: none; }
-:root[data-theme="light"] .gnb-logo img.logo-light { display: block; }
+/* 12-10 S 로고 리퀴드 글라스 — 레퍼런스 liquidglass.onemorethink.dev Button "Clear"(WebGL 셰이더)를 CSS로 옮김.
+   크기 32 그대로, S = Figma img/logo/stove의 S 패스(js 인라인 SVG). 직전: stove_dark/light.png(흰 원 + 검정 S / 주황 원 + 흰 S)
+   · 바탕: 레퍼런스 Clear 다크 = 검정 틴트 0.6, 테두리 흰 15%(라이트: 흰 틴트 0.6 · 검정 10%)
+   · 테두리 빛: 오른쪽 파랑 · 왼쪽 아래 주황. 레퍼런스는 주변 색을 비춰서 생기는 빛(고정 색 아님) → 사이드바엔 비출 색이 없어 고정으로 넣음
+   · 효과용 빛 색이라 STDS 토큰 없음 → rgba. 출렁임 · 포인터 빛은 js logoSpring · logoLight */
+.gnb-logo {
+  position: relative;
+  isolation: isolate;
+  color: var(--stds-glob-color-white);
+  background: rgba(0, 0, 0, 0.6);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.15),   /* 테두리 */
+    inset 0 1px 1px rgba(255, 255, 255, 0.12),   /* 윗면 반사 */
+    0 4px 10px rgba(0, 0, 0, 0.35);              /* 그림자 */
+  transform-origin: 50% 50%;
+  will-change: transform;
+  touch-action: none;
+}
+:root[data-theme="light"] .gnb-logo {
+  color: var(--stds-sem-color-brand-primary); /* 라이트 S = Figma usage=light mode #FC4420 */
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.1),
+    inset 0 1px 1px rgba(255, 255, 255, 0.9),
+    0 4px 10px rgba(0, 0, 0, 0.12);
+}
+.gnb-logo__rim,
+.gnb-logo__light {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+/* 테두리 빛 — 가장자리에만 맺히게(안쪽 72%까지 투명) */
+.gnb-logo__rim {
+  background:
+    radial-gradient(70% 90% at 108% 42%, rgba(70, 140, 255, 0.95), rgba(70, 140, 255, 0) 62%),
+    radial-gradient(80% 60% at 8% 108%, rgba(255, 140, 70, 0.75), rgba(255, 140, 70, 0) 62%);
+  -webkit-mask-image: radial-gradient(circle closest-side, transparent 72%, #000 100%);
+          mask-image: radial-gradient(circle closest-side, transparent 72%, #000 100%);
+}
+/* 포인터 아래 흰 빛 — 레퍼런스 LIGHT(다크 0.16 · 라이트 0.3, 지름 36, 나타남 0.24s · 사라짐 0.42s) */
+.gnb-logo__light {
+  opacity: 0;
+  background: radial-gradient(circle 1.8rem at var(--lx, 50%) var(--ly, 50%), rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0));
+  transition: opacity 0.42s ease;
+}
+:root[data-theme="light"] .gnb-logo__light { background: radial-gradient(circle 1.8rem at var(--lx, 50%) var(--ly, 50%), rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0)); }
+.gnb-logo.is-lit .gnb-logo__light { opacity: 1; transition-duration: 0.24s; }
+.gnb-logo__s {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
 /* UPDATE 버튼 — 이미지 2장 대응 (80x24 표시, 소스는 160x48 @2x 고해상도) */
 .update-badge {
   position: relative;

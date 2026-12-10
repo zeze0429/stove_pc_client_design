@@ -398,6 +398,48 @@ var GnbComponent = {
     },
   },
   methods: {
+    // ── S 로고 리퀴드 글라스 출렁임 (12-10) ──
+    // 레퍼런스(liquid-glass, MIT — bilalgursen/liquid-glass glass-layer.tsx · engine.ts) 값을 그대로: 호버 1.04배 · 누름 1.08배,
+    // 스프링 press ω16 ζ0.6 / hoverX ω17 ζ0.42 / hoverY ω12 ζ0.34 — 가로 · 세로가 엇박으로 튀어 물방울처럼 출렁임.
+    // 손을 떼면 PULSE_KICK(x 24 · y 20 px/s)을 로고 크기(32)로 나눠 가로 +, 세로 − 로 한 번 차 줌 → 젤리처럼 출렁. 움직임 줄이기면 스프링 없이 바로
+    logoSpring: function (mode, e) {
+      var el = this.$refs.logoEl;
+      if (!el) return;
+      if (mode === 'release' && !this._logoPressed) return;
+      var L = this._logo || (this._logo = { x: 1, y: 1, vx: 0, vy: 0, t: 1, press: false, raf: 0, last: 0 });
+      this._logoPressed = mode === 'press';
+      L.press = mode === 'press';
+      L.t = mode === 'rest' ? 1 : mode === 'press' ? 1.08 : 1.04;
+      if (mode === 'release') { L.vx += 24 / 32; L.vy -= 20 / 32; }
+      el.classList.toggle('is-lit', mode !== 'rest');
+      if (e && mode !== 'rest') this.logoLight(e);
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        L.x = L.y = L.t; el.style.transform = L.t === 1 ? '' : 'scale(' + L.t + ')';
+        return;
+      }
+      if (L.raf) return;
+      L.last = 0;
+      var step = function (now) {
+        var dt = L.last ? Math.min(0.032, (now - L.last) / 1000) : 0.016;
+        L.last = now;
+        var px = L.press ? [16, 0.6] : [17, 0.42], py = L.press ? [16, 0.6] : [12, 0.34];
+        L.vx += (-px[0] * px[0] * (L.x - L.t) - 2 * px[1] * px[0] * L.vx) * dt; L.x += L.vx * dt;
+        L.vy += (-py[0] * py[0] * (L.y - L.t) - 2 * py[1] * py[0] * L.vy) * dt; L.y += L.vy * dt;
+        var rest = Math.abs(L.x - L.t) < 5e-4 && Math.abs(L.y - L.t) < 5e-4 && Math.abs(L.vx) < 0.005 && Math.abs(L.vy) < 0.005;
+        if (rest) { L.x = L.y = L.t; L.vx = L.vy = 0; }
+        el.style.transform = (L.x === 1 && L.y === 1) ? '' : 'scale(' + L.x.toFixed(4) + ',' + L.y.toFixed(4) + ')';
+        L.raf = rest ? 0 : requestAnimationFrame(step);
+      };
+      L.raf = requestAnimationFrame(step);
+    },
+    // 포인터 아래 흰 빛(레퍼런스 LIGHT: 다크 0.16 · 라이트 0.3, 지름 36) — 위치만 CSS 변수로
+    logoLight: function (e) {
+      var el = this.$refs.logoEl;
+      if (!el || !e) return;
+      var r = el.getBoundingClientRect();
+      el.style.setProperty('--lx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
+      el.style.setProperty('--ly', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
+    },
     // 라운지 롤링 뱃지 — 2개 이상일 때만 돈다
     startLoungeBadgeRoll: function () {
       var self = this;
@@ -1051,14 +1093,19 @@ var GnbComponent = {
     if (this._onIndicatorResize) window.removeEventListener('resize', this._onIndicatorResize);
     clearTimeout(this._hoverLeaveTimer);
     clearTimeout(this._longPressTimer);
+    if (this._logo && this._logo.raf) cancelAnimationFrame(this._logo.raf);
     if (this._resizeObserver) this._resizeObserver.disconnect();
   },
   template:
     '<nav ref="gnbEl" class="gnb" aria-label="주요 메뉴" data-name="layout/GNB">' +
       '<header class="gnb-header" data-name="component/GNB/header">' +
-        '<button class="gnb-logo" type="button" aria-label="스토어 홈" @click="selectMenu(menuItems[0])" data-name="img/logo/stove">' +
-          '<img class="logo-dark" src="assets/logo/stove_dark.png" alt="STOVE" />' +
-          '<img class="logo-light" src="assets/logo/stove_light.png" alt="STOVE" />' +
+        // 12-10 S 로고 리퀴드 글라스(사용자 "liquidglass.onemorethink.dev 버튼의 컬러 · 블러 · 빛 블루 오렌지 · 클릭 출렁임 참고, 로고 사이즈 유지, S 모양만 시스템에서"):
+        // S = Figma 클라이언트 Library img/logo/stove(32, 원 안에 S가 뚫린 벡터)에서 S 부분 패스만. 직전: stove_dark/light.png 이미지 2장
+        '<button ref="logoEl" class="gnb-logo" type="button" aria-label="스토어 홈" @click="selectMenu(menuItems[0])"' +
+          ' @pointerenter="logoSpring(\'hover\', $event)" @pointerleave="logoSpring(\'rest\', $event)" @pointerdown="logoSpring(\'press\', $event)" @pointerup="logoSpring(\'release\', $event)" @pointermove="logoLight($event)" data-name="img/logo/stove">' +
+          '<span class="gnb-logo__rim" aria-hidden="true"></span>' +
+          '<span class="gnb-logo__light" aria-hidden="true"></span>' +
+          '<svg class="gnb-logo__s" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16.0811 8.72754C12.7958 8.72764 10.4913 10.313 10.4912 12.8926C10.4912 14.8786 11.6469 15.9493 13.0527 16.6338L13.2773 16.7383C13.4653 16.8231 13.6567 16.9019 13.8496 16.9756L14.082 17.0615L14.3154 17.1436L14.6641 17.2598L15.0088 17.3682L16.1045 17.6982L16.4053 17.7939L16.5967 17.8594L16.7793 17.9248L16.9531 17.9912C17.2901 18.1269 17.5665 18.2745 17.7539 18.4502C17.9192 18.6127 18.0225 18.7633 18.0225 19.0273C18.0224 19.5801 17.4321 19.8457 16.1836 19.8457C15.0137 19.8457 14.1051 19.5585 13.375 19.2803L12.665 19.002C12.3037 18.8636 11.9939 18.7647 11.7188 18.7646C10.7683 18.7646 10.1817 19.5351 10.1816 20.4287C10.1816 21.9821 12.2864 22.8652 14.3125 23.1602L14.5703 23.1953C14.6561 23.2057 14.7422 23.2143 14.8271 23.2227L15.0801 23.2451L15.3291 23.2607C15.4938 23.269 15.6557 23.2725 15.8125 23.2725C19.1391 23.2725 21.8181 21.8307 21.8184 18.7637C21.8184 16.456 20.3442 15.4066 18.7041 14.7969L18.4795 14.7168L18.2529 14.6416C18.2153 14.6294 18.1773 14.6173 18.1396 14.6055L17.9141 14.5361L17.6875 14.4707L17.4629 14.4092L17.1299 14.3223L16.3838 14.1348L15.9873 14.0322L15.708 13.9551L15.5312 13.9014L15.3643 13.8477C15.3374 13.8385 15.3112 13.8287 15.2852 13.8193L15.1328 13.7617L14.9912 13.7021C14.8331 13.6303 14.6985 13.5517 14.5928 13.4639L14.5234 13.4062C14.4623 13.3513 14.4128 13.2943 14.374 13.2373C14.2749 13.0915 14.2402 12.97 14.2402 12.8447C14.2404 12.3785 14.6696 12.1806 15.3096 12.1123L15.4893 12.0967C15.5508 12.0925 15.6142 12.0893 15.6787 12.0869L15.876 12.083L15.9785 12.082C16.6783 12.0821 17.3013 12.1953 17.8359 12.3223L18.1191 12.3926L18.7461 12.5557C19.0117 12.6218 19.2387 12.6679 19.4238 12.668C20.3744 12.668 20.9658 12.0319 20.9658 11.1787C20.9658 10.6303 20.7926 10.2037 20.4414 9.8584C19.5926 9.02436 17.5197 8.76174 16.3232 8.73047L16.0811 8.72754Z"/></svg>' +
         '</button>' +
         '<button v-if="proto.updateBtn" class="update-badge" type="button" aria-label="업데이트" data-name="img/badge/luncher_update">' +
           '<img class="update-badge__img update-badge__img--default" src="assets/update-btn/luncher_update_enabled.png" alt="" />' +
