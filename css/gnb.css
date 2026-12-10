@@ -79,26 +79,34 @@ body { margin: 0; }
     inset 0 -1.5px 2px rgba(0, 0, 0, 0.25),      /* 아래 두께 */
     inset 0 0 0 1px rgba(255, 255, 255, 0.35);   /* 림 */
 }
-/* 호버: 프리즘 띠가 왼쪽 → 오른쪽으로 0.7초 한 번 지나감 */
+/* 호버 프리즘 — 12-10 사용자 "너무 직선이 지나가서 어색, 빛이 천천히 흐르면서 은은하게, 원의 모양을 활용" (직전: 115° 직선 띠가 0.7초 한 번 지나감)
+   원 둘레에 무지개빛(conic)이 맺히고 천천히 돎: 가장자리 진하게 → 안쪽으로 사라짐(radial mask), 살짝 번지게 blur.
+   호버하면 0.6초 페이드 인, 한 바퀴 6초로 계속 돌다가 벗어나면 페이드 아웃 */
 .gnb-logo::after {
   content: "";
   position: absolute;
-  inset: -20%;
+  inset: 0;
   z-index: 2;
+  border-radius: inherit;
   pointer-events: none;
   opacity: 0;
-  background: linear-gradient(115deg, transparent 32%, rgba(255, 70, 160, 0.55) 40%, rgba(255, 210, 60, 0.55) 46%, rgba(60, 230, 170, 0.55) 52%, rgba(70, 150, 255, 0.55) 58%, rgba(170, 90, 255, 0.55) 64%, transparent 72%);
-  transform: translateX(-70%);
+  background: conic-gradient(from 0deg,
+    rgba(255, 90, 170, 0.6), rgba(255, 200, 80, 0.6), rgba(90, 230, 170, 0.6),
+    rgba(80, 160, 255, 0.6), rgba(180, 110, 255, 0.6), rgba(255, 90, 170, 0.6));
+  -webkit-mask-image: radial-gradient(circle closest-side, transparent 52%, #000 100%);
+          mask-image: radial-gradient(circle closest-side, transparent 52%, #000 100%);
+  filter: blur(0.15rem);
+  transition: opacity 0.6s ease;
+  animation: gnb-logo-prism 6s linear infinite;
+  animation-play-state: paused;
 }
 :root[data-theme="light"] .gnb-logo::after { mix-blend-mode: screen; } /* 라이트 로고(주황)는 그냥 얹으면 탁해져서 밝게 섞기 */
-.gnb-logo:hover::after { animation: gnb-logo-prism 0.7s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+.gnb-logo:hover::after { opacity: 1; animation-play-state: running; }
 @keyframes gnb-logo-prism {
-  0%   { opacity: 1; transform: translateX(-70%); }
-  80%  { opacity: 1; }
-  100% { opacity: 0; transform: translateX(70%); }
+  to { transform: rotate(360deg); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .gnb-logo:hover::after { animation: none; }
+  .gnb-logo::after { animation: none; }
 }
 /* 로고 다크/라이트 테마 대응 (이미지 2장) — 기본 다크, [data-theme="light"]에서 전환 */
 .gnb-logo img.logo-dark { display: block; }
