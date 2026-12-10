@@ -228,7 +228,7 @@
   transition: width 0.1s linear; /* 0.1초마다 오는 진행 값 사이를 이어서 */
 }
 /* 12-10 일시정지 됨 — Figma progress-fill white(not in system)/secondary = 흰 50%(시멘틱 없음 → 글로벌), 빛 없음.
-   깜박임: Figma엔 모션 값이 없어 코드에서 정함 — 채움 투명도 100% ↔ 40%(실제 흰 50% ↔ 20%), 1.2초 왕복 ease-in-out 반복 */
+   깜박임: Figma엔 모션 값이 없어 코드에서 정함 — 채움 투명도 100% ↔ 20%(실제 흰 50% ↔ 10%; 12-10 사용자 "흐린 정도 더 낮아도" — 직전 40%), 1.2초 왕복 ease-in-out 반복 */
 .library-card__install-bar.is-paused > span {
   background: var(--stds-glob-color-white-50);
   box-shadow: none;
@@ -238,7 +238,7 @@
 .library-card__install-status.is-waiting ~ .library-card__install-bar > span { display: none; }
 @keyframes library-install-blink {
   from { opacity: 1; }
-  to   { opacity: 0.4; }
+  to   { opacity: 0.2; }
 }
 @media (prefers-reduced-motion: reduce) {
   .library-card__install-bar.is-paused > span { animation: none; }
