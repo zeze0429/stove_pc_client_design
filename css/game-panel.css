@@ -397,7 +397,7 @@
 
 /* 12-10 글라스 패널 옆 버튼(링크 · 설정) 유리 질감 + 주변 색 반사 — js paintActionGlass가 레퍼런스 clear 유리 계산으로 canvas에 그림
    (사용자 "파란 버튼 옆 흰 투명 버튼들, 레퍼런스처럼 주변 컬러 반영 · 질감도"). 버튼 바탕(흰 투명)은 그대로, canvas는 그 위 · 아이콘 아래 */
-.game-panel--glass .game-panel__actions .stds-button-tertiary { position: relative; isolation: isolate; }
+.game-panel--glass .game-panel__actions :is(.stds-button-tertiary, .game-panel__play) { position: relative; isolation: isolate; } /* 12-10 2차: 큰 버튼도 tinted 유리 */
 .game-panel__glass-canvas {
   position: absolute;
   inset: 0;

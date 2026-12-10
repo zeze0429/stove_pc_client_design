@@ -139,10 +139,16 @@ var GamePanel = {
     //     테두리 선 + 안쪽 띠(깊이 = 짧은 쪽 절반 × 0.58, 세기 0.7)에 그 색이 비침. 차이 × 1.8, 어두운 이웃은 0.65만큼 어둡게. 보는 자리 3곳(0.25 · 0.35 · 0.4), 부드럽게(soft = reach)
     // 버튼 바탕(흰 투명 + 패널 블러)은 CSS 그대로 두고, 그 위 canvas에 "바탕을 얼마나 어둡게 · 무슨 색을 얼마나 덮을지"만 그림(겹침 합성으로 같은 결과).
     // 패널 뒤 그림은 알 수 없어 바탕색(under)은 어두운 회색 #404040으로 둠. 굴절 · 그림자는 생략
-    paintActionGlass: function () {
-      var panel = this.$refs.panel;
-      if (!this.glass || !panel) return;
-      var acts = panel.querySelector('.game-panel__actions');
+    // 12-10 2차(사용자 "레퍼런스랑 달라, 너무 어색해" + "파란색 버튼도 같은 느낌으로"):
+    //   · 큰 버튼(플레이 · 설치 · PC방 · 장바구니) = 레퍼런스 Next와 같은 tinted 유리(자기 색 유리, 테두리 쪽 바탕색 20% · 윗면 · 음영 · 림 · caustic)
+    //   · 옆 버튼 반사: 레퍼런스는 버튼 간격 ~24라 테두리에 얇게만 비치는데 우리 패널은 8이라 두껍게 비침 → 간격에 맞춰 얇게
+    //     (보는 거리 높이×.55 → 14px, 띠 깊이 짧은 쪽 절반×.58 → 6px, 띠 세기 .7 → .5, 부드러움 reach → 8px), 흰 투명 바탕 위 회색 음영은 절반(.1 → .05)
+    //   opt(비교용): { root(.game-panel__actions), v1: true = 1차 값 }
+    paintActionGlass: function (opt) {
+      opt = opt && !Array.isArray(opt) && (opt.root || opt.v1) ? opt : {};
+      var panel = this.$refs && this.$refs.panel;
+      if (!opt.root && (!this.glass || !panel)) return;
+      var acts = opt.root || panel.querySelector('.game-panel__actions');
       if (!acts) return;
       var dpr = Math.max(1, Math.round((window.devicePixelRatio || 1) * 100) / 100);
       function sst(a, b, x) { var t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
@@ -175,8 +181,9 @@ var GamePanel = {
         var ctx = cv.getContext('2d'), img = ctx.createImageData(W, H), D = img.data;
         var DH = 120, unit = h / DH, uUnit = unit * dpr, devPx = 1 / uUnit, HY = DH / 2, HX = w / 2 / unit, R = rad / unit;
         var bevel = Math.min(DH * 0.42, R * 1.2);
-        var TOPR = 0.3, TOPB = 0.02, INNER = 0.1, RIM = 0.55, FRES = 0.02, CAUS = 0.08;
-        var REACH = Math.min(96, Math.max(24, h * 0.55)), DEPTH = Math.min(w, h) / 2 * 0.58, SOFT = REACH, GAIN = 1.8, DIMN = 0.65;
+        var V1 = !!opt.v1, isPlay = host.classList.contains('game-panel__play'), playC = isPlay ? colorOf(host) : null;
+        var TOPR = 0.3, TOPB = 0.02, INNER = isPlay || V1 ? 0.1 : 0.05, RIM = 0.55, FRES = 0.02, CAUS = 0.08;
+        var REACH = V1 ? Math.min(96, Math.max(24, h * 0.55)) : 14, DEPTH = V1 ? Math.min(w, h) / 2 * 0.58 : 6, SOFT = V1 ? REACH : 8, BAND = V1 ? 0.7 : 0.5, GAIN = 1.8, DIMN = 0.65;
         var near = others.filter(function (o) { return o.el !== host; });
         function shape(x, y) { var qx = Math.abs(x) - (HX - R), qy = Math.abs(y) - (HY - R); return Math.sqrt(Math.max(qx, 0) * Math.max(qx, 0) + Math.max(qy, 0) * Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - R; }
         function height(x, y) { var t = Math.pow(Math.min(1, Math.max(0, -shape(x, y) / bevel)), 1 / 1.4); return Math.sqrt(1 - (1 - t) * (1 - t)); }
@@ -217,8 +224,8 @@ var GamePanel = {
             var much = Math.max(Math.abs(diff[0]), Math.abs(diff[1]), Math.abs(diff[2]));
             var hue = diff.map(function (v) { return v / Math.max(much, 1e-4); }); much = Math.min(much, 1);
             var rimLine = 1 - sst(0, rimW * 1.6, Math.abs(dist + rimW * 1.8));
-            var band = (1 - into) * 0.7 * sst(0, rimW * 1.8, -dist);
-            var M = Math.min(Math.max(rimLine * 1, band), 1) * much;
+            var band = (1 - into) * BAND * sst(0, rimW * 1.8, -dist);
+            var M = isPlay ? 0 : Math.min(Math.max(rimLine * 1, band), 1) * much; // tinted(큰 버튼)는 반사 없음(레퍼런스와 같음)
             var darkM = Math.max(0, -Math.min(hue[0], hue[1], hue[2])) * M * DIMN;
             var T = [0, 1, 2].map(function (q) { return Math.min(1, Math.max(0, UNDER[q] + hue[q])); });
             // 테두리 빛(더하기): 흰 빛, 반대쪽 · 아래는 주변색(bounce)
@@ -229,12 +236,25 @@ var GamePanel = {
             var caus = sst(0.72, 0.98, depth) * down * CAUS, cw = [1, 0.92, 0.86];
             var add = [0, 0, 0];
             for (var q2 = 0; q2 < 3; q2++) {
-              var bnc = 1 + (seen[q2] / Math.max(sMax, 1e-3) - 1) * bw;
+              var bnc = isPlay ? 1 : 1 + (seen[q2] / Math.max(sMax, 1e-3) - 1) * bw;
               var rc = 1 + (bnc - 1) * down * 0.6; rc = rc + (bnc * 0.6 - rc) * left * 0.85;
               add[q2] = rc * (rimLine * studio * RIM + fres * right * FRES) + cw[q2] * caus;
             }
             // 겹침 합성: 목표 = 바탕 × keep + num (keep = 어둡게 남는 비율, num = 비친 색 + 더한 빛).
             //   canvas는 "바탕 × (1 − a) + C × a"만 되므로, 바탕을 버튼 평균 밝기(BASE ≈ 0.3)로 보고 a · C를 풀어 씀(더한 빛이 큰 곳은 a를 키움)
+            if (isPlay && playC) { // tinted: 결과 색을 알고 있으니(버튼 색) 그 색 위에 덮을 C · a를 바로 풂
+              var edgeT = 1 - sst(0, bevel * 0.35, -dist), mixT = 1 - edgeT * 0.2, Rr = [], need = 0;
+              for (var qp = 0; qp < 3; qp++) {
+                var tdq = qp === 2 ? dim(1 - 0.72 * top) : dim(1 - top);
+                Rr[qp] = Math.min(1, Math.max(0, (UNDER[qp] + (playC[qp] - UNDER[qp]) * mixT) * tdq * f + add[qp]));
+                var Bq = playC[qp], aq = Rr[qp] < Bq ? (Bq - Rr[qp]) / Math.max(Bq, 1e-3) : (Rr[qp] - Bq) / Math.max(1 - Bq, 1e-3);
+                need = Math.max(need, aq);
+              }
+              need = Math.min(1, need);
+              for (var qq = 0; qq < 3; qq++) D[k + qq] = Math.round(Math.min(1, Math.max(0, need > 1e-3 ? (Rr[qq] - playC[qq] * (1 - need)) / need : 0)) * 255);
+              D[k + 3] = Math.round(need * mask * 255);
+              continue;
+            }
             var keep = F * (1 - darkM) * (1 - M);
             var numMax = 0, num = [0, 0, 0];
             for (var q3 = 0; q3 < 3; q3++) { num[q3] = T[q3] * M + add[q3]; numMax = Math.max(numMax, num[q3]); }
@@ -371,7 +391,7 @@ var GamePanel = {
             '<span class="game-panel__price-label stds-btn2 fw-medium">{{ p.price.label }}</span>' +
             '<strong class="game-panel__price-value stds-title6 fw-bold">{{ p.price.value }}</strong>' +
           '</div>' +
-          '<button class="stds-button stds-button-primary game-panel__play" type="button"><i class="ic-v2-navigation-cart-fill"></i>장바구니</button>' +
+          '<button class="stds-button stds-button-primary game-panel__play" type="button"><canvas v-if="glass" class="game-panel__glass-canvas" aria-hidden="true"></canvas><i class="ic-v2-navigation-cart-fill"></i>장바구니</button>' +
         '</template>' +
         '<template v-else>' +
           '<button v-if="p.link" class="stds-button stds-button-tertiary game-panel__link" type="button" aria-label="링크 플레이 ON"><canvas v-if="glass" class="game-panel__glass-canvas" aria-hidden="true"></canvas><svg class="game-panel__link-icon" width="46" height="36" viewBox="0 0 46 36" fill="none" aria-hidden="true"><path d="M20 26C20 21.5817 23.5817 18 28 18H36C40.4183 18 44 21.5817 44 26C44 30.4183 40.4183 34 36 34H28C23.5817 34 20 30.4183 20 26Z" fill="var(--stds-sem-color-brand-blue)"/><g fill="currentColor"><path d="M3 11.703C3 7.82713 5.95092 4.5 9.81148 4.5H26.1885C30.0491 4.5 33 7.82713 33 11.703V15.1C33 15.3209 32.8209 15.5 32.6 15.5H30.4C30.1791 15.5 30 15.3209 30 15.1V11.703C30 9.27948 28.1949 7.5 26.1885 7.5H9.81148C7.80514 7.5 6 9.27948 6 11.703V12.8005C6 13.6289 5.32843 14.3005 4.5 14.3005C3.67157 14.3005 3 13.6289 3 12.8005V11.703Z"/><path d="M17.4862 21.9904C17.6655 22.3097 18.1728 22.2755 18.3146 21.9379C19.8243 18.3427 23.2774 15.7649 27.3594 15.5192C27.5763 15.5062 27.75 15.3294 27.75 15.1122V12.5C27.75 10.9812 26.5859 9.75 25.15 9.75H10.85C9.41406 9.75 8.25 10.9812 8.25 12.5V14.22C8.25 14.9004 8.72285 15.4711 9.34834 15.6301C12.803 16.5081 15.7206 18.8451 17.4862 21.9904Z"/><path d="M6.11538 18C5.22323 18 4.5 18.7232 4.5 19.6154C4.5 20.5075 5.22323 21.2308 6.11538 21.2308C10.0663 21.2308 13.2692 24.4337 13.2692 28.3846C13.2692 29.2768 13.9925 30 14.8846 30C15.7768 30 16.5 29.2768 16.5 28.3846C16.5 22.6494 11.8506 18 6.11538 18Z"/><path d="M6.11538 23.7692C5.22323 23.7692 4.5 24.4925 4.5 25.3846C4.5 26.2768 5.22323 27 6.11538 27C6.88009 27 7.5 27.6199 7.5 28.3846C7.5 29.2768 8.22323 30 9.11538 30C10.0075 30 10.7308 29.2768 10.7308 28.3846C10.7308 25.8356 8.66439 23.7692 6.11538 23.7692Z"/></g><g fill="var(--stds-glob-color-white)"><path fill-rule="evenodd" clip-rule="evenodd" d="M25 25.924C25 27.9 26.496 29.348 28.52 29.348C30.544 29.348 32.04 27.9 32.04 25.924C32.04 23.948 30.544 22.5 28.52 22.5C26.496 22.5 25 23.948 25 25.924ZM30.584 25.924C30.584 27.148 29.704 28.036 28.52 28.036C27.336 28.036 26.456 27.148 26.456 25.924C26.456 24.692 27.336 23.812 28.52 23.812C29.704 23.812 30.584 24.692 30.584 25.924Z"/><path d="M32.665 22.6679V29.1879H34.121V25.1879L37.377 29.1079H38.593V22.5879H37.137V26.5879L33.881 22.6679H32.665Z"/></g></svg></button>' +
@@ -384,11 +404,11 @@ var GamePanel = {
               '</div>' +
               '<span class="game-panel__tip-tail"></span>' +
             '</div>' +
-            '<button v-if="p.action === \'play\'" class="stds-button stds-button-blue game-panel__play" type="button"><i class="ic-v2-media-av-play-round-fill"></i>플레이</button>' + // 12-03 설치된 게임 — 아이콘은 라이브러리 플레이(LIBRARY_ACTION_ICON.play)와 같음
-            '<button v-else class="stds-button stds-button-blue game-panel__play" type="button"><i class="ic-v2-object-download-line"></i>설치</button>' +
+            '<button v-if="p.action === \'play\'" class="stds-button stds-button-blue game-panel__play" type="button"><canvas v-if="glass" class="game-panel__glass-canvas" aria-hidden="true"></canvas><i class="ic-v2-media-av-play-round-fill"></i>플레이</button>' + // 12-03 설치된 게임 — 아이콘은 라이브러리 플레이(LIBRARY_ACTION_ICON.play)와 같음
+            '<button v-else class="stds-button stds-button-blue game-panel__play" type="button"><canvas v-if="glass" class="game-panel__glass-canvas" aria-hidden="true"></canvas><i class="ic-v2-object-download-line"></i>설치</button>' +
           '</div>' +
           // PC방 무료 플레이(그린)
-          '<button v-else class="stds-button stds-button-pcbang game-panel__play" type="button"><i class="ic-v2-media-av-play-round-fill"></i>PC방 무료 플레이</button>' +
+          '<button v-else class="stds-button stds-button-pcbang game-panel__play" type="button"><canvas v-if="glass" class="game-panel__glass-canvas" aria-hidden="true"></canvas><i class="ic-v2-media-av-play-round-fill"></i>PC방 무료 플레이</button>' +
           '<button ref="settingBtn" class="stds-button stds-button-tertiary is-icon-only game-panel__setting" :class="{ \'is-pressed\': !!gameMenu }" type="button" aria-label="게임 설정" :aria-expanded="String(!!gameMenu)" @click="toggleGameMenu"><canvas v-if="glass" class="game-panel__glass-canvas" aria-hidden="true"></canvas><i class="ic-v2-navigation-setting-fill"></i></button>' + // 12-03 메뉴가 열려 있으면 선택 상태(눌림 색 is-pressed)
         '</template>' +
       '</div>' +
