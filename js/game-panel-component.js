@@ -123,6 +123,15 @@ var GamePanel = {
       self.$nextTick(self.paintActionGlass); // 12-10 패널 폭이 바뀌면 큰 버튼 자리도 바뀜 → 옆 버튼 반사 다시
     });
     this.$nextTick(this.paintActionGlass);
+    // 12-10 버튼 호버 · 누름 출렁임(레퍼런스 스프링) — 패널 버튼 묶음에 한 번만 걸어 둠(버튼이 다시 그려져도 됨)
+    var acts = this.$refs.panel.querySelector('.game-panel__actions');
+    if (acts) {
+      var pick = function (e) { var b = e.target.closest && e.target.closest('.stds-button'); return b && acts.contains(b) ? b : null; };
+      acts.addEventListener('pointerover', function (e) { var b = pick(e); if (b && !(e.relatedTarget && b.contains(e.relatedTarget))) self.buttonSpring(b, 'hover'); });
+      acts.addEventListener('pointerout', function (e) { var b = pick(e); if (b && !(e.relatedTarget && b.contains(e.relatedTarget))) self.buttonSpring(b, 'rest'); });
+      acts.addEventListener('pointerdown', function (e) { var b = pick(e); if (b) self.buttonSpring(b, 'press'); });
+      acts.addEventListener('pointerup', function (e) { var b = pick(e); if (b) self.buttonSpring(b, 'release'); });
+    }
     this._ro.observe(this.$refs.panel);
   },
   beforeUnmount: function () {
@@ -144,6 +153,34 @@ var GamePanel = {
     //   · 옆 버튼 반사: 레퍼런스는 버튼 간격 ~24라 테두리에 얇게만 비치는데 우리 패널은 8이라 두껍게 비침 → 간격에 맞춰 얇게
     //     (보는 거리 높이×.55 → 14px, 띠 깊이 짧은 쪽 절반×.58 → 6px, 띠 세기 .7 → .5, 부드러움 reach → 8px), 흰 투명 바탕 위 회색 음영은 절반(.1 → .05)
     //   opt(비교용): { root(.game-panel__actions), v1: true = 1차 값 }
+    // 12-10 버튼 출렁임 — 레퍼런스 liquid-glass(MIT) 스프링 값 그대로(로고 logoSpring과 같은 계산): 호버 1.04 · 누름 1.08,
+    //   누름 ω16 ζ0.6 / 호버 가로 ω17 ζ0.42 · 세로 ω12 ζ0.34(엇박으로 출렁) · 뗄 때 가로 +24 · 세로 −20 px/s를 버튼 높이로 나눠 한 번 차 줌. 움직임 줄이기면 바로
+    buttonSpring: function (el, mode) {
+      var L = el._spring || (el._spring = { x: 1, y: 1, vx: 0, vy: 0, t: 1, press: false, raf: 0, last: 0, pressed: false });
+      if (mode === 'release' && !L.pressed) return;
+      L.pressed = mode === 'press';
+      L.press = mode === 'press';
+      L.t = mode === 'rest' ? 1 : mode === 'press' ? 1.08 : 1.04;
+      if (mode === 'release') { var sz = el.offsetHeight || 48; L.vx += 24 / sz; L.vy -= 20 / sz; }
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        L.x = L.y = L.t; el.style.transform = L.t === 1 ? '' : 'scale(' + L.t + ')';
+        return;
+      }
+      if (L.raf) return;
+      L.last = 0;
+      var step = function (now) {
+        var dt = L.last ? Math.min(0.032, (now - L.last) / 1000) : 0.016;
+        L.last = now;
+        var px = L.press ? [16, 0.6] : [17, 0.42], py = L.press ? [16, 0.6] : [12, 0.34];
+        L.vx += (-px[0] * px[0] * (L.x - L.t) - 2 * px[1] * px[0] * L.vx) * dt; L.x += L.vx * dt;
+        L.vy += (-py[0] * py[0] * (L.y - L.t) - 2 * py[1] * py[0] * L.vy) * dt; L.y += L.vy * dt;
+        var rest = Math.abs(L.x - L.t) < 5e-4 && Math.abs(L.y - L.t) < 5e-4 && Math.abs(L.vx) < 0.005 && Math.abs(L.vy) < 0.005;
+        if (rest) { L.x = L.y = L.t; L.vx = L.vy = 0; }
+        el.style.transform = (L.x === 1 && L.y === 1) ? '' : 'scale(' + L.x.toFixed(4) + ',' + L.y.toFixed(4) + ')';
+        L.raf = rest ? 0 : requestAnimationFrame(step);
+      };
+      L.raf = requestAnimationFrame(step);
+    },
     paintActionGlass: function (opt) {
       opt = opt && !Array.isArray(opt) && (opt.root || opt.v1) ? opt : {};
       var panel = this.$refs && this.$refs.panel;

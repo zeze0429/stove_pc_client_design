@@ -407,3 +407,12 @@
   border-radius: inherit;
   pointer-events: none;
 }
+
+/* 12-10 사용자 "버튼들 캡슐 모양으로, 호버할 때 레퍼런스처럼 좀 커지게" — 글라스 패널(test) 버튼 셋(링크 · 큰 버튼 · 설정)만.
+   모서리 lg(12) → full(캡슐, 설정 48×48은 원). 커짐 · 출렁임 = js buttonSpring(레퍼런스 스프링 값: 호버 1.04 · 누름 1.08, 로고와 같은 방식).
+   유리 canvas는 모서리를 읽어 그려서 캡슐 모양 그대로 따라감. 원복 = 이 묶음 + js buttonSpring 연결 삭제 */
+.game-panel--glass .game-panel__actions .stds-button.stds-button {
+  border-radius: var(--stds-glob-border-radius-full);
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
