@@ -438,7 +438,7 @@ var GnbComponent = {
     // 로고 뒤가 단색(사이드바)이라 굴절 · 주변 반사는 결과가 바탕색 그대로 → 빼고, 그 위 빛 계산만 한 번 그림(테마 바뀌면 다시).
     // 값(쉐이더 · glass-layer.tsx 기본값, 누르지 않은 상태): 높이 120 = 설계 단위, bevel 120×0.42, 틴트 0.6(밝은 바탕 흰 · 어두운 바탕 검정),
     //   윗면 반사 0.3 · 0.02, 안쪽 음영 0.1, 테두리 빛 0.55 · 폭 1, 프레넬 0.02, 아래 따뜻한 빛(caustic) 0.08, 그림자 0.12×0.55 · 퍼짐 34×0.6 · 아래로 22×0.5
-    // opt(비교용, 선택): { canvas, host, tint, tintColor(0 검정 · 1 흰), innerScale(안쪽 음영 배수), lift(true = 음영 대신 그만큼 밝게), shadowScale(그림자 배수), shadowTop(가장 진한 곳 알파, 0 = 끔) } — 없으면 기본(레퍼런스 값)
+    // opt(비교용, 선택): { canvas, host, tint, tintColor(0 검정 · 1 흰), innerScale(안쪽 음영 배수), lift(true = 음영 대신 그만큼 밝게), shadowScale(그림자 배수), shadowTop(가장 진한 곳 알파, 0 = 끔), spot(왼쪽 위 하이라이트 세기, 0 = 끔) } — 없으면 기본(레퍼런스 값)
     paintLogoGlass: function (opt) {
       opt = opt && !Array.isArray(opt) ? opt : {};
       var cv = opt.canvas || this.$refs.logoGlass, host = opt.host || this.$refs.logoEl;
@@ -509,10 +509,16 @@ var GnbComponent = {
           var studio = right * right * fall * 0.9 + down * down * 0.2 + left * left * 0.55;
           var add = rimLine * studio * RIM + fres * right * FRES;
           var caus = sst(0.72, 0.98, depth) * down * CAUS, cw = [1, 0.92, 0.86];
+          // 12-10 사용자 "상단에 빛 하이라이트" — 왼쪽 위 타원 흰 반사(레퍼런스엔 없음, 추가). 중심 (−0.36R, −0.6R) · 반지름 0.24R × 0.12R · 테두리 곡선 따라 −28° 기울임,
+          //   가장자리 없이 부드럽게(가우시안). 세기 다크 0.65 · 라이트 0.7, 뒤 색을 흰쪽으로 끌어올림(screen)
+          var hu = lx + R * 0.36, hv = ly + R * 0.6, hc = Math.cos(-0.49), hs = Math.sin(-0.49);
+          var hx2 = (hu * hc + hv * hs) / (R * 0.24), hy2 = (-hu * hs + hv * hc) / (R * 0.12);
+          var spot = (opt.spot != null ? opt.spot : dark ? 0.65 : 0.7) * Math.exp(-(hx2 * hx2 + hy2 * hy2) * 1.6);
           for (var q = 0; q < 3; q++) {
             var rc = 1 + (bounce[q] - 1) * down * 0.6;
             rc = rc + (bounce[q] * BOUNCE - rc) * left * 0.85;
             var v = (opt.lift ? g[q] + (1 - g[q]) * (1 - f) : g[q] * f) + rc * add + cw[q] * caus;
+            v = v + (1 - Math.min(1, v)) * spot;
             v = Math.min(1, Math.max(0, v));
             D[k + q] = Math.round(v * mask * 255 / Math.max(mask + oa * (1 - mask), 1e-4));
           }
