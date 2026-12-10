@@ -438,7 +438,7 @@ var GnbComponent = {
     // 로고 뒤가 단색(사이드바)이라 굴절 · 주변 반사는 결과가 바탕색 그대로 → 빼고, 그 위 빛 계산만 한 번 그림(테마 바뀌면 다시).
     // 값(쉐이더 · glass-layer.tsx 기본값, 누르지 않은 상태): 높이 120 = 설계 단위, bevel 120×0.42, 틴트 0.6(밝은 바탕 흰 · 어두운 바탕 검정),
     //   윗면 반사 0.3 · 0.02, 안쪽 음영 0.1, 테두리 빛 0.55 · 폭 1, 프레넬 0.02, 아래 따뜻한 빛(caustic) 0.08, 그림자 0.12×0.55 · 퍼짐 34×0.6 · 아래로 22×0.5
-    // opt(비교용, 선택): { canvas, host, tint, tintColor(0 검정 · 1 흰) } — 없으면 기본(레퍼런스 값)
+    // opt(비교용, 선택): { canvas, host, tint, tintColor(0 검정 · 1 흰), innerScale(안쪽 음영 배수), lift(true = 음영 대신 그만큼 밝게) } — 없으면 기본(레퍼런스 값)
     paintLogoGlass: function (opt) {
       opt = opt && !Array.isArray(opt) ? opt : {};
       var cv = opt.canvas || this.$refs.logoGlass, host = opt.host || this.$refs.logoEl;
@@ -452,10 +452,11 @@ var GnbComponent = {
       var S = (bg.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(function (v) { return v / 255; });
       // 12-10 사용자 "흰색 5%" — 다크(어두운 바탕)도 흰색을 5% 섞어 사이드바보다 살짝 밝은 유리로. 라이트는 레퍼런스 값(흰 60%) 그대로.
       // 직전 = 레퍼런스 값: 어두운 바탕엔 검정 60%(가운데 #0B0B0B). 비교한 값: 검정 30%(#131314) · 흰 8%(#2D2D2E)
+      // 12-10 사용자 "1번" — 다크는 어두운 유리라 음영이 묻혀 심플해 보여서 안쪽 음영 0.1 → 2.5배(0.25). 라이트는 레퍼런스 0.1 그대로. 비교한 다른 안 = 음영 대신 밝은 띠(opt.lift)
       var lum = 0.2126 * S[0] + 0.7152 * S[1] + 0.0722 * S[2], dark = lum <= 0.5;
       var C = opt.tintColor != null ? opt.tintColor : 1;
       var DH = 120, unit = size / DH, uUnit = unit * dpr, devPx = 1 / uUnit, R = DH / 2, bevel = DH * 0.42;
-      var TINT = opt.tint != null ? opt.tint : dark ? 0.05 : 0.6, TOPR = 0.3, TOPB = 0.02, INNER = 0.1, RIM = 0.55, FRES = 0.02, CAUS = 0.08;
+      var TINT = opt.tint != null ? opt.tint : dark ? 0.05 : 0.6, TOPR = 0.3, TOPB = 0.02, INNER = 0.1 * (opt.innerScale || (dark ? 2.5 : 1)), RIM = 0.55, FRES = 0.02, CAUS = 0.08;
       var SH = 0.12 * 0.55, SOFT = 34 * 0.6, OFF = 22 * 0.5, BOUNCE = 0.6;
       function sst(a, b, x) { var t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
       function dim(k) { return Math.pow(Math.min(1, Math.max(0, k)), 1 / 2.2); }
@@ -500,7 +501,7 @@ var GnbComponent = {
           for (var q = 0; q < 3; q++) {
             var rc = 1 + (bounce[q] - 1) * down * 0.6;
             rc = rc + (bounce[q] * BOUNCE - rc) * left * 0.85;
-            var v = g[q] * f + rc * add + cw[q] * caus;
+            var v = (opt.lift ? g[q] + (1 - g[q]) * (1 - f) : g[q] * f) + rc * add + cw[q] * caus;
             v = Math.min(1, Math.max(0, v));
             D[k + q] = Math.round(v * mask * 255 / Math.max(mask + oa * (1 - mask), 1e-4));
           }
