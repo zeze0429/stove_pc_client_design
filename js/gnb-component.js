@@ -458,8 +458,8 @@ var GnbComponent = {
       var DH = 120, unit = size / DH, uUnit = unit * dpr, devPx = 1 / uUnit, R = DH / 2, bevel = DH * 0.42;
       // 12-10 사용자 "외곽은 그대로 두고 화이트를 좀 더 올려서 진회색처럼" → 다크 흰 5% → 12%(가운데 #262627 → 진회색). 안쪽 음영 2.5배는 그대로
       var TINT = opt.tint != null ? opt.tint : dark ? 0.12 : 0.6, TOPR = 0.3, TOPB = 0.02, INNER = 0.1 * (opt.innerScale || (dark ? 2.5 : 1)), RIM = 0.55, FRES = 0.02, CAUS = 0.08;
-      // 12-10 사용자 "라이트모드에서는 밑에 그림자 좀 더 진하게" → 라이트만 그림자 1.6배(0.066 → 0.106). 다크는 레퍼런스 값
-      var SH = 0.12 * 0.55 * (opt.shadowScale || (dark ? 1 : 1.6)), SOFT = 34 * 0.6, OFF = 22 * 0.5, BOUNCE = 0.6;
+      // 12-10 라이트 그림자 1.6배 시험 → 사용자 "이 전이 낫다"로 복원(레퍼런스 값 0.066, 두 테마 같음). opt.shadowScale은 비교용으로 남김
+      var SH = 0.12 * 0.55 * (opt.shadowScale || 1), SOFT = 34 * 0.6, OFF = 22 * 0.5, BOUNCE = 0.6;
       function sst(a, b, x) { var t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
       function dim(k) { return Math.pow(Math.min(1, Math.max(0, k)), 1 / 2.2); }
       function shape(x, y) { return Math.sqrt(x * x + y * y) - R; }
