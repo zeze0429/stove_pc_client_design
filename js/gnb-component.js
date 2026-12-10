@@ -438,8 +438,10 @@ var GnbComponent = {
     // 로고 뒤가 단색(사이드바)이라 굴절 · 주변 반사는 결과가 바탕색 그대로 → 빼고, 그 위 빛 계산만 한 번 그림(테마 바뀌면 다시).
     // 값(쉐이더 · glass-layer.tsx 기본값, 누르지 않은 상태): 높이 120 = 설계 단위, bevel 120×0.42, 틴트 0.6(밝은 바탕 흰 · 어두운 바탕 검정),
     //   윗면 반사 0.3 · 0.02, 안쪽 음영 0.1, 테두리 빛 0.55 · 폭 1, 프레넬 0.02, 아래 따뜻한 빛(caustic) 0.08, 그림자 0.12×0.55 · 퍼짐 34×0.6 · 아래로 22×0.5
-    paintLogoGlass: function () {
-      var cv = this.$refs.logoGlass, host = this.$refs.logoEl;
+    // opt(비교용, 선택): { canvas, host, tint, tintColor(0 검정 · 1 흰) } — 없으면 기본(레퍼런스 값)
+    paintLogoGlass: function (opt) {
+      opt = opt && !Array.isArray(opt) ? opt : {};
+      var cv = opt.canvas || this.$refs.logoGlass, host = opt.host || this.$refs.logoEl;
       if (!cv || !host || !cv.getContext) return;
       var size = host.offsetWidth || 32, pad = 16, dpr = Math.max(1, Math.round((window.devicePixelRatio || 1) * 100) / 100);
       var W = Math.round((size + pad * 2) * dpr);
@@ -448,9 +450,12 @@ var GnbComponent = {
       var bgEl = host.parentElement, bg = 'rgb(0,0,0)';
       while (bgEl) { var c = getComputedStyle(bgEl).backgroundColor; if (c && !/rgba\(\s*0,\s*0,\s*0,\s*0\s*\)|transparent/.test(c)) { bg = c; break; } bgEl = bgEl.parentElement; }
       var S = (bg.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(function (v) { return v / 255; });
-      var lum = 0.2126 * S[0] + 0.7152 * S[1] + 0.0722 * S[2], C = lum > 0.5 ? 1 : 0;
+      // 12-10 사용자 "흰색 5%" — 다크(어두운 바탕)도 흰색을 5% 섞어 사이드바보다 살짝 밝은 유리로. 라이트는 레퍼런스 값(흰 60%) 그대로.
+      // 직전 = 레퍼런스 값: 어두운 바탕엔 검정 60%(가운데 #0B0B0B). 비교한 값: 검정 30%(#131314) · 흰 8%(#2D2D2E)
+      var lum = 0.2126 * S[0] + 0.7152 * S[1] + 0.0722 * S[2], dark = lum <= 0.5;
+      var C = opt.tintColor != null ? opt.tintColor : 1;
       var DH = 120, unit = size / DH, uUnit = unit * dpr, devPx = 1 / uUnit, R = DH / 2, bevel = DH * 0.42;
-      var TINT = 0.6, TOPR = 0.3, TOPB = 0.02, INNER = 0.1, RIM = 0.55, FRES = 0.02, CAUS = 0.08;
+      var TINT = opt.tint != null ? opt.tint : dark ? 0.05 : 0.6, TOPR = 0.3, TOPB = 0.02, INNER = 0.1, RIM = 0.55, FRES = 0.02, CAUS = 0.08;
       var SH = 0.12 * 0.55, SOFT = 34 * 0.6, OFF = 22 * 0.5, BOUNCE = 0.6;
       function sst(a, b, x) { var t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
       function dim(k) { return Math.pow(Math.min(1, Math.max(0, k)), 1 / 2.2); }
@@ -503,7 +508,7 @@ var GnbComponent = {
         }
       }
       ctx.putImageData(img, 0, 0);
-      host.classList.add('is-glass-ready');
+      if (!opt.canvas) host.classList.add('is-glass-ready');
     },
     // 포인터 아래 흰 빛(레퍼런스 LIGHT: 다크 0.16 · 라이트 0.3, 지름 36) — 위치만 CSS 변수로
     logoLight: function (e) {
