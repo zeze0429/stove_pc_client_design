@@ -438,7 +438,7 @@ var GnbComponent = {
     // 로고 뒤가 단색(사이드바)이라 굴절 · 주변 반사는 결과가 바탕색 그대로 → 빼고, 그 위 빛 계산만 한 번 그림(테마 바뀌면 다시).
     // 값(쉐이더 · glass-layer.tsx 기본값, 누르지 않은 상태): 높이 120 = 설계 단위, bevel 120×0.42, 틴트 0.6(밝은 바탕 흰 · 어두운 바탕 검정),
     //   윗면 반사 0.3 · 0.02, 안쪽 음영 0.1, 테두리 빛 0.55 · 폭 1, 프레넬 0.02, 아래 따뜻한 빛(caustic) 0.08, 그림자 0.12×0.55 · 퍼짐 34×0.6 · 아래로 22×0.5
-    // opt(비교용, 선택): { canvas, host, tint, tintColor(0 검정 · 1 흰), innerScale(안쪽 음영 배수), lift(true = 음영 대신 그만큼 밝게), shadowScale(그림자 배수) } — 없으면 기본(레퍼런스 값)
+    // opt(비교용, 선택): { canvas, host, tint, tintColor(0 검정 · 1 흰), innerScale(안쪽 음영 배수), lift(true = 음영 대신 그만큼 밝게), shadowScale(그림자 배수), shadowTop(가장 진한 곳 알파, 0 = 끔) } — 없으면 기본(레퍼런스 값)
     paintLogoGlass: function (opt) {
       opt = opt && !Array.isArray(opt) ? opt : {};
       var cv = opt.canvas || this.$refs.logoGlass, host = opt.host || this.$refs.logoEl;
@@ -467,6 +467,14 @@ var GnbComponent = {
       var sMax = Math.max(S[0], S[1], S[2]), bw = sst(0.08, 0.5, sMax);
       var bounce = S.map(function (v) { return 1 + (v / Math.max(sMax, 1e-3) - 1) * bw; });
       var rimW = Math.max(devPx * 1.1, 1), aa = devPx, e = 1.25, k = 0;
+      // 12-10 사용자 "그림자 세기는 원래값으로 하고 진한 곳 컬러를 8%로" — 라이트만: 퍼짐 · 옅은 끝은 레퍼런스 그대로, 가장 진한 곳만 검정 8%가 되게
+      //   진한 정도에 비례해 더 올림(oa × (1 + (8%/원래 최고 − 1) × (oa/원래 최고)²)) → 끝자락은 거의 그대로. 원래 최고 ≈ 5%. 다크는 그대로
+      var shPeak = 0, SH_TOP = opt.shadowTop != null ? opt.shadowTop : dark ? 0 : 0.08;
+      for (var py = R; py < R + 80; py += 0.5) {
+        var pn = 1 - sst(-6, SOFT, shape(0, py - OFF)), pf = 1 - sst(-10, SOFT * 1.5, shape(0, py - OFF * 1.6));
+        var psh = Math.min(0.85, Math.max(0, (pn + pf) * SH * (sst(-0.1, 0.9, py / R) * 0.92 + 0.08) * sst(-4, 14, shape(0, py))));
+        shPeak = Math.max(shPeak, 1 - dim(1 - psh));
+      }
       for (var j = 0; j < W; j++) {
         for (var i = 0; i < W; i++, k += 4) {
           var lx = (i + 0.5 - W / 2) / uUnit, ly = (j + 0.5 - W / 2) / uUnit;
@@ -477,6 +485,7 @@ var GnbComponent = {
           var border = Math.min(i, j, W - i, W - j);
           var sh = Math.min(0.85, Math.max(0, (near + far) * SH * vFade * outside)) * sst(0, 14, border);
           var oa = 1 - dim(1 - sh);
+          if (SH_TOP > 0 && shPeak > 0) oa = Math.min(1, oa * (1 + (SH_TOP / shPeak - 1) * Math.pow(Math.min(1, oa / shPeak), 2)));
           var mask = 1 - sst(-aa, aa, dist);
           if (mask <= 0) { D[k] = D[k + 1] = D[k + 2] = 0; D[k + 3] = Math.round(oa * 255); continue; }
           var h = height(lx, ly), depth = Math.min(1, Math.max(0, 1 - h));
