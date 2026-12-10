@@ -87,9 +87,12 @@ body { margin: 0; }
   background: rgba(255, 255, 255, 0.6);
   box-shadow: inset 0 0 0 1px var(--stds-glob-color-black-10), 0 1px 2px rgba(0, 0, 0, 0.05);
 }
-/* 12-10 사용자 "화이트 라인 따라서 빛이 흘렀으면" — 흰 테두리 선(canvas 테두리 빛과 같은 자리: 가장자리 안 약 1px) 위로 밝은 빛 조각이 계속 한 바퀴씩 돎.
-   ::after = 그 선 자리만 남기는 고리 마스크 + 흰 빛 꼬리(conic) → 통째로 회전(원이라 돌려도 모양 그대로). 한 바퀴 4s, 일정한 속도.
-   S와 안 겹침(테두리에만). 효과용 빛이라 rgba. 동작 줄이기면 멈추고 숨김, 플랫 로고엔 없음 */
+/* 12-10 사용자 "화이트 라인 따라서 빛이 흘렀으면" — 흰 테두리 선 위로 빛이 원을 따라 흐름(::after, 고리 마스크 + conic 빛을 회전).
+   12-10 "직선으로 흐르는 게 아니라 빛처럼 자연스럽게, 지금 너무 어색 · 두께도 두꺼워" →
+     · 두께: 고리 약 2px(가장자리 안 0.6~2.6px) → 또렷한 심 약 0.5px + 바깥으로 번지는 옅은 빛(25%) 두 겹
+     · 빛 모양: 앞 끝이 뚝 끊기던 꼬리(최고 95%) → 앞뒤 모두 서서히 밝아졌다 사라지는 빛(최고 75%)
+     · 움직임: 4s 일정한 속도 → 7s 한 바퀴, 구간마다 빨라졌다 느려짐 + 밝기도 따로(3.3s) 숨쉬듯
+   직전 = conic 250° 0 → 320° .35 → 352° .95 → 360° 0, 마스크 0.6~2.6px, rotate 4s linear */
 .gnb-logo.is-glass-ready::after {
   content: "";
   position: absolute;
@@ -99,17 +102,35 @@ body { margin: 0; }
   pointer-events: none;
   background: conic-gradient(from 0deg,
     rgba(255, 255, 255, 0) 0deg,
-    rgba(255, 255, 255, 0) 250deg,
-    rgba(255, 255, 255, 0.35) 320deg,
-    rgba(255, 255, 255, 0.95) 352deg,
+    rgba(255, 255, 255, 0) 270deg,
+    rgba(255, 255, 255, 0.12) 295deg,
+    rgba(255, 255, 255, 0.45) 318deg,
+    rgba(255, 255, 255, 0.75) 334deg,
+    rgba(255, 255, 255, 0.45) 347deg,
+    rgba(255, 255, 255, 0.1) 356deg,
     rgba(255, 255, 255, 0) 360deg);
-  -webkit-mask-image: radial-gradient(circle closest-side, transparent calc(100% - 2.6px), #000 calc(100% - 2px), #000 calc(100% - 0.6px), transparent 100%);
-          mask-image: radial-gradient(circle closest-side, transparent calc(100% - 2.6px), #000 calc(100% - 2px), #000 calc(100% - 0.6px), transparent 100%);
-  animation: gnb-logo-rim-flow 4s linear infinite;
+  -webkit-mask-image:
+    radial-gradient(circle closest-side, transparent calc(100% - 1.6px), #000 calc(100% - 1.15px), #000 calc(100% - 0.75px), transparent calc(100% - 0.3px)),
+    radial-gradient(circle closest-side, transparent calc(100% - 3.5px), rgba(0, 0, 0, 0.25) calc(100% - 1px), transparent 100%);
+          mask-image:
+    radial-gradient(circle closest-side, transparent calc(100% - 1.6px), #000 calc(100% - 1.15px), #000 calc(100% - 0.75px), transparent calc(100% - 0.3px)),
+    radial-gradient(circle closest-side, transparent calc(100% - 3.5px), rgba(0, 0, 0, 0.25) calc(100% - 1px), transparent 100%);
+  -webkit-mask-composite: source-over;
+          mask-composite: add;
+  animation:
+    gnb-logo-rim-flow 7s infinite,
+    gnb-logo-rim-flow-glow 3.3s ease-in-out infinite alternate;
 }
 @keyframes gnb-logo-rim-flow {
-  from { rotate: 0deg; }
-  to   { rotate: 360deg; }
+  /* 멈추지 않게 구간 끝 속도가 0이 안 되는 완만한 곡선 — 빨라졌다(0~38%) 느려졌다(38~62%) 다시 흐름 */
+  0%   { rotate: 0deg;   animation-timing-function: cubic-bezier(0.35, 0.2, 0.65, 0.8); }
+  38%  { rotate: 160deg; animation-timing-function: cubic-bezier(0.35, 0.2, 0.65, 0.8); }
+  62%  { rotate: 215deg; animation-timing-function: cubic-bezier(0.35, 0.2, 0.65, 0.8); }
+  100% { rotate: 360deg; }
+}
+@keyframes gnb-logo-rim-flow-glow {
+  from { opacity: 1; }
+  to   { opacity: 0.45; }
 }
 @media (prefers-reduced-motion: reduce) {
   .gnb-logo.is-glass-ready::after { animation: none; display: none; }
