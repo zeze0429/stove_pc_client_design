@@ -1345,7 +1345,7 @@ var LibraryMain = {
                   '<div class="library-card__install-bottom">' +
                     // 대기 중(사용자 12-09 "0% 제거하고 대기 중으로" + "폰트 크기는 설치 중이랑 맞춰"): 진행률(%) 없이 라벨 "대기 중"만 — 글자 · 높이는 설치 중 라벨과 같음
                     '<p class="library-card__install-status" :class="{ \'is-waiting\': installs[g.id].waiting }"><span v-if="!installs[g.id].waiting" class="library-card__install-pct">{{ Math.floor(installs[g.id].pct) }}%</span><span class="library-card__install-label">{{ installs[g.id].waiting ? \'대기 중\' : installs[g.id].paused ? \'일시정지 됨\' : installs[g.id].kind === \'update\' ? \'업데이트 중\' : \'설치 중\' }}</span></p>' +
-                    '<span class="library-card__install-bar" aria-hidden="true"><span :style="{ width: installs[g.id].pct + \'%\' }"></span></span>' +
+                    '<span class="library-card__install-bar" :class="{ \'is-paused\': installs[g.id].paused && !installs[g.id].waiting }" aria-hidden="true"><span :style="{ width: installs[g.id].pct + \'%\' }"></span></span>' +
                     '<button class="stds-button stds-button-tertiary stds-button-sm library-card__install-button" type="button" @click="installs[g.id].waiting ? cancelInstall(g) : toggleInstallPause(g)">' +
                       // 대기 중 버튼 = X 취소(사용자 12-09, 직전 = 점 3개 애니메이션 + "대기 중" · 비활성)
                       '<template v-if="installs[g.id].waiting"><i class="ic-v2-control-close-line"></i>취소</template>' +

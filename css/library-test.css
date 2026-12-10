@@ -215,15 +215,33 @@
   height: 0.4rem;
   margin-top: 0.4rem;
   border-radius: 99px;
-  background: var(--stds-glob-color-white-10);
-  overflow: hidden;
+  /* 12-10 Figma 68660:110743 갱신: 트랙 white/08 (직전 white-10). 채움 빛이 막대 밖으로 퍼져야 해서 overflow 안 자름(직전 hidden) */
+  background: var(--stds-glob-color-white-8);
 }
 .library-card__install-bar > span {
   position: absolute;
   inset: 0 auto 0 0;
   border-radius: inherit;
   background: var(--stds-glob-color-white);
+  /* 12-10 설치 중 빛 효과 — Figma progress-fill 드롭 섀도 0 0 8 흰 50% (Figma white(not in system)/primary) */
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
   transition: width 0.1s linear; /* 0.1초마다 오는 진행 값 사이를 이어서 */
+}
+/* 12-10 일시정지 됨 — Figma progress-fill white(not in system)/secondary = 흰 50%(시멘틱 없음 → 글로벌), 빛 없음.
+   깜박임: Figma엔 모션 값이 없어 코드에서 정함 — 채움 투명도 100% ↔ 40%(실제 흰 50% ↔ 20%), 1.2초 왕복 ease-in-out 반복 */
+.library-card__install-bar.is-paused > span {
+  background: var(--stds-glob-color-white-50);
+  box-shadow: none;
+  animation: library-install-blink 1.2s ease-in-out infinite alternate;
+}
+/* 대기 중 — Figma처럼 채움 숨김(너비 0이어도 빛 그림자가 점으로 남아서) */
+.library-card__install-status.is-waiting ~ .library-card__install-bar > span { display: none; }
+@keyframes library-install-blink {
+  from { opacity: 1; }
+  to   { opacity: 0.4; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .library-card__install-bar.is-paused > span { animation: none; }
 }
 .library-card__install-button {
   width: 100%;
