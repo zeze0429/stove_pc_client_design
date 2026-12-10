@@ -132,13 +132,13 @@ body { margin: 0; }
   border-radius: inherit;
 }
 .gnb-logo__rim::before {
-  background: radial-gradient(72% 92% at 106% 42%, color-mix(in srgb, var(--stds-sem-color-brand-blue) 95%, transparent), transparent 80%); /* 12-10 "파랑도 같이 줄여줘, 범위만" 크기 90×115 → 72×92(주황과 같은 0.8배) */
+  background: radial-gradient(58% 74% at 106% 42%, color-mix(in srgb, var(--stds-sem-color-brand-blue) 95%, transparent), transparent 80%); /* 12-10 "파랑도 같이 줄여줘, 범위만" 크기 90×115 → 72×92(주황과 같은 0.8배), "빛 번지는 범위 좀 더 줄여도" → 58×74 */
   animation:
     gnb-logo-rim-blue 3.2s ease-in-out infinite alternate,
     gnb-logo-rim-glow 2.2s ease-in-out infinite alternate;
 }
 .gnb-logo__rim::after {
-  background: radial-gradient(85% 62% at 10% 106%, color-mix(in srgb, var(--stds-sem-color-brand-primary) 60%, transparent), transparent 80%); /* 12-10 "오렌지빛 좀만 약하게" 80% → 60%, "범위도 좀 더 줄일게" 크기 105×80 → 85×62 */
+  background: radial-gradient(68% 50% at 10% 106%, color-mix(in srgb, var(--stds-sem-color-brand-primary) 60%, transparent), transparent 80%); /* 12-10 "오렌지빛 좀만 약하게" 80% → 60%, "범위도 좀 더 줄일게" 크기 105×80 → 85×62, "빛 번지는 범위 좀 더 줄여도" → 68×50 */
   animation:
     gnb-logo-rim-orange 4.2s ease-in-out -1.4s infinite alternate,
     gnb-logo-rim-glow 2.7s ease-in-out -0.9s infinite alternate;
