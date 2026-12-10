@@ -68,58 +68,36 @@ body { margin: 0; }
   position: relative;
   isolation: isolate;
   color: var(--stds-glob-color-white);
-  background: rgba(0, 0, 0, 0.6);
-  /* 12-10 사용자 레퍼런스 캡처(liquidglass Button "Clear" 라이트) "이런 느낌" — 캡처 픽셀 실측으로 옮김:
-     ① 두꺼운 유리 가장자리 = 테두리 안쪽 약 6px 띠가 가운데보다 진함(라이트: 가운데 230 · 띠 207~215 · 바탕 235) → inset 번짐
-     ② 가장 바깥 1px 반사선 = 왼쪽 · 아래가 제일 밝고(253~254) 위는 거의 없음, 오른쪽은 파란빛 도는 흰 선 → ::after conic 링
-     ③ 아래로 넓게 퍼지는 연한 그림자
-     ④ 파랑(오른쪽) · 주황(아래) 빛은 .gnb-logo__rim 그대로
-     직전(유틸 바 글라스 버튼 방식): inset 0 ±1.6rem 1.6rem −1.6rem white-8 + ::after inset 0 0 1.5px .5px white-60 · 0 0 .6rem .1rem white-15(세로 마스크 100→35→10→30%)
-     그 전(같은 날 시험): conic 1px 링(왼쪽 위 · 오른쪽 아래 밝음) + 왼쪽 위 흰 광택 + 그림자 0 4 10 black 35% / inset 0 0 0 1px rgba(255,255,255,.15) 균일 테두리 */
-  box-shadow:
-    inset 0 0 0.5rem 0.1rem rgba(255, 255, 255, 0.09),  /* ① 가장자리 띠 — 다크는 유리 두께가 밝게 비침 */
-    inset 0 0.2rem 0.3rem rgba(255, 255, 255, 0.05),
-    0 0.5rem 1.2rem -0.2rem rgba(0, 0, 0, 0.45);        /* ③ */
+  /* 12-10 유리 질감 = js paintLogoGlass(레퍼런스 liquid-glass 셰이더 Clear 계산을 그대로 옮겨 canvas에 한 번 그림:
+     윗면 반사 · 틴트 0.6 · 안쪽 음영 띠 · 테두리 빛(오른쪽 제일 밝음) · 아래 따뜻한 빛 · 아래 그림자). 사용자 "링크 코드값 참고해서" 다시.
+     아래 바탕 · 테두리 · 그림자는 그리기 전(또는 canvas 안 될 때) 대체 = 레퍼런스 glass-button fallback(clear):
+     라이트 bg-white/60 · border-black/10 · shadow-sm, 다크 bg-white/10 · border-white/15.
+     직전(캡처 픽셀 실측 CSS): inset 띠 · conic 1px 링 · 그림자 0 .5rem 1.2rem — 사용자 "스타일이 많이 다른데"로 교체 */
+  background: var(--stds-glob-color-white-10);
+  box-shadow: inset 0 0 0 1px var(--stds-glob-color-white-15);
   transform-origin: 50% 50%;
   will-change: transform;
   touch-action: none;
 }
 :root[data-theme="light"] .gnb-logo {
   color: var(--stds-sem-color-brand-primary); /* 라이트 S = Figma usage=light mode #FC4420 */
-  background: rgba(225, 225, 232, 0.45); /* 캡처 가운데 #E6E6E9 — 흰 사이드바 위에서 살짝 회색 유리 */
-  box-shadow:
-    inset 0 0 0.5rem 0.1rem rgba(60, 60, 80, 0.12),     /* ① 가장자리 띠 진하게 */
-    inset 0 0.2rem 0.3rem rgba(60, 60, 80, 0.06),       /* 위쪽 안 그늘(캡처 위 띠 213) */
-    0 0.5rem 1.2rem -0.2rem rgba(0, 0, 0, 0.14);        /* ③ */
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: inset 0 0 0 1px var(--stds-glob-color-black-10), 0 1px 2px rgba(0, 0, 0, 0.05);
 }
-/* ② 바깥 1px 반사선 — 위치마다 밝기 다름(캡처: 위 0 · 오른쪽 파란 흰 선 · 아래 · 왼쪽 제일 밝음). 1px 링만 남기는 마스크. 색 빛 · S 위에 겹침 */
-.gnb-logo::after {
-  content: "";
+/* 유리를 그린 뒤엔 대체 바탕 · 테두리를 끄고(레퍼런스 data-glass-ready와 같음), canvas 그림자가 로고 밖으로 나오게 overflow를 풂 */
+.gnb-logo.is-glass-ready,
+:root[data-theme="light"] .gnb-logo.is-glass-ready {
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
+}
+.gnb-logo__glass {
   position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: inherit;
-  padding: 1px;
+  inset: -1.6rem; /* js pad 16 — 그림자 자리 */
+  z-index: -1;
+  width: calc(100% + 3.2rem);
+  height: calc(100% + 3.2rem);
   pointer-events: none;
-  background: conic-gradient(from 0deg,
-    rgba(255, 255, 255, 0.06) 0deg,
-    rgba(225, 245, 255, 0.4) 90deg,
-    rgba(255, 250, 245, 0.5) 180deg,
-    rgba(255, 255, 255, 0.55) 260deg,
-    rgba(255, 255, 255, 0.2) 320deg,
-    rgba(255, 255, 255, 0.06) 360deg);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-}
-:root[data-theme="light"] .gnb-logo::after {
-  background: conic-gradient(from 0deg,
-    rgba(255, 255, 255, 0.2) 0deg,
-    rgba(225, 248, 255, 0.95) 90deg,
-    rgba(255, 250, 245, 1) 180deg,
-    rgba(255, 255, 255, 1) 260deg,
-    rgba(255, 255, 255, 0.5) 320deg,
-    rgba(255, 255, 255, 0.2) 360deg);
 }
 .gnb-logo__rim,
 .gnb-logo__light {

@@ -433,6 +433,77 @@ var GnbComponent = {
       };
       L.raf = requestAnimationFrame(step);
     },
+    // ── S 로고 유리 질감 (12-10) — 레퍼런스 liquid-glass(bilalgursen, MIT) engine.ts FRAGMENT 셰이더의 Clear 유리 계산을 그대로 옮김.
+    // 로고 뒤가 단색(사이드바)이라 굴절 · 주변 반사는 결과가 바탕색 그대로 → 빼고, 그 위 빛 계산만 한 번 그림(테마 바뀌면 다시).
+    // 값(쉐이더 · glass-layer.tsx 기본값, 누르지 않은 상태): 높이 120 = 설계 단위, bevel 120×0.42, 틴트 0.6(밝은 바탕 흰 · 어두운 바탕 검정),
+    //   윗면 반사 0.3 · 0.02, 안쪽 음영 0.1, 테두리 빛 0.55 · 폭 1, 프레넬 0.02, 아래 따뜻한 빛(caustic) 0.08, 그림자 0.12×0.55 · 퍼짐 34×0.6 · 아래로 22×0.5
+    paintLogoGlass: function () {
+      var cv = this.$refs.logoGlass, host = this.$refs.logoEl;
+      if (!cv || !host || !cv.getContext) return;
+      var size = host.offsetWidth || 32, pad = 16, dpr = Math.max(1, Math.round((window.devicePixelRatio || 1) * 100) / 100);
+      var W = Math.round((size + pad * 2) * dpr);
+      cv.width = cv.height = W;
+      var ctx = cv.getContext('2d'), img = ctx.createImageData(W, W), D = img.data;
+      var bgEl = host.parentElement, bg = 'rgb(0,0,0)';
+      while (bgEl) { var c = getComputedStyle(bgEl).backgroundColor; if (c && !/rgba\(\s*0,\s*0,\s*0,\s*0\s*\)|transparent/.test(c)) { bg = c; break; } bgEl = bgEl.parentElement; }
+      var S = (bg.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(function (v) { return v / 255; });
+      var lum = 0.2126 * S[0] + 0.7152 * S[1] + 0.0722 * S[2], C = lum > 0.5 ? 1 : 0;
+      var DH = 120, unit = size / DH, uUnit = unit * dpr, devPx = 1 / uUnit, R = DH / 2, bevel = DH * 0.42;
+      var TINT = 0.6, TOPR = 0.3, TOPB = 0.02, INNER = 0.1, RIM = 0.55, FRES = 0.02, CAUS = 0.08;
+      var SH = 0.12 * 0.55, SOFT = 34 * 0.6, OFF = 22 * 0.5, BOUNCE = 0.6;
+      function sst(a, b, x) { var t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+      function dim(k) { return Math.pow(Math.min(1, Math.max(0, k)), 1 / 2.2); }
+      function shape(x, y) { return Math.sqrt(x * x + y * y) - R; }
+      function height(x, y) { var t = Math.pow(Math.min(1, Math.max(0, -shape(x, y) / bevel)), 1 / 1.4); return Math.sqrt(1 - (1 - t) * (1 - t)); }
+      var sMax = Math.max(S[0], S[1], S[2]), bw = sst(0.08, 0.5, sMax);
+      var bounce = S.map(function (v) { return 1 + (v / Math.max(sMax, 1e-3) - 1) * bw; });
+      var rimW = Math.max(devPx * 1.1, 1), aa = devPx, e = 1.25, k = 0;
+      for (var j = 0; j < W; j++) {
+        for (var i = 0; i < W; i++, k += 4) {
+          var lx = (i + 0.5 - W / 2) / uUnit, ly = (j + 0.5 - W / 2) / uUnit;
+          var dist = shape(lx, ly), ny = ly / R, nx = lx / R;
+          // 바깥: 그림자(아래로 두 겹)
+          var vFade = sst(-0.1, 0.9, ny) * 0.92 + 0.08, outside = sst(-4, 14, dist);
+          var near = 1 - sst(-6, SOFT, shape(lx, ly - OFF)), far = 1 - sst(-10, SOFT * 1.5, shape(lx, ly - OFF * 1.6));
+          var border = Math.min(i, j, W - i, W - j);
+          var sh = Math.min(0.85, Math.max(0, (near + far) * SH * vFade * outside)) * sst(0, 14, border);
+          var oa = 1 - dim(1 - sh);
+          var mask = 1 - sst(-aa, aa, dist);
+          if (mask <= 0) { D[k] = D[k + 1] = D[k + 2] = 0; D[k + 3] = Math.round(oa * 255); continue; }
+          var h = height(lx, ly), depth = Math.min(1, Math.max(0, 1 - h));
+          var gx = (height(lx + e, ly) - h) / e, gy = (height(lx, ly + e) - h) / e;
+          var n0 = -gx * 42, n1 = -gy * 42, nz = 1 / Math.sqrt(n0 * n0 + n1 * n1 + 1);
+          var len = Math.sqrt(lx * lx + ly * ly) || 1, dx = lx / len, dy = ly / len;
+          var up = Math.max(0, -dy), right = Math.max(0, dx), left = Math.max(0, -dx), down = Math.max(0, dy);
+          // 윗면 반사(살짝 어둡게) → 틴트
+          var top = (1 - sst(-0.05, 0.75, ny)) * (1 - nx * 0.12) * TOPR * 0.6 + TOPB;
+          var g = [S[0] * dim(1 - top), S[1] * dim(1 - top), S[2] * dim(1 - 0.72 * top)];
+          g = g.map(function (v) { return v + (C - v) * TINT; });
+          // 안쪽 음영: 테두리 바로 안 띠 · 왼쪽 깊은 띠 · 고리
+          var f = dim(1 - sst(bevel * -0.19, bevel * -0.024, dist) * (up + left * 0.6 + right * 0.3 + down * 0.15) * INNER * 2.2);
+          f *= dim(1 - sst(bevel * -0.73, bevel * -0.13, dist) * left * INNER * 2);
+          var hx = (dist + bevel * 0.45) / (bevel * 0.26);
+          f *= dim(1 - Math.exp(-hx * hx) * (right * 0.9 + up * 0.5 + left * 0.4 + down * 0.3) * INNER * 1.5);
+          // 테두리 빛 + 프레넬(오른쪽 제일 밝고 왼쪽 · 아래 약하게, 왼쪽은 주변 반사색 0.6)
+          var fres = Math.pow(Math.min(1, Math.max(0, 1 - nz)), 6);
+          var rimLine = 1 - sst(0, rimW * 1.6, Math.abs(dist + rimW * 1.8));
+          var fall = Math.exp(-(ly / 30) * (ly / 30));
+          var studio = right * right * fall * 0.9 + down * down * 0.2 + left * left * 0.55;
+          var add = rimLine * studio * RIM + fres * right * FRES;
+          var caus = sst(0.72, 0.98, depth) * down * CAUS, cw = [1, 0.92, 0.86];
+          for (var q = 0; q < 3; q++) {
+            var rc = 1 + (bounce[q] - 1) * down * 0.6;
+            rc = rc + (bounce[q] * BOUNCE - rc) * left * 0.85;
+            var v = g[q] * f + rc * add + cw[q] * caus;
+            v = Math.min(1, Math.max(0, v));
+            D[k + q] = Math.round(v * mask * 255 / Math.max(mask + oa * (1 - mask), 1e-4));
+          }
+          D[k + 3] = Math.round((mask + oa * (1 - mask)) * 255);
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      host.classList.add('is-glass-ready');
+    },
     // 포인터 아래 흰 빛(레퍼런스 LIGHT: 다크 0.16 · 라이트 0.3, 지름 36) — 위치만 CSS 변수로
     logoLight: function (e) {
       var el = this.$refs.logoEl;
@@ -1032,6 +1103,9 @@ var GnbComponent = {
   },
   mounted: function () {
     var scrollEl = this.$refs.scrollEl;
+    this.paintLogoGlass();
+    this._logoThemeObs = new MutationObserver(this.paintLogoGlass);
+    this._logoThemeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     this.startLoungeBadgeRoll();
     if (scrollEl) scrollEl.addEventListener('scroll', this.handleGnbScroll);
     document.addEventListener('mousemove', this.handleDocumentMouseMove);
@@ -1079,6 +1153,7 @@ var GnbComponent = {
   },
   unmounted: function () {
     clearInterval(this._loungeBadgeTimer);
+    if (this._logoThemeObs) this._logoThemeObs.disconnect();
     document.removeEventListener('mouseup', this._onPressRelease);
     (this._dlTimers || []).forEach(function (id) { clearTimeout(id); });
     if (this._dlSim) this._dlSim.unsubscribe(this._onDlTick);
@@ -1104,6 +1179,7 @@ var GnbComponent = {
         // S = Figma 클라이언트 Library img/logo/stove(32, 원 안에 S가 뚫린 벡터)에서 S 부분 패스만. 직전: stove_dark/light.png 이미지 2장
         '<button ref="logoEl" class="gnb-logo" type="button" aria-label="스토어 홈" @click="selectMenu(menuItems[0])"' +
           ' @pointerenter="logoSpring(\'hover\', $event)" @pointerleave="logoSpring(\'rest\', $event)" @pointerdown="logoSpring(\'press\', $event)" @pointerup="logoSpring(\'release\', $event)" @pointermove="logoLight($event)" data-name="img/logo/stove">' +
+          '<canvas ref="logoGlass" class="gnb-logo__glass" aria-hidden="true"></canvas>' +
           '<span class="gnb-logo__rim" aria-hidden="true"></span>' +
           '<span class="gnb-logo__light" aria-hidden="true"></span>' +
           '<svg class="gnb-logo__s" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16.0811 8.72754C12.7958 8.72764 10.4913 10.313 10.4912 12.8926C10.4912 14.8786 11.6469 15.9493 13.0527 16.6338L13.2773 16.7383C13.4653 16.8231 13.6567 16.9019 13.8496 16.9756L14.082 17.0615L14.3154 17.1436L14.6641 17.2598L15.0088 17.3682L16.1045 17.6982L16.4053 17.7939L16.5967 17.8594L16.7793 17.9248L16.9531 17.9912C17.2901 18.1269 17.5665 18.2745 17.7539 18.4502C17.9192 18.6127 18.0225 18.7633 18.0225 19.0273C18.0224 19.5801 17.4321 19.8457 16.1836 19.8457C15.0137 19.8457 14.1051 19.5585 13.375 19.2803L12.665 19.002C12.3037 18.8636 11.9939 18.7647 11.7188 18.7646C10.7683 18.7646 10.1817 19.5351 10.1816 20.4287C10.1816 21.9821 12.2864 22.8652 14.3125 23.1602L14.5703 23.1953C14.6561 23.2057 14.7422 23.2143 14.8271 23.2227L15.0801 23.2451L15.3291 23.2607C15.4938 23.269 15.6557 23.2725 15.8125 23.2725C19.1391 23.2725 21.8181 21.8307 21.8184 18.7637C21.8184 16.456 20.3442 15.4066 18.7041 14.7969L18.4795 14.7168L18.2529 14.6416C18.2153 14.6294 18.1773 14.6173 18.1396 14.6055L17.9141 14.5361L17.6875 14.4707L17.4629 14.4092L17.1299 14.3223L16.3838 14.1348L15.9873 14.0322L15.708 13.9551L15.5312 13.9014L15.3643 13.8477C15.3374 13.8385 15.3112 13.8287 15.2852 13.8193L15.1328 13.7617L14.9912 13.7021C14.8331 13.6303 14.6985 13.5517 14.5928 13.4639L14.5234 13.4062C14.4623 13.3513 14.4128 13.2943 14.374 13.2373C14.2749 13.0915 14.2402 12.97 14.2402 12.8447C14.2404 12.3785 14.6696 12.1806 15.3096 12.1123L15.4893 12.0967C15.5508 12.0925 15.6142 12.0893 15.6787 12.0869L15.876 12.083L15.9785 12.082C16.6783 12.0821 17.3013 12.1953 17.8359 12.3223L18.1191 12.3926L18.7461 12.5557C19.0117 12.6218 19.2387 12.6679 19.4238 12.668C20.3744 12.668 20.9658 12.0319 20.9658 11.1787C20.9658 10.6303 20.7926 10.2037 20.4414 9.8584C19.5926 9.02436 17.5197 8.76174 16.3232 8.73047L16.0811 8.72754Z"/></svg>' +
