@@ -196,7 +196,7 @@ var GamePanel = {
         var g = (cs.backgroundImage.match(/rgba?\(([^)]+)\)/) || [])[1];
         return g ? g.split(',').slice(0, 3).map(function (v) { return parseFloat(v) / 255; }) : null;
       }
-      var UNDER = [0.25, 0.25, 0.25], BASE = 0.3; // 바탕(패널) · 버튼 평균 밝기 추정 — 패널 뒤 그림은 알 수 없음
+      var UNDER = [0.23, 0.2, 0.19], BASE = 0.3; // 12-10 4차: 바탕 = 패널 실제 색(캡처 #3A3330 근처). 직전 회색 #404040(테두리가 뿌옇게 보인 원인) // 바탕(패널) · 버튼 평균 밝기 추정 — 패널 뒤 그림은 알 수 없음
       var btns = [].slice.call(acts.querySelectorAll('.stds-button'));
       var others = btns.map(function (b) {
         var c = colorOf(b); if (!c) return null;
@@ -218,7 +218,8 @@ var GamePanel = {
         var ctx = cv.getContext('2d'), img = ctx.createImageData(W, H), D = img.data;
         var DH = 120, unit = h / DH, uUnit = unit * dpr, devPx = 1 / uUnit, HY = DH / 2, HX = w / 2 / unit, R = rad / unit;
         var bevel = Math.min(DH * 0.42, R * 1.2);
-        var V1 = !!opt.v1, isPlay = host.classList.contains('game-panel__play'), playC = isPlay ? colorOf(host) : null;
+        // 12-10 4차(사용자 "느낌이 너무 다른데" → "소스로 확인해"): 레퍼런스 데모 실측 · 소스 확인 결과 Clear–Save 간격 10px(우리 8과 거의 같음) → 반사 · 질감은 소스 값(1차 값)이 맞음. 2차의 얇게 줄인 값은 opt.v1 false로만
+        var V1 = opt.v1 != null ? !!opt.v1 : true, isPlay = host.classList.contains('game-panel__play'), playC = isPlay ? colorOf(host) : null;
         var TOPR = 0.3, TOPB = 0.02, INNER = isPlay || V1 ? 0.1 : 0.05, RIM = 0.55, FRES = 0.02, CAUS = 0.08;
         var REACH = V1 ? Math.min(96, Math.max(24, h * 0.55)) : 14, DEPTH = V1 ? Math.min(w, h) / 2 * 0.58 : 6, SOFT = V1 ? REACH : 8, BAND = V1 ? 0.7 : 0.5, GAIN = 1.8, DIMN = 0.65;
         var near = others.filter(function (o) { return o.el !== host; });
@@ -280,17 +281,12 @@ var GamePanel = {
             // 겹침 합성: 목표 = 바탕 × keep + num (keep = 어둡게 남는 비율, num = 비친 색 + 더한 빛).
             //   canvas는 "바탕 × (1 − a) + C × a"만 되므로, 바탕을 버튼 평균 밝기(BASE ≈ 0.3)로 보고 a · C를 풀어 씀(더한 빛이 큰 곳은 a를 키움)
             if (isPlay && playC) { // tinted: 결과 색을 알고 있으니(버튼 색) 그 색 위에 덮을 C · a를 바로 풂
-              // 12-10 3차(사용자 "파란 버튼 하이라이트 줄이고, 패널 반사 방향에 맞게 위는 밝은 하이라이트 · 아래는 어둡게"):
-              //   패널 가장자리 빛처럼 위에서 오는 빛 — 테두리 흰 빛 = 위 중심(위² × 1 · 좌우² × 0.15, 아래 0) · 세기 .55 → .3,
-              //   위 안쪽에 은은한 빛 띠(.12), 아래 절반은 점점 어둡게(최대 18%), 윗면 어둡게 · 아래 따뜻한 빛은 뺌.
-              //   직전 = 레퍼런스 tinted 그대로(오른쪽 최대 림 .55 · 윗면 어둡게 · 아래 따뜻한 빛)
+              // 12-10 4차: 소스(레퍼런스 Save = tinted · bg-blue-500) 그대로로 되돌림 — 데모 실측도 위쪽이 살짝 어둡고(윗면 반사) 아래로 밝아지며 1px 테두리 빛은 오른쪽이 가장 밝음.
+              //   3차(위 하이라이트 · 아래 어둡게 · 림 .3)는 레퍼런스와 반대라 뺌
               var edgeT = 1 - sst(0, bevel * 0.35, -dist), mixT = 1 - edgeT * 0.2, Rr = [], need = 0;
-              var studioP = up * up + (left * left + right * right) * 0.15;
-              var topGlow = (1 - sst(0, bevel * 0.3, -dist)) * up * up * 0.12;
-              var lowShade = 1 - sst(0.1, 1, ny) * 0.18;
-              var addP = rimLine * studioP * 0.3 + topGlow;
               for (var qp = 0; qp < 3; qp++) {
-                Rr[qp] = Math.min(1, Math.max(0, (UNDER[qp] + (playC[qp] - UNDER[qp]) * mixT) * f * lowShade + addP));
+                var tdq = qp === 2 ? dim(1 - 0.72 * top) : dim(1 - top);
+                Rr[qp] = Math.min(1, Math.max(0, (UNDER[qp] + (playC[qp] - UNDER[qp]) * mixT) * tdq * f + add[qp]));
                 var Bq = playC[qp], aq = Rr[qp] < Bq ? (Bq - Rr[qp]) / Math.max(Bq, 1e-3) : (Rr[qp] - Bq) / Math.max(1 - Bq, 1e-3);
                 need = Math.max(need, aq);
               }
