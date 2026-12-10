@@ -131,7 +131,7 @@ body { margin: 0; }
   border-radius: inherit;
 }
 .gnb-logo__rim::before {
-  background: radial-gradient(90% 115% at 106% 42%, color-mix(in srgb, var(--stds-sem-color-brand-blue) 95%, transparent), transparent 80%);
+  background: radial-gradient(72% 92% at 106% 42%, color-mix(in srgb, var(--stds-sem-color-brand-blue) 95%, transparent), transparent 80%); /* 12-10 "파랑도 같이 줄여줘, 범위만" 크기 90×115 → 72×92(주황과 같은 0.8배) */
   animation:
     gnb-logo-rim-blue 3.2s ease-in-out infinite alternate,
     gnb-logo-rim-glow 2.2s ease-in-out infinite alternate;
