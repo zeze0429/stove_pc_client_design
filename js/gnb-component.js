@@ -530,6 +530,86 @@ var GnbComponent = {
       if (!opt.canvas) host.classList.add('is-glass-ready');
     },
     // 포인터 아래 흰 빛(레퍼런스 LIGHT: 다크 0.16 · 라이트 0.3, 지름 36) — 위치만 CSS 변수로
+    // ── 라운지 뱃지 유리 두께 (12-10) — 사용자 "뱃지 플랫 → 유리질감 두께, 레퍼런스 Button(Next) 소스 구현으로".
+    // 레퍼런스 engine.ts FRAGMENT의 tinted 유리(자기 배경색으로 칠한 유리) 계산 그대로: 가운데 = 뱃지 그라데이션 색, 테두리 쪽으로 바탕(사이드바)색 20%까지 섞여 얇아짐
+    // (edge = 1 − smoothstep(0, bevel×0.35, −dist), edgeClear 0.2) → 윗면 반사(살짝 어둡게) · 안쪽 음영 · 테두리 흰 빛(오른쪽 최대, 왼쪽은 0.6) · 아래 따뜻한 빛.
+    // 값은 로고와 같은 기본값(높이 = 설계 120, bevel 50.4, 윗면 .3 · .02, 안쪽 음영 .1, 림 .55, 프레넬 .02, caustic .08). 알약 모양(반지름 = 높이 절반).
+    // 그림자는 뱃지가 넘김 · 빛 띠 때문에 overflow hidden이라 생략. 그라데이션은 처음 한 번 CSS에서 읽어 둠(그린 뒤엔 CSS 배경을 끔)
+    paintBadgeGlass: function () {
+      var root = this.$el;
+      if (!root || !root.querySelectorAll) return;
+      var dpr = Math.max(1, Math.round((window.devicePixelRatio || 1) * 100) / 100);
+      function sst(a, b, x) { var t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+      function dim(k) { return Math.pow(Math.min(1, Math.max(0, k)), 1 / 2.2); }
+      function rgbOf(str) { return (str.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(function (v) { return v / 255; }); }
+      root.querySelectorAll('.badge-menu-challenge').forEach(function (el) {
+        var cv = el.querySelector('.badge-menu-challenge__glass');
+        var w = el.offsetWidth, h = el.offsetHeight;
+        if (!cv || !w || !h) return;
+        if (!el._glassGrad) {
+          var bgi = getComputedStyle(el).backgroundImage || '';
+          var mm = bgi.match(/linear-gradient\(\s*([-\d.]+)deg\s*,(.*)\)\s*$/);
+          if (!mm) return;
+          var stops = [], re = /rgba?\(([^)]+)\)\s+([-\d.]+)%/g, sm;
+          while ((sm = re.exec(mm[2]))) stops.push({ c: sm[1].split(',').slice(0, 3).map(function (v) { return parseFloat(v) / 255; }), p: parseFloat(sm[2]) / 100 });
+          if (!stops.length) return;
+          el._glassGrad = { a: parseFloat(mm[1]) * Math.PI / 180, stops: stops };
+        }
+        var G = el._glassGrad, sa = Math.sin(G.a), ca = Math.cos(G.a), glen = Math.abs(w * sa) + Math.abs(h * ca);
+        function colorAt(x, y) { // CSS linear-gradient 위치(x, y: 뱃지 안 CSS px)
+          var t = ((x - w / 2) * sa - (y - h / 2) * ca) / glen + 0.5, st = G.stops;
+          if (t <= st[0].p) return st[0].c;
+          for (var k = 1; k < st.length; k++) if (t <= st[k].p) { var u = (t - st[k - 1].p) / (st[k].p - st[k - 1].p); return [0, 1, 2].map(function (q) { return st[k - 1].c[q] + (st[k].c[q] - st[k - 1].c[q]) * u; }); }
+          return st[st.length - 1].c;
+        }
+        var bgEl = el.parentElement, bg = 'rgb(0,0,0)';
+        while (bgEl) { var c = getComputedStyle(bgEl).backgroundColor; if (c && !/rgba\(\s*0,\s*0,\s*0,\s*0\s*\)|transparent/.test(c)) { bg = c; break; } bgEl = bgEl.parentElement; }
+        var S = rgbOf(bg);
+        var W = Math.round(w * dpr), H = Math.round(h * dpr);
+        cv.width = W; cv.height = H;
+        var ctx = cv.getContext('2d'), img = ctx.createImageData(W, H), D = img.data;
+        var DH = 120, unit = h / DH, uUnit = unit * dpr, devPx = 1 / uUnit, HY = DH / 2, HX = w / 2 / unit, R = HY, bevel = DH * 0.42;
+        var TOPR = 0.3, TOPB = 0.02, INNER = 0.1, RIM = 0.55, FRES = 0.02, CAUS = 0.08, EDGE_CLEAR = 0.2;
+        function shape(x, y) { var qx = Math.abs(x) - (HX - R), qy = Math.abs(y) - (HY - R); return Math.sqrt(Math.max(qx, 0) * Math.max(qx, 0) + Math.max(qy, 0) * Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - R; }
+        function height(x, y) { var t = Math.pow(Math.min(1, Math.max(0, -shape(x, y) / bevel)), 1 / 1.4); return Math.sqrt(1 - (1 - t) * (1 - t)); }
+        var rimW = Math.max(devPx * 1.1, 1), aa = devPx, e = 1.25, k = 0;
+        for (var j = 0; j < H; j++) {
+          for (var i = 0; i < W; i++, k += 4) {
+            var lx = (i + 0.5 - W / 2) / uUnit, ly = (j + 0.5 - H / 2) / uUnit;
+            var dist = shape(lx, ly), mask = 1 - sst(-aa, aa, dist);
+            if (mask <= 0) { D[k + 3] = 0; continue; }
+            var ny = ly / HY, nx = lx / HX;
+            var hh = height(lx, ly), depth = Math.min(1, Math.max(0, 1 - hh));
+            var gx = (height(lx + e, ly) - hh) / e, gy = (height(lx, ly + e) - hh) / e;
+            var n0 = -gx * 42, n1 = -gy * 42, nz = 1 / Math.sqrt(n0 * n0 + n1 * n1 + 1);
+            var dx = shape(lx + e, ly) - dist, dy = shape(lx, ly + e) - dist, dl = Math.sqrt(dx * dx + dy * dy) || 1; dx /= dl; dy /= dl;
+            var up = Math.max(0, -dy), right = Math.max(0, dx), left = Math.max(0, -dx), down = Math.max(0, dy);
+            var edge = 1 - sst(0, bevel * 0.35, -dist);
+            var base = colorAt((i + 0.5) / dpr, (j + 0.5) / dpr), mixK = 1 - edge * EDGE_CLEAR;
+            var top = (1 - sst(-0.05, 0.75, ny)) * (1 - nx * 0.12) * TOPR * 0.6 + TOPB;
+            var td = [dim(1 - top), dim(1 - top), dim(1 - 0.72 * top)];
+            var f = dim(1 - sst(bevel * -0.19, bevel * -0.024, dist) * (up + left * 0.6 + right * 0.3 + down * 0.15) * INNER * 2.2);
+            f *= dim(1 - sst(bevel * -0.73, bevel * -0.13, dist) * left * INNER * 2);
+            var hx = (dist + bevel * 0.45) / (bevel * 0.26);
+            f *= dim(1 - Math.exp(-hx * hx) * (right * 0.9 + up * 0.5 + left * 0.4 + down * 0.3) * INNER * 1.5);
+            var fres = Math.pow(Math.min(1, Math.max(0, 1 - nz)), 6);
+            var rimLine = 1 - sst(0, rimW * 1.6, Math.abs(dist + rimW * 1.8));
+            var fall = Math.exp(-(ly / 30) * (ly / 30));
+            var studio = right * right * fall * 0.9 + down * down * 0.2 + left * left * 0.55;
+            var rc = 1 + (0.6 - 1) * left * 0.85; // tinted = 주변 반사색 없음 → 흰 빛, 뒤쪽(왼쪽)만 0.6
+            var add = rc * (rimLine * studio * RIM + fres * right * FRES);
+            var caus = sst(0.72, 0.98, depth) * down * CAUS, cw = [1, 0.92, 0.86];
+            for (var q = 0; q < 3; q++) {
+              var v = (S[q] + (base[q] - S[q]) * mixK) * td[q] * f + add + cw[q] * caus;
+              D[k + q] = Math.round(Math.min(1, Math.max(0, v)) * 255);
+            }
+            D[k + 3] = Math.round(mask * 255);
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+        el.setAttribute('data-glass', 'ready'); // Vue가 class를 다시 쓰므로(롤링 상태) 속성으로 표시
+      });
+    },
     logoLight: function (e) {
       var el = this.$refs.logoEl;
       if (!el || !e || !this.proto.animatedLogo) return;
@@ -1129,7 +1209,9 @@ var GnbComponent = {
   mounted: function () {
     var scrollEl = this.$refs.scrollEl;
     this.paintLogoGlass();
-    this._logoThemeObs = new MutationObserver(this.paintLogoGlass);
+    this.$nextTick(this.paintBadgeGlass);
+    var selfG = this;
+    this._logoThemeObs = new MutationObserver(function () { selfG.paintLogoGlass(); selfG.paintBadgeGlass(); });
     this._logoThemeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     this.startLoungeBadgeRoll();
     if (scrollEl) scrollEl.addEventListener('scroll', this.handleGnbScroll);
@@ -1171,6 +1253,7 @@ var GnbComponent = {
         if (s.animatedLogo) self.paintLogoGlass();
       });
       self.$nextTick(function () {
+        self.paintBadgeGlass(); // 메뉴 강조 바뀌면 뱃지가 새로 그려질 수 있음
         self.moveActiveIndicator('instant');
         self.updateThumb();
       });
@@ -1238,6 +1321,7 @@ var GnbComponent = {
               // 롤링 없이 챌린지 하나로 되돌리려면 GNB_LOUNGE_BADGES에서 quiz 항목만 지우면 됨(1개면 안 돎)
               '<span v-if="item.id === \'lounge\' && proto.menuBadge" class="badge-menu-roll" data-name="img_badge_lounge">' +
                 '<span v-for="(b, bi) in loungeBadges" :key="b.key" class="badge-menu-challenge" :class="[\'badge-menu-challenge--\' + b.key, loungeBadgeState(bi)]" :aria-hidden="bi !== loungeBadgeIdx">' +
+                  '<canvas class="badge-menu-challenge__glass" aria-hidden="true"></canvas>' +
                   '<span class="badge-menu-challenge__label">{{ b.label }}</span>' +
                   '<svg v-if="b.icon === \'flash\'" class="badge-menu-challenge__icon" viewBox="-5 -2 24 24" aria-hidden="true"><path fill="currentColor" d="M8.88235 1.00009C8.88235 0.552201 8.58455 0.15894 8.15343 0.0375285C7.72232 -0.0838831 7.26305 0.0961692 7.02932 0.47823L0.146967 11.7282C-0.0418469 12.0369 -0.0492193 12.4234 0.127688 12.739C0.304596 13.0546 0.638189 13.2501 1 13.2501H5.35294V19.0001C5.35294 19.4391 5.63926 19.8268 6.05886 19.9559C6.47845 20.085 6.93318 19.9253 7.17997 19.5622L14.827 8.31225C15.0353 8.00591 15.0571 7.60956 14.8838 7.2822C14.7105 6.95483 14.3704 6.75009 14 6.75009H8.88235V1.00009Z"/></svg>' +
                   '<svg v-else class="badge-menu-challenge__icon" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M1 6C1 3.23858 3.23858 1 6 1C8.76142 1 11 3.23858 11 6C11 8.76142 8.76142 11 6 11C3.23858 11 1 8.76142 1 6ZM6.5 3C6.5 2.72386 6.27614 2.5 6 2.5C5.72386 2.5 5.5 2.72386 5.5 3V6C5.5 6.17563 5.59215 6.33838 5.74275 6.42875L7.61775 7.55375C7.85454 7.69582 8.16167 7.61904 8.30375 7.38225C8.44582 7.14546 8.36904 6.83833 8.13225 6.69625L6.5 5.7169V3Z"/></svg>' +
