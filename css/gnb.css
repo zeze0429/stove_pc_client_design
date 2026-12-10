@@ -69,10 +69,12 @@ body { margin: 0; }
   isolation: isolate;
   color: var(--stds-glob-color-white);
   background: rgba(0, 0, 0, 0.6);
+  /* 12-10 테두리 투명도 똑같던 것 → ::after 링(위치마다 밝기 다름) + 안쪽 흰 베벨로 입체감.
+     직전: inset 0 0 0 1px rgba(255,255,255,.15)(균일 테두리) · inset 0 1px 1px rgba(255,255,255,.12) */
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.15),   /* 테두리 */
-    inset 0 1px 1px rgba(255, 255, 255, 0.12),   /* 윗면 반사 */
-    0 4px 10px rgba(0, 0, 0, 0.35);              /* 그림자 */
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.16),  /* 윗면 반사 */
+    inset 0 0 4px rgba(255, 255, 255, 0.07),        /* 가장자리 안쪽 베벨 */
+    0 4px 10px rgba(0, 0, 0, 0.35);                 /* 그림자 */
   transform-origin: 50% 50%;
   will-change: transform;
   touch-action: none;
@@ -81,9 +83,52 @@ body { margin: 0; }
   color: var(--stds-sem-color-brand-primary); /* 라이트 S = Figma usage=light mode #FC4420 */
   background: rgba(255, 255, 255, 0.6);
   box-shadow:
-    inset 0 0 0 1px rgba(0, 0, 0, 0.1),
-    inset 0 1px 1px rgba(255, 255, 255, 0.9),
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.9),
+    inset 0 0 4px rgba(255, 255, 255, 0.5),
     0 4px 10px rgba(0, 0, 0, 0.12);
+}
+/* 테두리 링 — 왼쪽 위 · 오른쪽 아래가 밝고 옆은 흐림(레퍼런스 유리 버튼). 1px 링만 남기고 마스크 */
+.gnb-logo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: conic-gradient(from 0deg,
+    rgba(255, 255, 255, 0.38) 0deg,
+    rgba(255, 255, 255, 0.12) 70deg,
+    rgba(255, 255, 255, 0.4) 140deg,
+    rgba(255, 255, 255, 0.1) 210deg,
+    rgba(255, 255, 255, 0.08) 250deg,
+    rgba(255, 255, 255, 0.6) 315deg,
+    rgba(255, 255, 255, 0.38) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+:root[data-theme="light"] .gnb-logo::after {
+  background: conic-gradient(from 0deg,
+    rgba(0, 0, 0, 0.08) 0deg,
+    rgba(0, 0, 0, 0.14) 70deg,
+    rgba(0, 0, 0, 0.2) 140deg,
+    rgba(0, 0, 0, 0.14) 210deg,
+    rgba(0, 0, 0, 0.12) 250deg,
+    rgba(0, 0, 0, 0.05) 315deg,
+    rgba(0, 0, 0, 0.08) 360deg);
+}
+/* 윗면 흰 광택 — 왼쪽 위에서 은은하게(입체감) */
+.gnb-logo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(85% 60% at 32% 6%, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 70%);
+}
+:root[data-theme="light"] .gnb-logo::before {
+  background: radial-gradient(85% 60% at 32% 6%, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 70%);
 }
 .gnb-logo__rim,
 .gnb-logo__light {
@@ -95,11 +140,12 @@ body { margin: 0; }
 /* 테두리 빛 — 가장자리에만 맺히게(안쪽 72%까지 투명)
    12-10 기본 상태에서도 출렁임: 파랑(::before) · 주황(::after)을 따로 테두리를 따라 왔다 갔다 + 밝기 숨쉬기.
    마스크가 원이라 돌려도 빛은 테두리에만 맺힘. 회전 · 밝기 주기를 서로 다르게 잡아 같은 모양이 반복돼 보이지 않게.
-   12-10 "더 빠르고 면적도 넓게": 주기 5.6/7.2s → 3.2/4.2s, 밝기 3.4/4.1s → 2.2/2.7s, 회전 폭 ±30 → ±48, 빛 크기 · 마스크 안쪽 72% → 60%
+     12-10 "더 빠르고 면적도 넓게": 주기 5.6/7.2s → 3.2/4.2s, 밝기 3.4/4.1s → 2.2/2.7s, 회전 폭 ±30 → ±48, 빛 크기 · 마스크 안쪽 72% → 60%
+   12-10 "빛이 S쪽으로 더 들어와도 됨": 마스크 안쪽 60% → 30%(가운데로 갈수록 서서히 옅어짐), 빛 퍼짐 66% → 80%
    직전: 한 겹 고정(background에 파랑 108% 42% · 주황 8% 108% 두 radial) */
 .gnb-logo__rim {
-  -webkit-mask-image: radial-gradient(circle closest-side, transparent 60%, #000 100%);
-          mask-image: radial-gradient(circle closest-side, transparent 60%, #000 100%);
+  -webkit-mask-image: radial-gradient(circle closest-side, transparent 30%, #000 100%);
+          mask-image: radial-gradient(circle closest-side, transparent 30%, #000 100%);
 }
 .gnb-logo__rim::before,
 .gnb-logo__rim::after {
@@ -109,13 +155,13 @@ body { margin: 0; }
   border-radius: inherit;
 }
 .gnb-logo__rim::before {
-  background: radial-gradient(90% 115% at 106% 42%, rgba(70, 140, 255, 0.95), rgba(70, 140, 255, 0) 66%);
+  background: radial-gradient(90% 115% at 106% 42%, rgba(70, 140, 255, 0.95), rgba(70, 140, 255, 0) 80%);
   animation:
     gnb-logo-rim-blue 3.2s ease-in-out infinite alternate,
     gnb-logo-rim-glow 2.2s ease-in-out infinite alternate;
 }
 .gnb-logo__rim::after {
-  background: radial-gradient(105% 80% at 10% 106%, rgba(255, 140, 70, 0.8), rgba(255, 140, 70, 0) 66%);
+  background: radial-gradient(105% 80% at 10% 106%, rgba(255, 140, 70, 0.8), rgba(255, 140, 70, 0) 80%);
   animation:
     gnb-logo-rim-orange 4.2s ease-in-out -1.4s infinite alternate,
     gnb-logo-rim-glow 2.7s ease-in-out -0.9s infinite alternate;
