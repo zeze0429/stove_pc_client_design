@@ -95,10 +95,11 @@ body { margin: 0; }
 /* 테두리 빛 — 가장자리에만 맺히게(안쪽 72%까지 투명)
    12-10 기본 상태에서도 출렁임: 파랑(::before) · 주황(::after)을 따로 테두리를 따라 왔다 갔다 + 밝기 숨쉬기.
    마스크가 원이라 돌려도 빛은 테두리에만 맺힘. 회전 · 밝기 주기를 서로 다르게 잡아 같은 모양이 반복돼 보이지 않게.
+   12-10 "더 빠르고 면적도 넓게": 주기 5.6/7.2s → 3.2/4.2s, 밝기 3.4/4.1s → 2.2/2.7s, 회전 폭 ±30 → ±48, 빛 크기 · 마스크 안쪽 72% → 60%
    직전: 한 겹 고정(background에 파랑 108% 42% · 주황 8% 108% 두 radial) */
 .gnb-logo__rim {
-  -webkit-mask-image: radial-gradient(circle closest-side, transparent 72%, #000 100%);
-          mask-image: radial-gradient(circle closest-side, transparent 72%, #000 100%);
+  -webkit-mask-image: radial-gradient(circle closest-side, transparent 60%, #000 100%);
+          mask-image: radial-gradient(circle closest-side, transparent 60%, #000 100%);
 }
 .gnb-logo__rim::before,
 .gnb-logo__rim::after {
@@ -108,26 +109,26 @@ body { margin: 0; }
   border-radius: inherit;
 }
 .gnb-logo__rim::before {
-  background: radial-gradient(70% 90% at 108% 42%, rgba(70, 140, 255, 0.95), rgba(70, 140, 255, 0) 62%);
+  background: radial-gradient(90% 115% at 106% 42%, rgba(70, 140, 255, 0.95), rgba(70, 140, 255, 0) 66%);
   animation:
-    gnb-logo-rim-blue 5.6s ease-in-out infinite alternate,
-    gnb-logo-rim-glow 3.4s ease-in-out infinite alternate;
+    gnb-logo-rim-blue 3.2s ease-in-out infinite alternate,
+    gnb-logo-rim-glow 2.2s ease-in-out infinite alternate;
 }
 .gnb-logo__rim::after {
-  background: radial-gradient(80% 60% at 8% 108%, rgba(255, 140, 70, 0.75), rgba(255, 140, 70, 0) 62%);
+  background: radial-gradient(105% 80% at 10% 106%, rgba(255, 140, 70, 0.8), rgba(255, 140, 70, 0) 66%);
   animation:
-    gnb-logo-rim-orange 7.2s ease-in-out -2.4s infinite alternate,
-    gnb-logo-rim-glow 4.1s ease-in-out -1.3s infinite alternate;
+    gnb-logo-rim-orange 4.2s ease-in-out -1.4s infinite alternate,
+    gnb-logo-rim-glow 2.7s ease-in-out -0.9s infinite alternate;
 }
 @keyframes gnb-logo-rim-blue {
-  0%   { rotate: -30deg; }
-  45%  { rotate: 8deg; }
-  100% { rotate: 26deg; }
+  0%   { rotate: -48deg; }
+  45%  { rotate: 10deg; }
+  100% { rotate: 44deg; }
 }
 @keyframes gnb-logo-rim-orange {
-  0%   { rotate: 28deg; }
-  55%  { rotate: -6deg; }
-  100% { rotate: -24deg; }
+  0%   { rotate: 46deg; }
+  55%  { rotate: -8deg; }
+  100% { rotate: -42deg; }
 }
 @keyframes gnb-logo-rim-glow {
   from { opacity: 1; }
