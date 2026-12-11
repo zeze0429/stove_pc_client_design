@@ -559,7 +559,10 @@ body { margin: 0; }
    가운데 = 이 그라데이션 색 · 테두리 쪽은 사이드바 색 20%까지 섞여 얇아짐 + 윗면 반사 · 안쪽 음영 · 테두리 흰 빛 · 아래 따뜻한 빛.
    그린 뒤(data-glass="ready")엔 CSS 그라데이션을 끔(캔버스가 같은 색을 그림). 글자 · 아이콘 · 빛 띠(::after)는 그 위 그대로 */
 .badge-menu-challenge { isolation: isolate; }
-.badge-menu-challenge[data-glass="ready"] { background: none; }
+/* 12-11 사용자 "사이드바 라운지 뱃지 유리질감 잠깐 숨길게" → 유리 canvas 숨기고 원래 CSS 그라데이션(플랫)으로 보임(임시).
+   원복 = 아래 숨김 줄 삭제 + 주석 처리한 background: none 줄 되살리기 */
+/* .badge-menu-challenge[data-glass="ready"] { background: none; } */
+.badge-menu-challenge__glass { display: none; }
 .badge-menu-challenge__glass {
   position: absolute;
   inset: 0;
