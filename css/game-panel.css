@@ -359,7 +359,7 @@
   pointer-events: none;
 }
 /* 12-11 사용자 "글라스 패널의 어두운 보더를 패널 안 버튼에도, 패널보다 약하게" — 링크 · 큰 버튼 · 설정 · 즐겨찾기 바깥 1px 링.
-   그리는 법 · 방향 = 위 .game-panel__rim과 같음(빛이 왼쪽 위). 값(2차): 왼쪽 끝 검정 15 · 오른쪽 끝 10 · 위 6 · 아래 8 (패널 25 · 15 · 6 · 10, 1차는 약 절반 10 · 8 · 4 · 6).
+   그리는 법 · 방향 = 위 .game-panel__rim과 같음(빛이 왼쪽 위). 값(3차): 왼쪽 끝 검정 20 · 오른쪽 끝 15 · 위 8 · 아래 10 (패널 25 · 15 · 6 · 10).
    ::before 사용(설정 메뉴 열림 링은 ::after). 원복 = 이 묶음 삭제 */
 .game-panel--glass .game-panel__actions .stds-button::before,
 .game-panel--glass .game-panel__favorite::before {
@@ -369,8 +369,8 @@
   padding: 1px;
   border-radius: inherit;
   background:
-    linear-gradient(90deg, var(--stds-glob-color-black-15) 0, transparent 5%, transparent 95%, var(--stds-glob-color-black-10) 100%),
-    linear-gradient(180deg, var(--stds-glob-color-black-6) 0, var(--stds-glob-color-black-8) 100%); /* 12-11 2차 사용자 "조금 더 진해도" → 토큰 한 단계씩 올림. 직전 = 왼쪽 10 · 오른쪽 8 · 위 4 · 아래 6 */
+    linear-gradient(90deg, var(--stds-glob-color-black-20) 0, transparent 5%, transparent 95%, var(--stds-glob-color-black-15) 100%),
+    linear-gradient(180deg, var(--stds-glob-color-black-8) 0, var(--stds-glob-color-black-10) 100%); /* 12-11 3차 사용자 "좀 더 진해도" → 한 단계 더. 2차 = 왼 15 · 오 10 · 위 6 · 아래 8, 1차 = 10 · 8 · 4 · 6 */
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
