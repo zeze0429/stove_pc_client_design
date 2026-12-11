@@ -95,6 +95,7 @@ var GamePanel = {
       });
     },
     glass: function () { return !!(this.p && this.p.glass); },
+    isFav: function () { return typeof gnbIsFavorite === 'function' && gnbIsFavorite(this.menuGameId); },
     glassMap: function () { return this.glassW ? gamePanelGlassMap(this.glassW, this.glassH) : ''; },
   },
   created: function () {
@@ -131,6 +132,15 @@ var GamePanel = {
       acts.addEventListener('pointerout', function (e) { var b = pick(e); if (b && !(e.relatedTarget && b.contains(e.relatedTarget))) self.buttonSpring(b, 'rest'); });
       acts.addEventListener('pointerdown', function (e) { var b = pick(e); if (b) self.buttonSpring(b, 'press'); });
       acts.addEventListener('pointerup', function (e) { var b = pick(e); if (b) self.buttonSpring(b, 'release'); });
+    }
+    // 12-11 별(즐겨찾기) 버튼도 같은 출렁임 — 글라스 패널만(설정 버튼과 같은 스타일)
+    var info = this.$refs.panel.querySelector('.game-panel__info');
+    if (info) {
+      var pickFav = function (e) { var b = self.glass && e.target.closest && e.target.closest('.game-panel__favorite'); return b && info.contains(b) ? b : null; };
+      info.addEventListener('pointerover', function (e) { var b = pickFav(e); if (b && !(e.relatedTarget && b.contains(e.relatedTarget))) self.buttonSpring(b, 'hover'); });
+      info.addEventListener('pointerout', function (e) { var b = pickFav(e); if (b && !(e.relatedTarget && b.contains(e.relatedTarget))) self.buttonSpring(b, 'rest'); });
+      info.addEventListener('pointerdown', function (e) { var b = pickFav(e); if (b) self.buttonSpring(b, 'press'); });
+      info.addEventListener('pointerup', function (e) { var b = pickFav(e); if (b) self.buttonSpring(b, 'release'); });
     }
     this._ro.observe(this.$refs.panel);
   },
@@ -218,7 +228,7 @@ var GamePanel = {
         var qx = Math.abs(px - o.x) - (o.hx - o.r), qy = Math.abs(py - o.y) - (o.hy - o.r);
         return Math.sqrt(Math.max(qx, 0) * Math.max(qx, 0) + Math.max(qy, 0) * Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - o.r;
       }
-      acts.querySelectorAll('.game-panel__glass-canvas').forEach(function (cv) {
+      (opt.root ? acts : panel).querySelectorAll('.game-panel__glass-canvas').forEach(function (cv) { // 12-11 패널 전체(별 버튼 포함). 직전 = 버튼 묶음 안만
         var host = cv.parentElement, hr = host.getBoundingClientRect(), w = hr.width, h = hr.height;
         if (!w || !h) return;
         var rad = Math.min(parseFloat(getComputedStyle(host).borderTopLeftRadius) || 0, w / 2, h / 2);
@@ -229,7 +239,7 @@ var GamePanel = {
         //   같은 자리 · 같은 세기(흰 빛 양 ÷ 0.5)를 마스크로 만들어 .game-panel__glass-light(뒤 배경을 밝히는 층)에 씌움 → 빛 색 = 배경 색.
         //   빛 층은 버튼 흰 바탕보다 먼저 그림(CSS: 버튼 바탕은 canvas로 옮김) → 흰 바탕이 아닌 패널 색을 밝힘. opt.whiteRim true = 직전(흰 빛) 비교용
         var lightEl = null, holder = !opt.root && self0.$refs && self0.$refs.btnLights;
-        if (holder && host.classList.contains('stds-button-tertiary')) {
+        if (holder && (host.classList.contains('stds-button-tertiary') || host.classList.contains('game-panel__favorite'))) { // 12-11 별 버튼도
           lightEl = host._rimLight;
           if (!lightEl || lightEl.parentNode !== holder) { lightEl = document.createElement('div'); lightEl.className = 'game-panel-btn-light'; holder.appendChild(lightEl); host._rimLight = lightEl; }
           var pr = holder.getBoundingClientRect();
@@ -367,6 +377,11 @@ var GamePanel = {
         }
       });
     },
+    toggleFav: function () {
+      if (typeof gnbIsFavorite !== 'function') return;
+      var id = this.menuGameId;
+      if (gnbIsFavorite(id)) gnbRemoveFavorite(id); else gnbAddFavorite(id);
+    },
     blurTheme: function (blur) { return this.glass ? null : typeof protoBlurTheme === 'function' ? protoBlurTheme(blur) : null; },
     // 12-03 설정 버튼 → 게임 메뉴 (사용자 "버튼을 셀렉티드 상태로, 4 간격 두고 위로"):
     //   폭 = 큰 버튼(설치 · PC방 무료 플레이) 폭 그대로(2차 사용자 "너비는 설치 버튼 사이즈로" — 직전 = 큰 버튼 왼쪽 끝 ~ 설정 버튼 오른쪽 끝), 오른쪽 끝 = 설정 버튼 오른쪽 끝(3차),
@@ -477,7 +492,9 @@ var GamePanel = {
       '<div class="game-panel__info">' +
         '<span class="game-panel__thumb"><img :src="p.thumb" alt="" /></span>' +
         '<div class="game-panel__title">' +
-          '<button v-if="p.type !== \'cart\'" class="game-panel__favorite" type="button" aria-label="즐겨찾기"><i class="ic-v2-community-star-fill"></i></button>' +
+          '<button v-if="p.type !== \'cart\'" class="game-panel__favorite" :class="{ \'is-on\': isFav }" type="button" :aria-pressed="isFav ? \'true\' : \'false\'" :aria-label="isFav ? \'즐겨찾기에서 제거\' : \'즐겨찾기\'" @click="toggleFav">' + // 12-11 사용자 "클릭하면 별이 오렌지로" — 사이드바 즐겨찾기 목록과 같은 데이터(gnbAddFavorite)
+            '<canvas v-if="glass" class="game-panel__glass-canvas" aria-hidden="true"></canvas>' + // 12-11 사용자 "별 버튼도 설정처럼" — 같은 유리(js paintActionGlass)
+            '<i class="ic-v2-community-star-fill"></i></button>' +
           '<strong class="game-panel__name stds-title6 fw-bold">{{ p.name }}</strong>' +
         '</div>' +
       '</div>' +

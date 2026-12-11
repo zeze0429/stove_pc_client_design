@@ -89,6 +89,8 @@
 }
 .game-panel__favorite i { font-size: 1.6rem; transform: translateY(-1px); } /* 12-01 시각 보정(사용자 "별이 내려와 보여") — 별 꼭짓점 원의 중심이 아이콘 칸 가운데보다 약 1px 아래(글리프 실측: 16px에서 9.0 vs 8) → 1px 올림 */
 :root[data-theme="light"] .game-panel:not([data-theme="dark"]) .game-panel__favorite { color: var(--stds-glob-color-black-20); }
+/* 12-11 사용자 "즐겨찾기 클릭하면 별 색이 오렌지로" — 즐겨찾기 된 게임 = brand-primary(orange500 #FC4420, 다크 · 라이트 같음). 별(i)에만 걸어 위 테마별 별 색 규칙과 안 겹침 */
+.game-panel__favorite.is-on i { color: var(--stds-sem-color-brand-primary); }
 .game-panel__name {
   flex: 1 1 0;
   min-width: 0;
@@ -369,7 +371,8 @@
 :root[data-theme="light"] .game-panel--page .game-panel__favorite { color: var(--stds-glob-color-black-20); } /* 별 (다크 = white-20) */
 /* 12-11 사용자 "설정 버튼이 레퍼런스 Clear 버튼처럼 맑게" — 라이트 스토어게임 패널의 링크 · 설정 바탕만 검정 6% → 흰 60%(레퍼런스 clear 틴트 = 밝은 바탕에서 흰 60%).
    호버 · 누름 = 라이트 글라스 패널 4차 값(흰 40 · 20, 아래 :not([data-theme="dark"]) 묶음과 같음). 즐겨찾기 별 바탕은 그대로. 원복 = 이 묶음 삭제 */
-:root[data-theme="light"] .game-panel.game-panel--glass.game-panel--page .game-panel__actions {
+:root[data-theme="light"] .game-panel.game-panel--glass.game-panel--page .game-panel__actions,
+:root[data-theme="light"] .game-panel.game-panel--glass.game-panel--page .game-panel__favorite { /* 12-11 별 버튼도 설정과 같은 바탕 */
   --stds-sem-color-neutral-variant-2: var(--stds-glob-color-white-60);
   --stds-sem-color-neutral-variant-2-hover: var(--stds-glob-color-white-40);
   --stds-sem-color-neutral-variant-2-pressed: var(--stds-glob-color-white-20);
@@ -407,6 +410,7 @@
 /* 12-10 글라스 패널 옆 버튼(링크 · 설정) 유리 질감 + 주변 색 반사 — js paintActionGlass가 레퍼런스 clear 유리 계산으로 canvas에 그림
    (사용자 "파란 버튼 옆 흰 투명 버튼들, 레퍼런스처럼 주변 컬러 반영 · 질감도"). 버튼 바탕(흰 투명)은 그대로, canvas는 그 위 · 아이콘 아래 */
 .game-panel--glass .game-panel__actions :is(.stds-button-tertiary, .game-panel__play) { position: relative; isolation: isolate; } /* 12-10 2차: 큰 버튼도 tinted 유리 */
+.game-panel--glass .game-panel__favorite { position: relative; isolation: isolate; transform-origin: 50% 50%; will-change: transform; } /* 12-11 사용자 "별 버튼도 설정처럼" — 같은 유리 · 출렁임. 바탕은 설정과 같은 neutral-variant-2(다크 흰 10%) */
 .game-panel__glass-canvas {
   position: absolute;
   inset: 0;
