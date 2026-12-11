@@ -406,6 +406,10 @@
 /* 12-03 설정 버튼 선택 상태(메뉴 열림, aria-expanded) — 눌림 색(is-pressed)에 흰 보더 1px 더함 (사용자 "메뉴 리스트 노출될 때 셀렉티드 상태 화이트 보더").
    안쪽 1px(inset)이라 버튼 크기 그대로 */
 .stds-button.game-panel__setting[aria-expanded="true"] { box-shadow: inset 0 0 0 2px var(--stds-glob-color-white); } /* 12-03 1px → 2px(사용자 "필터처럼 두껍게" — 필터 선택 보더 dashboard.css .library-tool-btn.is-selected와 같은 두께) */
+/* 12-11 사용자 "보더 좀 더 자연스럽게"(후보 B · C · D 중 C) — 글라스 패널만 흰 2px 대신 패널 테두리와 같은 결의 그라데이션 링 2px
+   (패널 4차 테두리 값: 135deg 흰 80 → 10(30%) → 10(70%) → 50). 링은 가상 요소(유리 canvas 위 · 아이콘 아래). 원복 = 이 두 줄 삭제 */
+.game-panel--glass .stds-button.game-panel__setting[aria-expanded="true"] { box-shadow: none; }
+.game-panel--glass .stds-button.game-panel__setting[aria-expanded="true"]::after { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 2px; background: linear-gradient(135deg, var(--stds-glob-color-white-80), var(--stds-glob-color-white-10) 30%, var(--stds-glob-color-white-10) 70%, var(--stds-glob-color-white-50)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
 
 /* 12-10 글라스 패널 옆 버튼(링크 · 설정) 유리 질감 + 주변 색 반사 — js paintActionGlass가 레퍼런스 clear 유리 계산으로 canvas에 그림
    (사용자 "파란 버튼 옆 흰 투명 버튼들, 레퍼런스처럼 주변 컬러 반영 · 질감도"). 버튼 바탕(흰 투명)은 그대로, canvas는 그 위 · 아이콘 아래 */
