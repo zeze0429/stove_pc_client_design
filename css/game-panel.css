@@ -369,7 +369,7 @@
   padding: 1px;
   border-radius: inherit;
   background:
-    linear-gradient(90deg, var(--stds-glob-color-black-20) 0, transparent 5%, transparent 95%, var(--stds-glob-color-black-15) 100%),
+    linear-gradient(90deg, var(--stds-glob-color-black-20) 0, transparent 40%, transparent 60%, var(--stds-glob-color-black-15) 100%), /* 12-11 4차 사용자 "진하게 들어가는 범위를 더 넓혀야, 라이트에서 티가 안 나" → 좌우 진한 구간 양끝 5% → 40%(원형 버튼은 5%면 맨 끝 한 점뿐) */
     linear-gradient(180deg, var(--stds-glob-color-black-8) 0, var(--stds-glob-color-black-10) 100%); /* 12-11 3차 사용자 "좀 더 진해도" → 한 단계 더. 2차 = 왼 15 · 오 10 · 위 6 · 아래 8, 1차 = 10 · 8 · 4 · 6 */
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
