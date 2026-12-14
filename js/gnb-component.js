@@ -434,185 +434,8 @@ var GnbComponent = {
       };
       L.raf = requestAnimationFrame(step);
     },
-    // ── S 로고 유리 질감 (12-10) — 레퍼런스 liquid-glass(bilalgursen, MIT) engine.ts FRAGMENT 셰이더의 Clear 유리 계산을 그대로 옮김.
-    // 로고 뒤가 단색(사이드바)이라 굴절 · 주변 반사는 결과가 바탕색 그대로 → 빼고, 그 위 빛 계산만 한 번 그림(테마 바뀌면 다시).
-    // 값(쉐이더 · glass-layer.tsx 기본값, 누르지 않은 상태): 높이 120 = 설계 단위, bevel 120×0.42, 틴트 0.6(밝은 바탕 흰 · 어두운 바탕 검정),
-    //   윗면 반사 0.3 · 0.02, 안쪽 음영 0.1, 테두리 빛 0.55 · 폭 1, 프레넬 0.02, 아래 따뜻한 빛(caustic) 0.08, 그림자 0.12×0.55 · 퍼짐 34×0.6 · 아래로 22×0.5
-    // opt(비교용, 선택): { canvas, host, tint, tintColor(0 검정 · 1 흰), innerScale(안쪽 음영 배수), lift(true = 음영 대신 그만큼 밝게), shadowScale(그림자 배수), shadowTop(가장 진한 곳 알파, 0 = 끔), spot(왼쪽 위 하이라이트 세기, 0 = 끔) } — 없으면 기본(레퍼런스 값)
-    paintLogoGlass: function (opt) {
-      opt = opt && !Array.isArray(opt) ? opt : {};
-      var cv = opt.canvas || this.$refs.logoGlass, host = opt.host || this.$refs.logoEl;
-      if (!cv || !host || !cv.getContext) return;
-      var size = host.offsetWidth || 32, pad = 16, dpr = Math.max(1, Math.round((window.devicePixelRatio || 1) * 100) / 100);
-      var W = Math.round((size + pad * 2) * dpr);
-      cv.width = cv.height = W;
-      var ctx = cv.getContext('2d'), img = ctx.createImageData(W, W), D = img.data;
-      var bgEl = host.parentElement, bg = 'rgb(0,0,0)';
-      while (bgEl) { var c = getComputedStyle(bgEl).backgroundColor; if (c && !/rgba\(\s*0,\s*0,\s*0,\s*0\s*\)|transparent/.test(c)) { bg = c; break; } bgEl = bgEl.parentElement; }
-      var S = (bg.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(function (v) { return v / 255; });
-      // 12-10 사용자 "흰색 5%" — 다크(어두운 바탕)도 흰색을 5% 섞어 사이드바보다 살짝 밝은 유리로. 라이트는 레퍼런스 값(흰 60%) 그대로.
-      // 직전 = 레퍼런스 값: 어두운 바탕엔 검정 60%(가운데 #0B0B0B). 비교한 값: 검정 30%(#131314) · 흰 8%(#2D2D2E)
-      // 12-10 사용자 "1번" — 다크는 어두운 유리라 음영이 묻혀 심플해 보여서 안쪽 음영 0.1 → 2.5배(0.25). 라이트는 레퍼런스 0.1 그대로. 비교한 다른 안 = 음영 대신 밝은 띠(opt.lift)
-      var lum = 0.2126 * S[0] + 0.7152 * S[1] + 0.0722 * S[2], dark = lum <= 0.5;
-      // 12-10 검정 30% 테스트(가운데 #131313) → 사용자 "아니다 기존을 돌려줘"로 흰 12% 복원
-      var C = opt.tintColor != null ? opt.tintColor : 1;
-      var DH = 120, unit = size / DH, uUnit = unit * dpr, devPx = 1 / uUnit, R = DH / 2, bevel = DH * 0.42;
-      // 12-10 사용자 "외곽은 그대로 두고 화이트를 좀 더 올려서 진회색처럼" → 다크 흰 5% → 12%(가운데 #262627 → 진회색). 안쪽 음영 2.5배는 그대로
-      var TINT = opt.tint != null ? opt.tint : dark ? 0.12 : 0.6, TOPR = 0.3, TOPB = 0.02, INNER = 0.1 * (opt.innerScale || (dark ? 2.5 : 1)), RIM = 0.55, FRES = 0.02, CAUS = 0.08;
-      // 12-10 라이트 그림자 1.6배 시험 → 사용자 "이 전이 낫다"로 복원(레퍼런스 값 0.066, 두 테마 같음). opt.shadowScale은 비교용으로 남김
-      var SH = 0.12 * 0.55 * (opt.shadowScale || 1), SOFT = 34 * 0.6, OFF = 22 * 0.5, BOUNCE = 0.6;
-      function sst(a, b, x) { var t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
-      function dim(k) { return Math.pow(Math.min(1, Math.max(0, k)), 1 / 2.2); }
-      function shape(x, y) { return Math.sqrt(x * x + y * y) - R; }
-      function height(x, y) { var t = Math.pow(Math.min(1, Math.max(0, -shape(x, y) / bevel)), 1 / 1.4); return Math.sqrt(1 - (1 - t) * (1 - t)); }
-      var sMax = Math.max(S[0], S[1], S[2]), bw = sst(0.08, 0.5, sMax);
-      var bounce = S.map(function (v) { return 1 + (v / Math.max(sMax, 1e-3) - 1) * bw; });
-      var rimW = Math.max(devPx * 1.1, 1), aa = devPx, e = 1.25, k = 0;
-      // 12-10 사용자 "그림자 세기는 원래값으로 하고 진한 곳 컬러를 8%로" — 라이트만: 퍼짐 · 옅은 끝은 레퍼런스 그대로, 가장 진한 곳만 검정 8%가 되게
-      //   진한 정도에 비례해 더 올림(oa × (1 + (8%/원래 최고 − 1) × (oa/원래 최고)²)) → 끝자락은 거의 그대로. 원래 최고 ≈ 5%. 다크는 그대로
-      var shPeak = 0, SH_TOP = opt.shadowTop != null ? opt.shadowTop : 0; // 12-10 사용자 "라이트모드 그림자 원래대로" → 기본 끔(레퍼런스 그림자 그대로). 직전 = 라이트 0.08. 비교용 opt.shadowTop은 남김
-      for (var py = R; py < R + 80; py += 0.5) {
-        var pn = 1 - sst(-6, SOFT, shape(0, py - OFF)), pf = 1 - sst(-10, SOFT * 1.5, shape(0, py - OFF * 1.6));
-        var psh = Math.min(0.85, Math.max(0, (pn + pf) * SH * (sst(-0.1, 0.9, py / R) * 0.92 + 0.08) * sst(-4, 14, shape(0, py))));
-        shPeak = Math.max(shPeak, 1 - dim(1 - psh));
-      }
-      for (var j = 0; j < W; j++) {
-        for (var i = 0; i < W; i++, k += 4) {
-          var lx = (i + 0.5 - W / 2) / uUnit, ly = (j + 0.5 - W / 2) / uUnit;
-          var dist = shape(lx, ly), ny = ly / R, nx = lx / R;
-          // 바깥: 그림자(아래로 두 겹)
-          var vFade = sst(-0.1, 0.9, ny) * 0.92 + 0.08, outside = sst(-4, 14, dist);
-          var near = 1 - sst(-6, SOFT, shape(lx, ly - OFF)), far = 1 - sst(-10, SOFT * 1.5, shape(lx, ly - OFF * 1.6));
-          var border = Math.min(i, j, W - i, W - j);
-          var sh = Math.min(0.85, Math.max(0, (near + far) * SH * vFade * outside)) * sst(0, 14, border);
-          var oa = 1 - dim(1 - sh);
-          if (SH_TOP > 0 && shPeak > 0) oa = Math.min(1, oa * (1 + (SH_TOP / shPeak - 1) * Math.pow(Math.min(1, oa / shPeak), 2)));
-          var mask = 1 - sst(-aa, aa, dist);
-          if (mask <= 0) { D[k] = D[k + 1] = D[k + 2] = 0; D[k + 3] = Math.round(oa * 255); continue; }
-          var h = height(lx, ly), depth = Math.min(1, Math.max(0, 1 - h));
-          var gx = (height(lx + e, ly) - h) / e, gy = (height(lx, ly + e) - h) / e;
-          var n0 = -gx * 42, n1 = -gy * 42, nz = 1 / Math.sqrt(n0 * n0 + n1 * n1 + 1);
-          var len = Math.sqrt(lx * lx + ly * ly) || 1, dx = lx / len, dy = ly / len;
-          var up = Math.max(0, -dy), right = Math.max(0, dx), left = Math.max(0, -dx), down = Math.max(0, dy);
-          // 윗면 반사(살짝 어둡게) → 틴트
-          var top = (1 - sst(-0.05, 0.75, ny)) * (1 - nx * 0.12) * TOPR * 0.6 + TOPB;
-          var g = [S[0] * dim(1 - top), S[1] * dim(1 - top), S[2] * dim(1 - 0.72 * top)];
-          g = g.map(function (v) { return v + (C - v) * TINT; });
-          // 안쪽 음영: 테두리 바로 안 띠 · 왼쪽 깊은 띠 · 고리
-          var f = dim(1 - sst(bevel * -0.19, bevel * -0.024, dist) * (up + left * 0.6 + right * 0.3 + down * 0.15) * INNER * 2.2);
-          f *= dim(1 - sst(bevel * -0.73, bevel * -0.13, dist) * left * INNER * 2);
-          var hx = (dist + bevel * 0.45) / (bevel * 0.26);
-          f *= dim(1 - Math.exp(-hx * hx) * (right * 0.9 + up * 0.5 + left * 0.4 + down * 0.3) * INNER * 1.5);
-          // 테두리 빛 + 프레넬(오른쪽 제일 밝고 왼쪽 · 아래 약하게, 왼쪽은 주변 반사색 0.6)
-          var fres = Math.pow(Math.min(1, Math.max(0, 1 - nz)), 6);
-          var rimLine = 1 - sst(0, rimW * 1.6, Math.abs(dist + rimW * 1.8));
-          var fall = Math.exp(-(ly / 30) * (ly / 30));
-          var studio = right * right * fall * 0.9 + down * down * 0.2 + left * left * 0.55;
-          var add = rimLine * studio * RIM + fres * right * FRES;
-          var caus = sst(0.72, 0.98, depth) * down * CAUS, cw = [1, 0.92, 0.86];
-          // 12-10 사용자 "상단에 빛 하이라이트" — 왼쪽 위 타원 흰 반사(레퍼런스엔 없음, 추가). 중심 (−0.36R, −0.6R) · 반지름 0.24R × 0.12R · 테두리 곡선 따라 −28° 기울임,
-          //   가장자리 없이 부드럽게(가우시안). 세기 다크 0.25(12-10 "다크에서 세기 좀 낮아도" 0.65 → 0.4 → "투명도 자체를 좀 낮춰" 0.25) · 라이트 0.7, 뒤 색을 흰쪽으로 끌어올림(screen)
-          var hu = lx + R * 0.36, hv = ly + R * 0.6, hc = Math.cos(-0.49), hs = Math.sin(-0.49);
-          var hx2 = (hu * hc + hv * hs) / (R * 0.24), hy2 = (-hu * hs + hv * hc) / (R * 0.12);
-          var spot = (opt.spot != null ? opt.spot : dark ? 0.25 : 0.7) * Math.exp(-(hx2 * hx2 + hy2 * hy2) * 1.6);
-          for (var q = 0; q < 3; q++) {
-            var rc = 1 + (bounce[q] - 1) * down * 0.6;
-            rc = rc + (bounce[q] * BOUNCE - rc) * left * 0.85;
-            var v = (opt.lift ? g[q] + (1 - g[q]) * (1 - f) : g[q] * f) + rc * add + cw[q] * caus;
-            v = v + (1 - Math.min(1, v)) * spot;
-            v = Math.min(1, Math.max(0, v));
-            D[k + q] = Math.round(v * mask * 255 / Math.max(mask + oa * (1 - mask), 1e-4));
-          }
-          D[k + 3] = Math.round((mask + oa * (1 - mask)) * 255);
-        }
-      }
-      ctx.putImageData(img, 0, 0);
-      if (!opt.canvas) host.classList.add('is-glass-ready');
-    },
+    // 12-14 S 로고 · 라운지 뱃지 유리 canvas 계산(paintLogoGlass · paintBadgeGlass, 레퍼런스 liquid-glass 셰이더 값)을 뺌 → Figma 레이어를 CSS로(css/gnb.css .gnb-logo__glass · .badge-menu-challenge__glass). 이전 코드는 git 이력
     // 포인터 아래 흰 빛(레퍼런스 LIGHT: 다크 0.16 · 라이트 0.3, 지름 36) — 위치만 CSS 변수로
-    // ── 라운지 뱃지 유리 두께 (12-10) — 사용자 "뱃지 플랫 → 유리질감 두께, 레퍼런스 Button(Next) 소스 구현으로".
-    // 레퍼런스 engine.ts FRAGMENT의 tinted 유리(자기 배경색으로 칠한 유리) 계산 그대로: 가운데 = 뱃지 그라데이션 색, 테두리 쪽으로 바탕(사이드바)색 20%까지 섞여 얇아짐
-    // (edge = 1 − smoothstep(0, bevel×0.35, −dist), edgeClear 0.2) → 윗면 반사(살짝 어둡게) · 안쪽 음영 · 테두리 흰 빛(오른쪽 최대, 왼쪽은 0.6) · 아래 따뜻한 빛.
-    // 값은 로고와 같은 기본값(높이 = 설계 120, bevel 50.4, 윗면 .3 · .02, 안쪽 음영 .1, 림 .55, 프레넬 .02, caustic .08). 알약 모양(반지름 = 높이 절반).
-    // 그림자는 뱃지가 넘김 · 빛 띠 때문에 overflow hidden이라 생략. 그라데이션은 처음 한 번 CSS에서 읽어 둠(그린 뒤엔 CSS 배경을 끔)
-    // opt(비교용, 선택): { root, sharp } — sharp = 작은 크기(20)용 선명 버전: 테두리 선 1 기기픽셀 · 세기 ↑, 가장자리 섞임 띠 좁게
-    paintBadgeGlass: function (opt) {
-      opt = opt && !Array.isArray(opt) && opt.root ? opt : {};
-      var root = opt.root || this.$el;
-      if (!root || !root.querySelectorAll) return;
-      var dpr = Math.max(1, Math.round((window.devicePixelRatio || 1) * 100) / 100);
-      function sst(a, b, x) { var t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
-      function dim(k) { return Math.pow(Math.min(1, Math.max(0, k)), 1 / 2.2); }
-      function rgbOf(str) { return (str.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(function (v) { return v / 255; }); }
-      root.querySelectorAll('.badge-menu-challenge').forEach(function (el) {
-        var cv = el.querySelector('.badge-menu-challenge__glass');
-        var w = el.offsetWidth, h = el.offsetHeight;
-        if (!cv || !w || !h) return;
-        if (!el._glassGrad) {
-          var bgi = getComputedStyle(el).backgroundImage || '';
-          var mm = bgi.match(/linear-gradient\(\s*([-\d.]+)deg\s*,(.*)\)\s*$/);
-          if (!mm) return;
-          var stops = [], re = /rgba?\(([^)]+)\)\s+([-\d.]+)%/g, sm;
-          while ((sm = re.exec(mm[2]))) stops.push({ c: sm[1].split(',').slice(0, 3).map(function (v) { return parseFloat(v) / 255; }), p: parseFloat(sm[2]) / 100 });
-          if (!stops.length) return;
-          el._glassGrad = { a: parseFloat(mm[1]) * Math.PI / 180, stops: stops };
-        }
-        var G = el._glassGrad, sa = Math.sin(G.a), ca = Math.cos(G.a), glen = Math.abs(w * sa) + Math.abs(h * ca);
-        function colorAt(x, y) { // CSS linear-gradient 위치(x, y: 뱃지 안 CSS px)
-          var t = ((x - w / 2) * sa - (y - h / 2) * ca) / glen + 0.5, st = G.stops;
-          if (t <= st[0].p) return st[0].c;
-          for (var k = 1; k < st.length; k++) if (t <= st[k].p) { var u = (t - st[k - 1].p) / (st[k].p - st[k - 1].p); return [0, 1, 2].map(function (q) { return st[k - 1].c[q] + (st[k].c[q] - st[k - 1].c[q]) * u; }); }
-          return st[st.length - 1].c;
-        }
-        var bgEl = el.parentElement, bg = 'rgb(0,0,0)';
-        while (bgEl) { var c = getComputedStyle(bgEl).backgroundColor; if (c && !/rgba\(\s*0,\s*0,\s*0,\s*0\s*\)|transparent/.test(c)) { bg = c; break; } bgEl = bgEl.parentElement; }
-        var S = rgbOf(bg);
-        var W = Math.round(w * dpr), H = Math.round(h * dpr);
-        cv.width = W; cv.height = H;
-        var ctx = cv.getContext('2d'), img = ctx.createImageData(W, H), D = img.data;
-        var DH = 120, unit = h / DH, uUnit = unit * dpr, devPx = 1 / uUnit, HY = DH / 2, HX = w / 2 / unit, R = HY, bevel = DH * 0.42;
-        var SHARP = !!opt.sharp; // 12-10 선명 버전 배포 → 사용자 "날카롭네, 이 전을 해줘"로 레퍼런스 값 기본 복원. 선명 버전은 opt.sharp true로 비교용
-        var TOPR = 0.3, TOPB = 0.02, INNER = 0.1, RIM = SHARP ? 0.85 : 0.55, FRES = 0.02, CAUS = 0.08, EDGE_CLEAR = SHARP ? 0.1 : 0.2, EDGE_BAND = SHARP ? 0.18 : 0.35;
-        function shape(x, y) { var qx = Math.abs(x) - (HX - R), qy = Math.abs(y) - (HY - R); return Math.sqrt(Math.max(qx, 0) * Math.max(qx, 0) + Math.max(qy, 0) * Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - R; }
-        function height(x, y) { var t = Math.pow(Math.min(1, Math.max(0, -shape(x, y) / bevel)), 1 / 1.4); return Math.sqrt(1 - (1 - t) * (1 - t)); }
-        var rimW = SHARP ? devPx : Math.max(devPx * 1.1, 1), aa = devPx, e = 1.25, k = 0;
-        for (var j = 0; j < H; j++) {
-          for (var i = 0; i < W; i++, k += 4) {
-            var lx = (i + 0.5 - W / 2) / uUnit, ly = (j + 0.5 - H / 2) / uUnit;
-            var dist = shape(lx, ly), mask = 1 - sst(-aa, aa, dist);
-            if (mask <= 0) { D[k + 3] = 0; continue; }
-            var ny = ly / HY, nx = lx / HX;
-            var hh = height(lx, ly), depth = Math.min(1, Math.max(0, 1 - hh));
-            var gx = (height(lx + e, ly) - hh) / e, gy = (height(lx, ly + e) - hh) / e;
-            var n0 = -gx * 42, n1 = -gy * 42, nz = 1 / Math.sqrt(n0 * n0 + n1 * n1 + 1);
-            var dx = shape(lx + e, ly) - dist, dy = shape(lx, ly + e) - dist, dl = Math.sqrt(dx * dx + dy * dy) || 1; dx /= dl; dy /= dl;
-            var up = Math.max(0, -dy), right = Math.max(0, dx), left = Math.max(0, -dx), down = Math.max(0, dy);
-            var edge = 1 - sst(0, bevel * EDGE_BAND, -dist);
-            var base = colorAt((i + 0.5) / dpr, (j + 0.5) / dpr), mixK = 1 - edge * EDGE_CLEAR;
-            var top = (1 - sst(-0.05, 0.75, ny)) * (1 - nx * 0.12) * TOPR * 0.6 + TOPB;
-            var td = [dim(1 - top), dim(1 - top), dim(1 - 0.72 * top)];
-            var f = dim(1 - sst(bevel * -0.19, bevel * -0.024, dist) * (up + left * 0.6 + right * 0.3 + down * 0.15) * INNER * 2.2);
-            f *= dim(1 - sst(bevel * -0.73, bevel * -0.13, dist) * left * INNER * 2);
-            var hx = (dist + bevel * 0.45) / (bevel * 0.26);
-            f *= dim(1 - Math.exp(-hx * hx) * (right * 0.9 + up * 0.5 + left * 0.4 + down * 0.3) * INNER * 1.5);
-            var fres = Math.pow(Math.min(1, Math.max(0, 1 - nz)), 6);
-            var rimLine = SHARP ? 1 - sst(0, rimW * 0.9, Math.abs(dist + rimW * 1.1)) : 1 - sst(0, rimW * 1.6, Math.abs(dist + rimW * 1.8));
-            var fall = Math.exp(-(ly / 30) * (ly / 30));
-            var studio = right * right * fall * 0.9 + down * down * 0.2 + left * left * 0.55;
-            var rc = 1 + (0.6 - 1) * left * 0.85; // tinted = 주변 반사색 없음 → 흰 빛, 뒤쪽(왼쪽)만 0.6
-            var add = rc * (rimLine * studio * RIM + fres * right * FRES);
-            var caus = sst(0.72, 0.98, depth) * down * CAUS, cw = [1, 0.92, 0.86];
-            for (var q = 0; q < 3; q++) {
-              var v = (S[q] + (base[q] - S[q]) * mixK) * td[q] * f + add + cw[q] * caus;
-              D[k + q] = Math.round(Math.min(1, Math.max(0, v)) * 255);
-            }
-            D[k + 3] = Math.round(mask * 255);
-          }
-        }
-        ctx.putImageData(img, 0, 0);
-        el.setAttribute('data-glass', 'ready'); // Vue가 class를 다시 쓰므로(롤링 상태) 속성으로 표시
-      });
-    },
     logoLight: function (e) {
       var el = this.$refs.logoEl;
       if (!el || !e || !this.proto.animatedLogo) return;
@@ -1211,11 +1034,6 @@ var GnbComponent = {
   },
   mounted: function () {
     var scrollEl = this.$refs.scrollEl;
-    this.paintLogoGlass();
-    this.$nextTick(this.paintBadgeGlass);
-    var selfG = this;
-    this._logoThemeObs = new MutationObserver(function () { selfG.paintLogoGlass(); selfG.paintBadgeGlass(); });
-    this._logoThemeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     this.startLoungeBadgeRoll();
     if (scrollEl) scrollEl.addEventListener('scroll', this.handleGnbScroll);
     document.addEventListener('mousemove', this.handleDocumentMouseMove);
@@ -1253,10 +1071,8 @@ var GnbComponent = {
         var el = self.$refs.logoEl;
         if (self._logo) { cancelAnimationFrame(self._logo.raf); self._logo = null; }
         if (el) { el.style.transform = ''; el.classList.remove('is-lit'); }
-        if (s.animatedLogo) self.paintLogoGlass();
       });
       self.$nextTick(function () {
-        self.paintBadgeGlass(); // 메뉴 강조 바뀌면 뱃지가 새로 그려질 수 있음
         self.moveActiveIndicator('instant');
         self.updateThumb();
       });
@@ -1271,7 +1087,6 @@ var GnbComponent = {
   },
   unmounted: function () {
     clearInterval(this._loungeBadgeTimer);
-    if (this._logoThemeObs) this._logoThemeObs.disconnect();
     document.removeEventListener('mouseup', this._onPressRelease);
     (this._dlTimers || []).forEach(function (id) { clearTimeout(id); });
     if (this._dlSim) this._dlSim.unsubscribe(this._onDlTick);
@@ -1299,8 +1114,10 @@ var GnbComponent = {
           ' @pointerenter="logoSpring(\'hover\', $event)" @pointerleave="logoSpring(\'rest\', $event)" @pointerdown="logoSpring(\'press\', $event)" @pointerup="logoSpring(\'release\', $event)" @pointermove="logoLight($event)" data-name="img/logo/stove">' +
           // 12-10 GNB 설정 '애니메이션 로고' 끄면 원래 플랫 로고(이미지 2장, 다크/라이트) — 3d6d938 직전 마크업 그대로
           '<template v-if="!proto.animatedLogo"><img class="logo-dark" src="assets/logo/stove_dark.png" alt="STOVE" /><img class="logo-light" src="assets/logo/stove_light.png" alt="STOVE" /></template><template v-else>' +
-          '<canvas ref="logoGlass" class="gnb-logo__glass" aria-hidden="true"></canvas>' +
+          // 12-14 유리 = Figma img/logo/stove_glass 레이어를 CSS로(바탕 · 그림자 · 음영 · 하이라이트 = __glass, 테두리 흰 선 = __rimline). 직전 = canvas(paintLogoGlass)
+          '<span class="gnb-logo__glass" aria-hidden="true"></span>' +
           '<span class="gnb-logo__rim" aria-hidden="true"></span>' +
+          '<span class="gnb-logo__rimline" aria-hidden="true"></span>' +
           '<span class="gnb-logo__light" aria-hidden="true"></span>' +
           // 12-14 사용자 "프로토타입도 아이콘으로" → S = 디자인시스템 아이콘 ic-v2-stove-s-fill(18px 가운데). 직전 = Library img/logo/stove에서 뺀 S 패스 인라인 SVG(36, 같은 모양)
           '<i class="gnb-logo__s ic-v2-stove-s-fill" aria-hidden="true"></i></template>' +
@@ -1325,7 +1142,7 @@ var GnbComponent = {
               // 롤링 없이 챌린지 하나로 되돌리려면 GNB_LOUNGE_BADGES에서 quiz 항목만 지우면 됨(1개면 안 돎)
               '<span v-if="item.id === \'lounge\' && proto.menuBadge" class="badge-menu-roll" data-name="img_badge_lounge">' +
                 '<span v-for="(b, bi) in loungeBadges" :key="b.key" class="badge-menu-challenge" :class="[\'badge-menu-challenge--\' + b.key, loungeBadgeState(bi)]" :aria-hidden="bi !== loungeBadgeIdx">' +
-                  '<canvas class="badge-menu-challenge__glass" aria-hidden="true"></canvas>' +
+                  '<span class="badge-menu-challenge__glass" aria-hidden="true"><span class="badge-menu-challenge__rim"></span></span>' + // 12-14 Figma img_badge_lounge_glass 레이어를 CSS로. 직전 = canvas(paintBadgeGlass)
                   '<span class="badge-menu-challenge__label">{{ b.label }}</span>' +
                   '<svg v-if="b.icon === \'flash\'" class="badge-menu-challenge__icon" viewBox="-5 -2 24 24" aria-hidden="true"><path fill="currentColor" d="M8.88235 1.00009C8.88235 0.552201 8.58455 0.15894 8.15343 0.0375285C7.72232 -0.0838831 7.26305 0.0961692 7.02932 0.47823L0.146967 11.7282C-0.0418469 12.0369 -0.0492193 12.4234 0.127688 12.739C0.304596 13.0546 0.638189 13.2501 1 13.2501H5.35294V19.0001C5.35294 19.4391 5.63926 19.8268 6.05886 19.9559C6.47845 20.085 6.93318 19.9253 7.17997 19.5622L14.827 8.31225C15.0353 8.00591 15.0571 7.60956 14.8838 7.2822C14.7105 6.95483 14.3704 6.75009 14 6.75009H8.88235V1.00009Z"/></svg>' +
                   '<svg v-else class="badge-menu-challenge__icon" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M1 6C1 3.23858 3.23858 1 6 1C8.76142 1 11 3.23858 11 6C11 8.76142 8.76142 11 6 11C3.23858 11 1 8.76142 1 6ZM6.5 3C6.5 2.72386 6.27614 2.5 6 2.5C5.72386 2.5 5.5 2.72386 5.5 3V6C5.5 6.17563 5.59215 6.33838 5.74275 6.42875L7.61775 7.55375C7.85454 7.69582 8.16167 7.61904 8.30375 7.38225C8.44582 7.14546 8.36904 6.83833 8.13225 6.69625L6.5 5.7169V3Z"/></svg>' +

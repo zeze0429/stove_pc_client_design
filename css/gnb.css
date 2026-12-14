@@ -57,7 +57,7 @@ body { margin: 0; }
   padding: 0;
   border: none;
   border-radius: var(--stds-glob-border-radius-full);
-  overflow: hidden;
+  overflow: visible; /* 12-14 유리 = CSS 레이어(.gnb-logo__glass 그림자가 밖으로 나옴). 직전 = hidden(canvas 그리기 전 대체 바탕용, 그린 뒤 .is-glass-ready에서 visible) */
   flex: 0 0 auto;
   cursor: pointer;
 }
@@ -74,9 +74,10 @@ body { margin: 0; }
      윗면 반사 · 틴트 0.6 · 안쪽 음영 띠 · 테두리 빛(오른쪽 제일 밝음) · 아래 따뜻한 빛 · 아래 그림자). 사용자 "링크 코드값 참고해서" 다시.
      아래 바탕 · 테두리 · 그림자는 그리기 전(또는 canvas 안 될 때) 대체 = 레퍼런스 glass-button fallback(clear):
      라이트 bg-white/60 · border-black/10 · shadow-sm, 다크 bg-white/10 · border-white/15.
-     직전(캡처 픽셀 실측 CSS): inset 띠 · conic 1px 링 · 그림자 0 .5rem 1.2rem — 사용자 "스타일이 많이 다른데"로 교체 */
-  background: var(--stds-glob-color-white-10);
-  box-shadow: inset 0 0 0 1px var(--stds-glob-color-white-15);
+     직전(캡처 픽셀 실측 CSS): inset 띠 · conic 1px 링 · 그림자 0 .5rem 1.2rem — 사용자 "스타일이 많이 다른데"로 교체
+     12-14 사용자 "Figma로 할 수 있는 것만으로 브라우저 구현, 효과는 두고" → canvas 계산(paintLogoGlass) 대신 Figma img/logo/stove_glass(5278:3361) 레이어를 CSS로:
+     .gnb-logo__glass(바탕 · 그림자 · 안쪽 음영 · 라이트 안쪽 고리 · 하이라이트) + .gnb-logo__rimline(테두리 흰 선, 빛 더하기). 색 빛 · 흐르는 빛 · 포인터 빛 · 스프링(효과)은 그대로 */
+  background: transparent;
   transform-origin: 50% 50%;
   will-change: transform;
   touch-action: none;
@@ -84,8 +85,6 @@ body { margin: 0; }
 :root[data-theme="light"] .gnb-logo {
   color: var(--stds-sem-color-on-surface-elevation-2); /* 12-10 사용자 "S로고 컬러 진회색으로 변경 한번 해볼게" → on-surface-elevation-2(라이트 gray800 #333333). 직전 = glob black #000 */
   /* 직전 주석: 12-10 사용자 "로고색 블랙으로" — 순수 검정 시멘틱이 없어(on-surface-elevation-1 = gray880 #1F1F1F, 검정은 pressed 상태 토큰뿐) 글로벌 black #000. 직전 = brand-primary #FC4420 */
-  background: rgba(255, 255, 255, 0.6);
-  box-shadow: inset 0 0 0 1px var(--stds-glob-color-black-10), 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 /* 12-10 사용자 "화이트 라인 따라서 빛이 흘렀으면" — 흰 테두리 선 위로 빛이 원을 따라 흐름(::after, 고리 마스크 + conic 빛을 회전).
    12-10 "직선으로 흐르는 게 아니라 빛처럼 자연스럽게, 지금 너무 어색 · 두께도 두꺼워" →
@@ -93,7 +92,7 @@ body { margin: 0; }
      · 빛 모양: 앞 끝이 뚝 끊기던 꼬리(최고 95%) → 앞뒤 모두 서서히 밝아졌다 사라지는 빛(최고 75%)
      · 움직임: 4s 일정한 속도 → 7s 한 바퀴, 구간마다 빨라졌다 느려짐 + 밝기도 따로(3.3s) 숨쉬듯
    직전 = conic 250° 0 → 320° .35 → 352° .95 → 360° 0, 마스크 0.6~2.6px, rotate 4s linear */
-.gnb-logo.is-glass-ready::after {
+.gnb-logo:not(.gnb-logo--flat)::after { /* 12-14 직전 선택자 = .gnb-logo.is-glass-ready(canvas 그린 뒤) */
   content: "";
   position: absolute;
   inset: 0;
@@ -122,7 +121,7 @@ body { margin: 0; }
   to   { opacity: 0.45; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .gnb-logo.is-glass-ready::after { animation: none; display: none; }
+  .gnb-logo:not(.gnb-logo--flat)::after { animation: none; display: none; }
 }
 /* 12-10 GNB 설정 '애니메이션 로고' 끔 = 원래 플랫 로고(3d6d938 직전 그대로): 32 · 이미지 2장(다크 흰 원 + 검정 S / 라이트 주황 원 + 흰 S), 유리 · 빛 · 그림자 없음 */
 .gnb-logo.gnb-logo--flat,
@@ -139,20 +138,76 @@ body { margin: 0; }
 .gnb-logo--flat img.logo-light { display: none; }
 :root[data-theme="light"] .gnb-logo--flat img.logo-dark { display: none; }
 :root[data-theme="light"] .gnb-logo--flat img.logo-light { display: block; }
-/* 유리를 그린 뒤엔 대체 바탕 · 테두리를 끄고(레퍼런스 data-glass-ready와 같음), canvas 그림자가 로고 밖으로 나오게 overflow를 풂 */
-.gnb-logo.is-glass-ready,
-:root[data-theme="light"] .gnb-logo.is-glass-ready {
-  overflow: visible;
-  background: transparent;
-  box-shadow: none;
-}
+/* 12-14 유리 = Figma img/logo/stove_glass 레이어 그대로(CSS로 옮김). 직전 = canvas(paintLogoGlass, inset −1.6rem 그림자 자리 포함) + 그린 뒤 .is-glass-ready
+   glass: 다크 = background/variant-2 + 흰 12% / 라이트 = background/variant-2 + 흰 60% + 위→아래 검정 3.9 → 3.7(50%) → 0.4%(87%)
+   그림자: 다크 0 4 8 · 0 6 12 black-6 / 라이트 0 7 10 −5 · 0 4 12 −6 black-6
+   안쪽 음영: 다크 1 1.5 3 black-25 · 5 0 10 black-30 · 0 0 14 2 black-25 / 라이트 1 2 3.5 검정 7% · 6 0 12 black-10 */
 .gnb-logo__glass {
   position: absolute;
-  inset: -1.6rem; /* js pad 16 — 그림자 자리 */
+  inset: 0;
   z-index: -1;
-  width: calc(100% + 3.2rem);
-  height: calc(100% + 3.2rem);
+  border-radius: inherit;
   pointer-events: none;
+  background: linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.12)), var(--stds-sem-color-background-variant-2);
+  box-shadow:
+    0 0.4rem 0.8rem var(--stds-glob-color-black-6),
+    0 0.6rem 1.2rem var(--stds-glob-color-black-6),
+    inset 0.1rem 0.15rem 0.3rem var(--stds-glob-color-black-25),
+    inset 0.5rem 0 1rem var(--stds-glob-color-black-30),
+    inset 0 0 1.4rem 0.2rem var(--stds-glob-color-black-25);
+}
+:root[data-theme="light"] .gnb-logo__glass {
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.039) 0%, rgba(0, 0, 0, 0.037) 50%, rgba(0, 0, 0, 0.004) 87%),
+    linear-gradient(var(--stds-glob-color-white-60), var(--stds-glob-color-white-60)),
+    var(--stds-sem-color-background-variant-2);
+  box-shadow:
+    0 0.7rem 1rem -0.5rem var(--stds-glob-color-black-6),
+    0 0.4rem 1.2rem -0.6rem var(--stds-glob-color-black-6),
+    inset 0.1rem 0.2rem 0.35rem rgba(0, 0, 0, 0.07),
+    inset 0.6rem 0 1.2rem var(--stds-glob-color-black-10);
+}
+/* 안쪽 고리 음영(라이트만, Figma inner ring): 지름 24.8 · 선 8(반지름 8.4~16.4) 각도 그라데이션 검정 6.4 · 2(아래) · 2.8(왼쪽) · 3.5%(위), 레이어 블러 3(CSS blur 1.5) */
+.gnb-logo__glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  display: none;
+  border-radius: inherit;
+  background: conic-gradient(from 90deg, rgba(0, 0, 0, 0.064), rgba(0, 0, 0, 0.02) 90deg, rgba(0, 0, 0, 0.028) 180deg, rgba(0, 0, 0, 0.035) 270deg, rgba(0, 0, 0, 0.064) 360deg);
+  -webkit-mask-image: radial-gradient(circle, transparent 0.84rem, #000 0.84rem, #000 1.64rem, transparent 1.64rem);
+          mask-image: radial-gradient(circle, transparent 0.84rem, #000 0.84rem, #000 1.64rem, transparent 1.64rem);
+  filter: blur(0.15rem);
+}
+:root[data-theme="light"] .gnb-logo__glass::before { display: block; }
+/* 하이라이트(Figma highlight): 14.4 × 7.2 타원, 중심 (12.8, 8), 28° 기울임(왼쪽 위로), 흰 방사형 다크 25% · 라이트 70%에서 0 */
+.gnb-logo__glass::after {
+  content: "";
+  position: absolute;
+  left: 0.56rem;
+  top: 0.44rem;
+  width: 1.44rem;
+  height: 0.72rem;
+  rotate: -28deg;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.216) 20%, rgba(255, 255, 255, 0.141) 40%, rgba(255, 255, 255, 0.068) 60%, rgba(255, 255, 255, 0.025) 80%, rgba(255, 255, 255, 0) 100%);
+}
+:root[data-theme="light"] .gnb-logo__glass::after {
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.606) 20%, rgba(255, 255, 255, 0.393) 40%, rgba(255, 255, 255, 0.192) 60%, rgba(255, 255, 255, 0.07) 80%, rgba(255, 255, 255, 0) 100%);
+}
+/* 테두리 흰 선(Figma rim line): 지름 38.8 · 선 0.8(가장자리 안 0.2~1px), 빛 더하기(plus-lighter = Linear dodge),
+   각도별 흰 50(오른쪽) · 11(아래) · 20(왼쪽) · 0(위) % — 색 빛(.gnb-logo__rim) 위에 얹힘 */
+.gnb-logo__rimline {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(from 90deg,
+    rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.36) 15.1deg, rgba(255, 255, 255, 0.165) 29.9deg, rgba(255, 255, 255, 0.09) 60.1deg,
+    rgba(255, 255, 255, 0.11) 90deg, rgba(255, 255, 255, 0.15) 135deg, rgba(255, 255, 255, 0.2) 180deg, rgba(255, 255, 255, 0.11) 225deg,
+    rgba(255, 255, 255, 0) 270deg, rgba(255, 255, 255, 0.035) 315deg, rgba(255, 255, 255, 0.36) 344.9deg, rgba(255, 255, 255, 0.5) 360deg);
+  -webkit-mask-image: radial-gradient(circle, transparent 1.9rem, #000 1.9rem, #000 1.98rem, transparent 1.98rem);
+          mask-image: radial-gradient(circle, transparent 1.9rem, #000 1.9rem, #000 1.98rem, transparent 1.98rem);
+  mix-blend-mode: plus-lighter;
 }
 .gnb-logo__rim,
 .gnb-logo__light {
@@ -559,16 +614,69 @@ body { margin: 0; }
 /* 12-10 유리 두께(사용자 "뱃지 플랫 → 유리질감 두께, 레퍼런스 Button 소스 구현") — js paintBadgeGlass가 레퍼런스 tinted 유리 계산으로 canvas에 그림:
    가운데 = 이 그라데이션 색 · 테두리 쪽은 사이드바 색 20%까지 섞여 얇아짐 + 윗면 반사 · 안쪽 음영 · 테두리 흰 빛 · 아래 따뜻한 빛.
    그린 뒤(data-glass="ready")엔 CSS 그라데이션을 끔(캔버스가 같은 색을 그림). 글자 · 아이콘 · 빛 띠(::after)는 그 위 그대로 */
+/* 12-14 사용자 "Figma로 할 수 있는 것만으로 브라우저 구현, 효과는 두고" → canvas(paintBadgeGlass) 대신 Figma img_badge_lounge_glass(5290:3335) 레이어를 CSS로.
+   순서(아래 → 위): glass(이 그라데이션 + 안쪽 음영 2) · edge(사이드바 색 섞임, ::before) · top shade(곱하기, ::after) · rim line(빛 더하기, __rim). 넘김 · 빛 띠(효과)는 그대로.
+   직전: canvas가 같은 색을 그린 뒤 [data-glass="ready"]에서 CSS 그라데이션을 끔 */
 .badge-menu-challenge { isolation: isolate; }
-.badge-menu-challenge[data-glass="ready"] { background: none; } /* 12-11 잠깐 숨겼다가(플랫) 사용자 "다시 유리질감으로" 원복 */
 .badge-menu-challenge__glass {
   position: absolute;
   inset: 0;
   z-index: -1;
-  width: 100%;
-  height: 100%;
+  border-radius: inherit;
+  background: inherit; /* 뱃지 그라데이션 그대로 — 그 위에 곱하기 · 빛 더하기가 섞이게 이 칸 안에서 겹침 */
+  box-shadow:
+    inset 0.03rem 0.08rem 0.12rem rgba(0, 0, 0, 0.11),
+    inset 0.25rem 0 0.5rem var(--stds-glob-color-black-10);
   pointer-events: none;
 }
+/* edge: 테두리 안쪽 3px 사이드바 색(background/variant-2), 레이어 블러 2(CSS blur 1) · 다크 12% / 라이트 없음 */
+.badge-menu-challenge__glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: 0.3rem solid var(--stds-sem-color-background-variant-2);
+  border-radius: inherit;
+  opacity: 0.12;
+  filter: blur(0.1rem);
+}
+:root[data-theme="light"] .badge-menu-challenge__glass::before { display: none; }
+/* top shade: 위 절반 살짝 어둡게(곱하기) 0.903 → 47.5% · 0.948(67.5%) · 0.991(87.5% ~) */
+.badge-menu-challenge__glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background: linear-gradient(rgb(230, 230, 238) 47.5%, rgb(242, 242, 246) 67.5%, rgb(253, 253, 253) 87.5%);
+  mix-blend-mode: multiply;
+}
+/* rim line: 가장자리 0.5~1.5px 안쪽 흰 선(빛 더하기), 각도별 세기 — 오른쪽 50% · 아래 11% · 왼쪽 20% · 위 0, 폭마다 캡 각도가 달라 챌린지 · 퀴즈 따로. 라이트 0.85배 */
+.badge-menu-challenge__rim {
+  position: absolute;
+  inset: 0.05rem;
+  z-index: 2;
+  box-sizing: border-box;
+  padding: 0.1rem;
+  border-radius: inherit;
+  background: conic-gradient(from 90deg,
+    rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.45) 5.7deg, rgba(255, 255, 255, 0.4) 11.2deg, rgba(255, 255, 255, 0.25) 16.7deg, rgba(255, 255, 255, 0.15) 21.9deg,
+    rgba(255, 255, 255, 0.11) 31.2deg, rgba(255, 255, 255, 0.11) 148.8deg, rgba(255, 255, 255, 0.17) 163.3deg, rgba(255, 255, 255, 0.2) 174.3deg, rgba(255, 255, 255, 0.2) 180deg,
+    rgba(255, 255, 255, 0.22) 185.7deg, rgba(255, 255, 255, 0.15) 196.7deg, rgba(255, 255, 255, 0.06) 201.9deg, rgba(255, 255, 255, 0) 211.2deg, rgba(255, 255, 255, 0) 328.8deg,
+    rgba(255, 255, 255, 0.08) 338.1deg, rgba(255, 255, 255, 0.2) 343.3deg, rgba(255, 255, 255, 0.38) 348.8deg, rgba(255, 255, 255, 0.45) 354.3deg, rgba(255, 255, 255, 0.5) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mix-blend-mode: plus-lighter;
+}
+.badge-menu-challenge--quiz .badge-menu-challenge__rim {
+  background: conic-gradient(from 90deg,
+    rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.45) 4.4deg, rgba(255, 255, 255, 0.4) 8.7deg, rgba(255, 255, 255, 0.25) 12.8deg, rgba(255, 255, 255, 0.15) 16.6deg,
+    rgba(255, 255, 255, 0.11) 22.6deg, rgba(255, 255, 255, 0.11) 157.4deg, rgba(255, 255, 255, 0.17) 167.2deg, rgba(255, 255, 255, 0.2) 175.6deg, rgba(255, 255, 255, 0.2) 180deg,
+    rgba(255, 255, 255, 0.22) 184.4deg, rgba(255, 255, 255, 0.15) 192.8deg, rgba(255, 255, 255, 0.06) 196.6deg, rgba(255, 255, 255, 0) 202.6deg, rgba(255, 255, 255, 0) 337.4deg,
+    rgba(255, 255, 255, 0.08) 343.4deg, rgba(255, 255, 255, 0.2) 347.2deg, rgba(255, 255, 255, 0.38) 351.3deg, rgba(255, 255, 255, 0.45) 355.6deg, rgba(255, 255, 255, 0.5) 360deg);
+}
+:root[data-theme="light"] .badge-menu-challenge__rim { opacity: 0.85; }
 .badge-menu-challenge__label {
   position: relative;
   top: 0.05rem; /* 시각 보정(사용자 12-08 "텍스트가 위로 붙은 거 같아") — 한글 글자 그림이 줄 박스 안에서 위로 ~0.6px 치우쳐(8배 확대 캡처 실측: 위 여백 < 아래 여백)
