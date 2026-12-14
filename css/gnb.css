@@ -229,12 +229,13 @@ body { margin: 0; }
 }
 .gnb-logo.is-lit .gnb-logo__light { opacity: 1; transition-duration: 0.24s; }
 .gnb-logo__s {
-  position: absolute; /* 12-10 원 40 · S는 36 때 크기 그대로 가운데. 직전 = relative · block · 100% */
+  position: absolute; /* 12-14 S = 아이콘 폰트 ic-v2-stove-s-fill 18px 가운데(직전 SVG 36 안 S와 같은 크기). 직전 = margin auto · block · 3.6rem × 3.6rem */
   inset: 0;
-  margin: auto;
-  display: block;
-  width: 3.6rem;
-  height: 3.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  line-height: 1;
   pointer-events: none;
 }
 /* UPDATE 버튼 — 이미지 2장 대응 (80x24 표시, 소스는 160x48 @2x 고해상도) */
