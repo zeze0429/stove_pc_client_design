@@ -435,6 +435,114 @@ var GnbComponent = {
       L.raf = requestAnimationFrame(step);
     },
     // 12-14 S 로고 · 라운지 뱃지 유리 canvas 계산(paintLogoGlass · paintBadgeGlass, 레퍼런스 liquid-glass 셰이더 값)을 뺌 → Figma 레이어를 CSS로(css/gnb.css .gnb-logo__glass · .badge-menu-challenge__glass). 이전 코드는 git 이력
+    // ── 12-14 개발 전용 픽셀 계산(사용자 "개발 전용 픽셀 계산도 넣어줘") — Figma 레이어(CSS) 위에 얹는 효과 층만 그림.
+    // 값 · 식은 직전 canvas(paintLogoGlass · paintBadgeGlass, d249464^) 그대로이고, Figma 레이어와 겹치는 항(바탕 · 그림자 · 안쪽 음영 · 하이라이트 · 흰 테두리 선)은 뺌:
+    //   ① 프레넬: 유리 두께(높이 함수)의 기울기로 법선을 구해 가장자리일수록 빛 반사(오른쪽, 세기 0.02)
+    //   ② 아래 빛 맺힘(caustic): 아래쪽 가장 얇은 가장자리에 따뜻한 빛(1 · .92 · .86, 세기 0.08)
+    //   ③ 바탕색 반사(bounce, 로고만): 흰 테두리 선이 실제 뒤 배경색으로 물듦 — 무채색 바탕(지금 사이드바)에선 변화 없음
+    // ① ② = 빛 더하기 canvas, ③ = 곱하기 canvas(줄어드는 쪽만 있음). 테마 바뀌면 다시 그림
+    paintLogoFx: function () {
+      var host = this.$refs.logoEl, cvA = this.$refs.logoFx, cvM = this.$refs.logoFxMul;
+      if (!host || !cvA || !cvM || !cvA.getContext) return;
+      var size = host.offsetWidth || 40, dpr = Math.max(1, Math.round((window.devicePixelRatio || 1) * 100) / 100);
+      var W = Math.round(size * dpr);
+      cvA.width = cvA.height = cvM.width = cvM.height = W;
+      var bgEl = host.parentElement, bg = 'rgb(0,0,0)';
+      while (bgEl) { var c = getComputedStyle(bgEl).backgroundColor; if (c && !/rgba\(\s*0,\s*0,\s*0,\s*0\s*\)|transparent/.test(c)) { bg = c; break; } bgEl = bgEl.parentElement; }
+      var S = (bg.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(function (v) { return v / 255; });
+      var lum = 0.2126 * S[0] + 0.7152 * S[1] + 0.0722 * S[2], dark = lum <= 0.5;
+      var DH = 120, uUnit = size / DH * dpr, devPx = 1 / uUnit, R = DH / 2, bevel = DH * 0.42;
+      var TINT = dark ? 0.12 : 0.6, TOPR = 0.3, TOPB = 0.02, INNER = 0.1 * (dark ? 2.5 : 1), RIM = 0.55, FRES = 0.02, CAUS = 0.08, BOUNCE = 0.6;
+      function sst(a, b, x) { var t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+      function dim(k) { return Math.pow(Math.min(1, Math.max(0, k)), 1 / 2.2); }
+      function shape(x, y) { return Math.sqrt(x * x + y * y) - R; }
+      function height(x, y) { var t = Math.pow(Math.min(1, Math.max(0, -shape(x, y) / bevel)), 1 / 1.4); return Math.sqrt(1 - (1 - t) * (1 - t)); }
+      var sMax = Math.max(S[0], S[1], S[2]), bw = sst(0.08, 0.5, sMax);
+      var bounce = S.map(function (v) { return 1 + (v / Math.max(sMax, 1e-3) - 1) * bw; });
+      var neutral = bounce.every(function (b) { return Math.abs(b - 1) < 1e-3; });
+      var rimW = Math.max(devPx * 1.1, 1), aa = devPx, e = 1.25, k = 0;
+      var ctxA = cvA.getContext('2d'), imgA = ctxA.createImageData(W, W), A = imgA.data;
+      var ctxM = cvM.getContext('2d'), imgM = ctxM.createImageData(W, W), M = imgM.data;
+      var cw = [1, 0.92, 0.86];
+      for (var j = 0; j < W; j++) {
+        for (var i = 0; i < W; i++, k += 4) {
+          var lx = (i + 0.5 - W / 2) / uUnit, ly = (j + 0.5 - W / 2) / uUnit;
+          var dist = shape(lx, ly), mask = 1 - sst(-aa, aa, dist);
+          if (mask <= 0) continue;
+          var ny = ly / R, nx = lx / R, h = height(lx, ly), depth = Math.min(1, Math.max(0, 1 - h));
+          var gx = (height(lx + e, ly) - h) / e, gy = (height(lx, ly + e) - h) / e;
+          var n0 = -gx * 42, n1 = -gy * 42, nz = 1 / Math.sqrt(n0 * n0 + n1 * n1 + 1);
+          var len = Math.sqrt(lx * lx + ly * ly) || 1, dx = lx / len, dy = ly / len;
+          var up = Math.max(0, -dy), right = Math.max(0, dx), left = Math.max(0, -dx), down = Math.max(0, dy);
+          var fres = Math.pow(Math.min(1, Math.max(0, 1 - nz)), 6);
+          var caus = sst(0.72, 0.98, depth) * down * CAUS;
+          var rimLine = 1 - sst(0, rimW * 1.6, Math.abs(dist + rimW * 1.8));
+          var fall = Math.exp(-(ly / 30) * (ly / 30));
+          var rimA = rimLine * (right * right * fall * 0.9 + down * down * 0.2 + left * left * 0.55) * RIM;
+          var rcN = 1 - (1 - BOUNCE) * left * 0.85; // 무채색 바탕일 때(= Figma 흰 선)
+          // ①② 빛 더하기
+          var add = [0, 0, 0], amax = 0;
+          for (var q = 0; q < 3; q++) {
+            var rc = 1 + (bounce[q] - 1) * down * 0.6; rc = rc + (bounce[q] * BOUNCE - rc) * left * 0.85;
+            add[q] = rc * fres * right * FRES + cw[q] * caus;
+            if (add[q] > amax) amax = add[q];
+          }
+          if (amax > 0) { for (q = 0; q < 3; q++) A[k + q] = Math.round(add[q] / amax * 255); A[k + 3] = Math.round(Math.min(1, amax) * mask * 255); }
+          // ③ 바탕색 반사 = 곱하기(직전 식의 유리 색 vN으로 비율을 구함)
+          if (neutral || rimA <= 0) continue;
+          var top = (1 - sst(-0.05, 0.75, ny)) * (1 - nx * 0.12) * TOPR * 0.6 + TOPB;
+          var f = dim(1 - sst(bevel * -0.19, bevel * -0.024, dist) * (up + left * 0.6 + right * 0.3 + down * 0.15) * INNER * 2.2);
+          f *= dim(1 - sst(bevel * -0.73, bevel * -0.13, dist) * left * INNER * 2);
+          var hx = (dist + bevel * 0.45) / (bevel * 0.26);
+          f *= dim(1 - Math.exp(-hx * hx) * (right * 0.9 + up * 0.5 + left * 0.4 + down * 0.3) * INNER * 1.5);
+          for (q = 0; q < 3; q++) {
+            var g = S[q] * dim(1 - (q === 2 ? 0.72 : 1) * top); g = g + (1 - g) * TINT;
+            var rcq = 1 + (bounce[q] - 1) * down * 0.6; rcq = rcq + (bounce[q] * BOUNCE - rcq) * left * 0.85;
+            var vN = Math.min(1, g * f + rcN * rimA), vB = Math.min(1, g * f + rcq * rimA);
+            M[k + q] = Math.round(Math.min(1, vB / Math.max(vN, 1e-4)) * 255);
+          }
+          M[k + 3] = Math.round(mask * 255);
+        }
+      }
+      ctxA.putImageData(imgA, 0, 0);
+      ctxM.putImageData(imgM, 0, 0);
+    },
+    paintBadgeFx: function () {
+      var root = this.$el;
+      if (!root || !root.querySelectorAll) return;
+      var dpr = Math.max(1, Math.round((window.devicePixelRatio || 1) * 100) / 100);
+      function sst(a, b, x) { var t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+      root.querySelectorAll('.badge-menu-challenge').forEach(function (el) {
+        var cv = el.querySelector('.badge-menu-challenge__fx'), w = el.offsetWidth, hgt = el.offsetHeight;
+        if (!cv || !w || !hgt) return;
+        var W = Math.round(w * dpr), H = Math.round(hgt * dpr);
+        cv.width = W; cv.height = H;
+        var ctx = cv.getContext('2d'), img = ctx.createImageData(W, H), D = img.data;
+        var DH = 120, unit = hgt / DH, uUnit = unit * dpr, devPx = 1 / uUnit, HY = DH / 2, HX = w / 2 / unit, R = HY, bevel = DH * 0.42;
+        var FRES = 0.02, CAUS = 0.08, cw = [1, 0.92, 0.86], aa = devPx, e = 1.25, k = 0;
+        function shape(x, y) { var qx = Math.abs(x) - (HX - R), qy = Math.abs(y) - (HY - R); return Math.sqrt(Math.max(qx, 0) * Math.max(qx, 0) + Math.max(qy, 0) * Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - R; }
+        function height(x, y) { var t = Math.pow(Math.min(1, Math.max(0, -shape(x, y) / bevel)), 1 / 1.4); return Math.sqrt(1 - (1 - t) * (1 - t)); }
+        for (var j = 0; j < H; j++) {
+          for (var i = 0; i < W; i++, k += 4) {
+            var lx = (i + 0.5 - W / 2) / uUnit, ly = (j + 0.5 - H / 2) / uUnit;
+            var dist = shape(lx, ly), mask = 1 - sst(-aa, aa, dist);
+            if (mask <= 0) continue;
+            var hh = height(lx, ly), depth = Math.min(1, Math.max(0, 1 - hh));
+            var gx = (height(lx + e, ly) - hh) / e, gy = (height(lx, ly + e) - hh) / e;
+            var n0 = -gx * 42, n1 = -gy * 42, nz = 1 / Math.sqrt(n0 * n0 + n1 * n1 + 1);
+            var dx = shape(lx + e, ly) - dist, dy = shape(lx, ly + e) - dist, dl = Math.sqrt(dx * dx + dy * dy) || 1; dx /= dl; dy /= dl;
+            var right = Math.max(0, dx), left = Math.max(0, -dx), down = Math.max(0, dy);
+            var rc = 1 + (0.6 - 1) * left * 0.85; // 뱃지 = 자기 색 유리(tinted)라 바탕색 반사 없음
+            var fres = Math.pow(Math.min(1, Math.max(0, 1 - nz)), 6), caus = sst(0.72, 0.98, depth) * down * CAUS;
+            var add = [0, 1, 2].map(function (q) { return rc * fres * right * FRES + cw[q] * caus; }), amax = Math.max(add[0], add[1], add[2]);
+            if (amax <= 0) continue;
+            for (var q = 0; q < 3; q++) D[k + q] = Math.round(add[q] / amax * 255);
+            D[k + 3] = Math.round(Math.min(1, amax) * mask * 255);
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+      });
+    },
     // 포인터 아래 흰 빛(레퍼런스 LIGHT: 다크 0.16 · 라이트 0.3, 지름 36) — 위치만 CSS 변수로
     logoLight: function (e) {
       var el = this.$refs.logoEl;
@@ -1035,6 +1143,12 @@ var GnbComponent = {
   mounted: function () {
     var scrollEl = this.$refs.scrollEl;
     this.startLoungeBadgeRoll();
+    // 12-14 개발 전용 픽셀 계산 층(프레넬 · 빛 맺힘 · 바탕색 반사) — 바탕색이 테마에 따라 바뀌므로 테마 바뀌면 다시
+    var selfFx = this;
+    this.paintLogoFx();
+    this.$nextTick(this.paintBadgeFx);
+    this._fxThemeObs = new MutationObserver(function () { selfFx.paintLogoFx(); selfFx.paintBadgeFx(); });
+    this._fxThemeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     if (scrollEl) scrollEl.addEventListener('scroll', this.handleGnbScroll);
     document.addEventListener('mousemove', this.handleDocumentMouseMove);
     document.addEventListener('mouseleave', this.handleDocumentMouseLeave);
@@ -1071,10 +1185,12 @@ var GnbComponent = {
         var el = self.$refs.logoEl;
         if (self._logo) { cancelAnimationFrame(self._logo.raf); self._logo = null; }
         if (el) { el.style.transform = ''; el.classList.remove('is-lit'); }
+        self.paintLogoFx(); // 애니메이션 로고 다시 켜면 canvas가 새로 생김
       });
       self.$nextTick(function () {
         self.moveActiveIndicator('instant');
         self.updateThumb();
+        self.paintBadgeFx(); // 메뉴 강조가 바뀌면 뱃지가 새로 생길 수 있음
       });
     });
 
@@ -1087,6 +1203,7 @@ var GnbComponent = {
   },
   unmounted: function () {
     clearInterval(this._loungeBadgeTimer);
+    if (this._fxThemeObs) this._fxThemeObs.disconnect();
     document.removeEventListener('mouseup', this._onPressRelease);
     (this._dlTimers || []).forEach(function (id) { clearTimeout(id); });
     if (this._dlSim) this._dlSim.unsubscribe(this._onDlTick);
@@ -1118,6 +1235,9 @@ var GnbComponent = {
           '<span class="gnb-logo__glass" aria-hidden="true"></span>' +
           '<span class="gnb-logo__rim" aria-hidden="true"></span>' +
           '<span class="gnb-logo__rimline" aria-hidden="true"></span>' +
+          // 12-14 개발 전용 픽셀 계산(Figma로 못 그림): 프레넬 · 아래 빛 맺힘 = 빛 더하기 / 바탕색 반사 = 곱하기 — paintLogoFx
+          '<canvas ref="logoFx" class="gnb-logo__fx" aria-hidden="true"></canvas>' +
+          '<canvas ref="logoFxMul" class="gnb-logo__fx gnb-logo__fx--mul" aria-hidden="true"></canvas>' +
           '<span class="gnb-logo__light" aria-hidden="true"></span>' +
           // 12-14 사용자 "프로토타입도 아이콘으로" → S = 디자인시스템 아이콘 ic-v2-stove-s-fill(18px 가운데). 직전 = Library img/logo/stove에서 뺀 S 패스 인라인 SVG(36, 같은 모양)
           '<i class="gnb-logo__s ic-v2-stove-s-fill" aria-hidden="true"></i></template>' +
@@ -1142,7 +1262,7 @@ var GnbComponent = {
               // 롤링 없이 챌린지 하나로 되돌리려면 GNB_LOUNGE_BADGES에서 quiz 항목만 지우면 됨(1개면 안 돎)
               '<span v-if="item.id === \'lounge\' && proto.menuBadge" class="badge-menu-roll" data-name="img_badge_lounge">' +
                 '<span v-for="(b, bi) in loungeBadges" :key="b.key" class="badge-menu-challenge" :class="[\'badge-menu-challenge--\' + b.key, loungeBadgeState(bi)]" :aria-hidden="bi !== loungeBadgeIdx">' +
-                  '<span class="badge-menu-challenge__glass" aria-hidden="true"><span class="badge-menu-challenge__rim"></span></span>' + // 12-14 Figma img_badge_lounge_glass 레이어를 CSS로. 직전 = canvas(paintBadgeGlass)
+                  '<span class="badge-menu-challenge__glass" aria-hidden="true"><span class="badge-menu-challenge__rim"></span><canvas class="badge-menu-challenge__fx"></canvas></span>' + // 12-14 __fx = 개발 전용 픽셀 계산(paintBadgeFx). 12-14 Figma img_badge_lounge_glass 레이어를 CSS로. 직전 = canvas(paintBadgeGlass)
                   '<span class="badge-menu-challenge__label">{{ b.label }}</span>' +
                   '<svg v-if="b.icon === \'flash\'" class="badge-menu-challenge__icon" viewBox="-5 -2 24 24" aria-hidden="true"><path fill="currentColor" d="M8.88235 1.00009C8.88235 0.552201 8.58455 0.15894 8.15343 0.0375285C7.72232 -0.0838831 7.26305 0.0961692 7.02932 0.47823L0.146967 11.7282C-0.0418469 12.0369 -0.0492193 12.4234 0.127688 12.739C0.304596 13.0546 0.638189 13.2501 1 13.2501H5.35294V19.0001C5.35294 19.4391 5.63926 19.8268 6.05886 19.9559C6.47845 20.085 6.93318 19.9253 7.17997 19.5622L14.827 8.31225C15.0353 8.00591 15.0571 7.60956 14.8838 7.2822C14.7105 6.95483 14.3704 6.75009 14 6.75009H8.88235V1.00009Z"/></svg>' +
                   '<svg v-else class="badge-menu-challenge__icon" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M1 6C1 3.23858 3.23858 1 6 1C8.76142 1 11 3.23858 11 6C11 8.76142 8.76142 11 6 11C3.23858 11 1 8.76142 1 6ZM6.5 3C6.5 2.72386 6.27614 2.5 6 2.5C5.72386 2.5 5.5 2.72386 5.5 3V6C5.5 6.17563 5.59215 6.33838 5.74275 6.42875L7.61775 7.55375C7.85454 7.69582 8.16167 7.61904 8.30375 7.38225C8.44582 7.14546 8.36904 6.83833 8.13225 6.69625L6.5 5.7169V3Z"/></svg>' +

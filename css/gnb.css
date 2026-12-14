@@ -205,10 +205,27 @@ body { margin: 0; }
     rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.36) 15.1deg, rgba(255, 255, 255, 0.165) 29.9deg, rgba(255, 255, 255, 0.09) 60.1deg,
     rgba(255, 255, 255, 0.11) 90deg, rgba(255, 255, 255, 0.15) 135deg, rgba(255, 255, 255, 0.2) 180deg, rgba(255, 255, 255, 0.11) 225deg,
     rgba(255, 255, 255, 0) 270deg, rgba(255, 255, 255, 0.035) 315deg, rgba(255, 255, 255, 0.36) 344.9deg, rgba(255, 255, 255, 0.5) 360deg);
-  -webkit-mask-image: radial-gradient(circle, transparent 1.9rem, #000 1.9rem, #000 1.98rem, transparent 1.98rem);
-          mask-image: radial-gradient(circle, transparent 1.9rem, #000 1.9rem, #000 1.98rem, transparent 1.98rem);
+  /* 12-14 링 = 둥근 테두리 칸(inset 0.2 · 두께 0.8)만 남기는 마스크 — 브라우저가 둥근 모서리를 매끄럽게 그림.
+     직전 = radial-gradient 마스크 딱 끊는 값(1.9 → 1.98rem)이라 경계가 계단처럼 찌글찌글했음 */
+  inset: 0.02rem;
+  box-sizing: border-box;
+  padding: 0.08rem;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   mix-blend-mode: plus-lighter;
 }
+/* 12-14 개발 전용 픽셀 계산 층(js paintLogoFx) — Figma로 못 그리는 프레넬 · 아래 빛 맺힘(빛 더하기) / 바탕색 반사(곱하기, 무채색 바탕이면 비어 있음) */
+.gnb-logo__fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+  mix-blend-mode: plus-lighter;
+}
+.gnb-logo__fx--mul { mix-blend-mode: multiply; }
 .gnb-logo__rim,
 .gnb-logo__light {
   position: absolute;
@@ -677,6 +694,16 @@ body { margin: 0; }
     rgba(255, 255, 255, 0.08) 343.4deg, rgba(255, 255, 255, 0.2) 347.2deg, rgba(255, 255, 255, 0.38) 351.3deg, rgba(255, 255, 255, 0.45) 355.6deg, rgba(255, 255, 255, 0.5) 360deg);
 }
 :root[data-theme="light"] .badge-menu-challenge__rim { opacity: 0.85; }
+/* 12-14 개발 전용 픽셀 계산 층(js paintBadgeFx) — 프레넬 · 아래 빛 맺힘, 빛 더하기 */
+.badge-menu-challenge__fx {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  mix-blend-mode: plus-lighter;
+}
 .badge-menu-challenge__label {
   position: relative;
   top: 0.05rem; /* 시각 보정(사용자 12-08 "텍스트가 위로 붙은 거 같아") — 한글 글자 그림이 줄 박스 안에서 위로 ~0.6px 치우쳐(8배 확대 캡처 실측: 위 여백 < 아래 여백)
