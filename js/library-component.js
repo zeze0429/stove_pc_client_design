@@ -1395,18 +1395,23 @@ var LibraryMain = {
             '<span v-if="selecting" class="stds-checkbox-box library-game__check" :class="{ \'is-checked\': isSelected(g) || addedIds[g.id], \'is-disabled\': addedIds[g.id] }" aria-hidden="true" data-name="Checkbox">' +
               '<i class="ic-v2-control-check-bold-line"></i>' +
             '</span>' +
-            '<div class="library-game__card" data-name="card">' +
-              '<span class="library-game__thumb" data-name="thumbnail"><img :src="g.thumb" alt="" loading="lazy" /></span>' +
+            // 12-15 test(사용자 "test 카드에서 쓴 값이랑 동일하게 · 게임 카드 컬러도 · 호버하면 커지게"): 바탕 = 카드와 같은 게임 색(cardTints, 썸네일에서 뽑음) + 검정 20%,
+            // 뱃지 → 이름 → 장르 → 플레이(아이콘) 순 · 글자 값 = test 카드(css/library-test.css .library-game*), 버튼 sm
+            '<div class="library-game__card" :class="{ \'has-tint\': libTest && !!cardTints[g.id] }" :style="libTest ? cardTintStyle(g) : null" data-name="card">' +
+              '<span class="library-game__thumb" data-name="thumbnail"><img :src="g.thumb" alt="" loading="lazy" @load="onCardImgLoad($event, g)" /></span>' +
               '<div class="library-game__info" data-name="info">' +
-                '<p v-if="g.genre" class="library-game__genre">{{ g.genre }}</p>' +
+                '<span v-if="libTest && g.badge" class="library-card__badge library-game__badge">{{ g.badge }}</span>' +
+                '<p v-if="g.genre && !libTest" class="library-game__genre">{{ g.genre }}</p>' +
                 '<p class="library-game__name">{{ g.name }}</p>' +
+                '<p v-if="g.genre && libTest" class="library-game__genre">{{ g.genre }}</p>' +
                 '<p v-if="(g.lastPlayed || g.total) && !selecting" class="library-game__sub">' +
+                  '<i v-if="libTest && g.lastPlayed" class="ic-v2-media-av-play-round-fill library-game__sub-icon" aria-hidden="true"></i>' +
                   '<span v-if="g.lastPlayed">{{ g.lastPlayed }}</span><i v-if="g.lastPlayed && g.total" class="library-game__dot" aria-hidden="true"></i><span v-if="g.total">{{ g.total }}</span>' +
                 '</p>' +
               '</div>' +
               '<div v-if="!selecting" class="library-game__actions" data-name="right">' +
-                '<button class="stds-button stds-button-blue stds-button-md library-game__play" type="button" @click.stop="onCardAction(g, $event)"><i :class="actionIcon(g.action)"></i>{{ LIBRARY_TEST_ACTION_TEXT[g.action] }}</button>' +
-                '<button class="stds-button stds-button-tertiary stds-button-md is-icon-only library-game__setting" type="button" aria-label="게임 설정" @click.stop="openCardMenu($event, g)"><i class="ic-v2-navigation-setting-fill"></i></button>' +
+                '<button class="stds-button stds-button-blue library-game__play" :class="libTest ? \'stds-button-sm\' : \'stds-button-md\'" type="button" @click.stop="onCardAction(g, $event)"><i :class="actionIcon(g.action)"></i>{{ LIBRARY_TEST_ACTION_TEXT[g.action] }}</button>' +
+                '<button class="stds-button stds-button-tertiary is-icon-only library-game__setting" :class="libTest ? \'stds-button-sm\' : \'stds-button-md\'" type="button" aria-label="게임 설정" @click.stop="openCardMenu($event, g)"><i class="ic-v2-navigation-setting-fill"></i></button>' +
               '</div>' +
             '</div>' +
           '</li>' +

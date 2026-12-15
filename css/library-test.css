@@ -285,3 +285,37 @@
 .library-card__info-name.is-marquee { text-overflow: clip; -webkit-mask-image: linear-gradient(to left, transparent, #000 1.2rem); mask-image: linear-gradient(to left, transparent, #000 1.2rem); }
 .library-card__info-name.is-marquee > span { display: inline-block; }
 .library-card__info-name > .library-card__info-name-dup { margin-left: 2.4rem; }
+
+/* ---- 12-15 보유게임 리스트형 test (사용자 "test 카드에서 쓴 값이랑 동일하게, 컬러값 · 텍스트 사이즈 등등" · "게임 카드 컬러도" · "호버하면 마찬가지로 커지게") ----
+   바탕 = 카드 정보 칸 아래쪽과 같은 게임 색(--card-tint) + 검정 20%(.library-card__info-dim 아래끝), 색 못 뽑았으면 카드 바탕 inverse-elevation-6 + 검정 20%.
+   글자 = .library-card__info-* 값: 이름 흰 14/20 bold · 장르 흰 50% 11/18 bold · 플레이 흰 50% 11/18 + 아이콘 12 · 간격 2, 뱃지 = 카드 뱃지(아래 4).
+   버튼 = 카드 실행 버튼(blue sm + 색 그림자 0 8 20 · 50%), 설정 = 설치 카드 tertiary 흰 투명도(20 · 25 · 30). 호버 = 카드 칸과 같은 1.03 · 0.45s */
+.library-test-page .library-game__card {
+  background:
+    linear-gradient(var(--stds-glob-color-black-20), var(--stds-glob-color-black-20)),
+    var(--stds-sem-color-inverse-elevation-6);
+  transition: transform 0.45s cubic-bezier(0.33, 1, 0.68, 1);
+}
+.library-test-page .library-game__card.has-tint {
+  background:
+    linear-gradient(var(--stds-glob-color-black-20), var(--stds-glob-color-black-20)),
+    rgb(var(--card-tint));
+}
+.library-test-page .library-game:not(.is-added):hover .library-game__card { transform: scale(1.03); }
+.library-test-page .library-game.is-drag-origin .library-game__card,
+.is-card-dragging.library-test-page .library-game__card { transform: none; }
+.library-test-page .library-game__info { gap: 0.2rem; }
+.library-test-page .library-game__badge { position: static; align-self: flex-start; justify-content: center; min-width: 2.4rem; max-width: 100%; margin-bottom: 0.2rem; overflow: hidden; } /* 아래 4 = 이 2 + 글자 줄 간격 2 */
+.library-test-page .library-game__name { color: var(--stds-glob-color-white); font-size: 1.4rem; line-height: 2rem; letter-spacing: -0.042rem; }
+.library-test-page .library-game__genre { color: var(--stds-glob-color-white-50); }
+.library-test-page .library-game__sub { gap: 0.2rem; margin-top: 0 !important; color: var(--stds-glob-color-white-50); }
+.library-test-page .library-game__sub .library-game__dot { margin: 0 0.2rem; }
+.library-test-page .library-game__sub-icon { flex: none; display: grid; place-items: center; width: 1.2rem; height: 1.2rem; font-size: 1.2rem; line-height: 1; }
+.library-test-page .library-game__thumb::after { border-color: var(--stds-glob-color-white-4); } /* 게임 색 위라 테마 안 따름 — 다크 inverse-variant-3 값 */
+.library-test-page .library-game__play { box-shadow: 0 0.8rem 2rem 0 color-mix(in srgb, var(--stds-button-background) 50%, transparent); }
+.library-test-page .library-game__setting {
+  --stds-sem-color-neutral-variant-2: var(--stds-glob-color-white-20);
+  --stds-sem-color-neutral-variant-2-hover: var(--stds-glob-color-white-25);
+  --stds-sem-color-neutral-variant-2-pressed: var(--stds-glob-color-white-30);
+  --stds-sem-color-on-surface-elevation-2: var(--stds-glob-color-white);
+}
