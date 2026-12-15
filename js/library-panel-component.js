@@ -228,7 +228,7 @@ function ROW_TPL(listExpr, groupExpr) {
     '<span v-if="game.badges && game.badges.length" class="game-group__badges">' +
       '<span v-for="b in game.badges" :key="b" class="badge-game-list" data-name="component/badge/game_list" ' +
         '@mouseenter="showBadgeTip($event, ' + key + ', b)" @mouseleave="hideBadgeTip">' +
-        '<img :src="badgeSrc(game, b)" alt="" />' +
+        '<canvas v-if="badgeGlass(game)" v-badge-glass="b" class="badge-game-list__glass"></canvas><img v-else :src="badgeIcon[b]" alt="" />' +
       '</span>' +
     '</span>' +
     '<div v-if="hoveredGameId === ' + key + ' && !(badgeTip && badgeTip.gameId === ' + key + ')" ' +
@@ -251,6 +251,7 @@ var LIBRARY_PANEL_LOAD_MS = 4000; // 다음 묶음까지 걸리는 시간 (데�
 var LIBRARY_PANEL_SPINNER_MS = 3000; // 로딩 서클을 보여 주는 시간 — 지나면 목록 전체가 한 번에 (데모용, 사용자 11-13)
 
 var LibraryPanel = {
+  directives: { badgeGlass: GNB_BADGE_GLASS_DIRECTIVE },
   components: { 'group-name-input': LibraryGroupNameInput, 'create-group-dialog': LibraryCreateGroupDialog, 'library-filter-layer': LibraryFilterLayer },
   data: function () {
     return {
@@ -433,7 +434,7 @@ var LibraryPanel = {
     searchQuery: function () { this.$nextTick(this.updateThumb); },
   },
   methods: {
-    badgeSrc: function (game, b) { return gameBadgeSrc(game, b); }, // 목록 뱃지 이미지(test 게임은 유리 버전, 12-15)
+    badgeGlass: gameBadgeGlass, // 목록 뱃지를 유리로 그릴지(로드나인(test), 12-15) — js/gnb-component.js
     blurTheme: function (b) { return typeof protoBlurTheme === 'function' ? protoBlurTheme(b) : (b ? 'dark' : null); }, // 컨테이너 블러 data-theme(js/proto-settings.js, 12-02 test는 앱 테마 따름)
     // 게임 추가 중인 그룹은 항상 펼쳐 둔다 (접기/펼치기 비활성)
     isSkeletonRow: function (rowKey) {

@@ -147,17 +147,83 @@ var GNB_BADGE_ICON = {
   link: 'assets/gnb-badge/img_badge_link.png',
   multiplay: 'assets/gnb-badge/img_badge_free%20game.png',
 };
-// 유리 버전(12-15 사용자 "라운지 뱃지와 같은 값으로") — 원본 32px에 paintBadgeGlass 값 그대로(윗면 반사 · 안쪽 음영 · 테두리 빛 · caustic)를 구운 이미지.
-// 배경 20% 반투명은 그대로 둬서 두 테마 같은 파일. 카탈로그 badgeGlass(test 게임)만 받음
-var GNB_BADGE_ICON_GLASS = {
-  link: 'assets/gnb-badge/img_badge_link_glass.png',
-  multiplay: 'assets/gnb-badge/img_badge_free%20game_glass.png',
-};
-// 목록 뱃지 이미지 — game.game(사이드바 항목) 또는 game.id(카탈로그 id)로 카탈로그를 찾아 badgeGlass면 유리 버전
-function gameBadgeSrc(game, b) {
+// 유리 버전(12-15 사용자 "라운지 뱃지와 같은 값으로" → "코드로 그려서") — 원본 이미지 위에 paintBadgeGlass 값 그대로
+// (윗면 반사 · 안쪽 음영 · 테두리 빛 · 프레넬 · 아래 따뜻한 빛)를 canvas로 계산. 카탈로그 badgeGlass(로드나인(test))만.
+// 원본 = 배경(색 20% 둥근 사각, 반지름 = 한 변의 1/4) + 아이콘(같은 색 100%). 배경 알파는 그대로 남겨 행 호버 · 테마가 바뀌어도 다시 안 그려도 됨:
+// 유리 몸통(배경 틴트, 가장자리 20% 묽게) → 음영(검정 층, 알파 = 1 − 윗면 반사 × 안쪽 음영) → caustic · 테두리 빛(흰 층) → 아이콘 맨 위.
+// 뱃지 종류 × 기기 픽셀 크기마다 한 번 계산해 두고 canvas마다 찍기만 함
+function gameBadgeGlass(game) {
   var g = game && (GAME_CATALOG[game.game] || GAME_CATALOG[game.id]);
-  return ((g && g.badgeGlass) ? GNB_BADGE_ICON_GLASS : GNB_BADGE_ICON)[b];
+  return !!(g && g.badgeGlass);
 }
+var GNB_BADGE_GLASS_CACHE = {};
+function listBadgeGlassData(im, W) {
+  var oc = document.createElement('canvas'); oc.width = oc.height = W;
+  var octx = oc.getContext('2d'); octx.imageSmoothingQuality = 'high'; octx.drawImage(im, 0, 0, W, W);
+  var src = octx.getImageData(0, 0, W, W).data, out = octx.createImageData(W, W), D = out.data;
+  var bi = (Math.round(W / 2) * W + Math.floor(W * 3 / 32)) * 4; // 배경 자리(32px 기준 3, 16)
+  var tint = [src[bi] / 255, src[bi + 1] / 255, src[bi + 2] / 255], BG_A = src[bi + 3] || 51;
+  function sst(a, b, x) { var t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+  function dim(k) { return Math.pow(Math.min(1, Math.max(0, k)), 1 / 2.2); }
+  var DH = 120, uUnit = W / DH, devPx = 1 / uUnit, HY = DH / 2, HX = HY, R = DH / 4, bevel = DH * 0.42;
+  var TOPR = 0.3, TOPB = 0.02, INNER = 0.1, RIM = 0.55, FRES = 0.02, CAUS = 0.08, EDGE_CLEAR = 0.2, EDGE_BAND = 0.35;
+  function shape(x, y) { var qx = Math.abs(x) - (HX - R), qy = Math.abs(y) - (HY - R); return Math.sqrt(Math.max(qx, 0) * Math.max(qx, 0) + Math.max(qy, 0) * Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - R; }
+  function height(x, y) { var t = Math.pow(Math.min(1, Math.max(0, -shape(x, y) / bevel)), 1 / 1.4); return Math.sqrt(1 - (1 - t) * (1 - t)); }
+  var rimW = Math.max(devPx * 1.1, 1), aa = devPx, e = 1.25, px = [0, 0, 0, 0];
+  function over(c0, c1, c2, a) { var da = px[3], oa = a + da * (1 - a); if (oa <= 0) { px = [0, 0, 0, 0]; return; } px = [(c0 * a + px[0] * da * (1 - a)) / oa, (c1 * a + px[1] * da * (1 - a)) / oa, (c2 * a + px[2] * da * (1 - a)) / oa, oa]; }
+  for (var j = 0, k = 0; j < W; j++) {
+    for (var i = 0; i < W; i++, k += 4) {
+      var lx = (i + 0.5 - W / 2) / uUnit, ly = (j + 0.5 - W / 2) / uUnit;
+      var dist = shape(lx, ly), mask = 1 - sst(-aa, aa, dist);
+      if (mask <= 0) { D[k + 3] = 0; continue; }
+      var sa = src[k + 3], icon = sa > BG_A ? (sa - BG_A) / (255 - BG_A) : 0;
+      var ny = ly / HY, nx = lx / HX, hh = height(lx, ly), depth = Math.min(1, Math.max(0, 1 - hh));
+      var gx = (height(lx + e, ly) - hh) / e, gy = (height(lx, ly + e) - hh) / e;
+      var n0 = -gx * 42, n1 = -gy * 42, nz = 1 / Math.sqrt(n0 * n0 + n1 * n1 + 1);
+      var dx = shape(lx + e, ly) - dist, dy = shape(lx, ly + e) - dist, dl = Math.sqrt(dx * dx + dy * dy) || 1; dx /= dl; dy /= dl;
+      var up = Math.max(0, -dy), right = Math.max(0, dx), left = Math.max(0, -dx), down = Math.max(0, dy);
+      var edge = 1 - sst(0, bevel * EDGE_BAND, -dist), mixK = 1 - edge * EDGE_CLEAR;
+      var top = (1 - sst(-0.05, 0.75, ny)) * (1 - nx * 0.12) * TOPR * 0.6 + TOPB;
+      var f = dim(1 - sst(bevel * -0.19, bevel * -0.024, dist) * (up + left * 0.6 + right * 0.3 + down * 0.15) * INNER * 2.2);
+      f *= dim(1 - sst(bevel * -0.73, bevel * -0.13, dist) * left * INNER * 2);
+      var hx = (dist + bevel * 0.45) / (bevel * 0.26);
+      f *= dim(1 - Math.exp(-hx * hx) * (right * 0.9 + up * 0.5 + left * 0.4 + down * 0.3) * INNER * 1.5);
+      var fres = Math.pow(Math.min(1, Math.max(0, 1 - nz)), 6);
+      var rimLine = 1 - sst(0, rimW * 1.6, Math.abs(dist + rimW * 1.8));
+      var fall = Math.exp(-(ly / 30) * (ly / 30));
+      var studio = right * right * fall * 0.9 + down * down * 0.2 + left * left * 0.55;
+      var add = (1 + (0.6 - 1) * left * 0.85) * (rimLine * studio * RIM + fres * right * FRES);
+      var caus = sst(0.72, 0.98, depth) * down * CAUS;
+      px = [0, 0, 0, 0];
+      over(tint[0], tint[1], tint[2], BG_A / 255 * mixK);               // 유리 몸통
+      over(0, 0, 0, 1 - dim(1 - top) * f);                               // 윗면 반사 · 안쪽 음영
+      over(1, 0.92, 0.86, Math.min(1, caus));                            // 아래 따뜻한 빛
+      over(1, 1, 1, Math.min(1, add));                                   // 테두리 빛 · 프레넬
+      over(src[k] / 255, src[k + 1] / 255, src[k + 2] / 255, icon);      // 아이콘(맨 위)
+      for (var q = 0; q < 3; q++) D[k + q] = Math.round(Math.min(1, Math.max(0, px[q])) * 255);
+      D[k + 3] = Math.round(px[3] * mask * 255);
+    }
+  }
+  return out;
+}
+function paintListBadgeGlass(cv, b) {
+  if (!cv || !GNB_BADGE_ICON[b]) return;
+  var dpr = Math.max(1, Math.round((window.devicePixelRatio || 1) * 100) / 100);
+  var W = Math.round((cv.offsetWidth || 16) * dpr), key = b + '@' + W;
+  function put(x, data) { x.width = x.height = W; x.getContext('2d').putImageData(data, 0, 0); x.setAttribute('data-glass', 'ready'); }
+  var c = GNB_BADGE_GLASS_CACHE[key];
+  if (c && c.data) { if (cv._glassKey !== key) { put(cv, c.data); cv._glassKey = key; } return; }
+  if (c) { if (c.wait.indexOf(cv) < 0) c.wait.push(cv); return; }
+  c = GNB_BADGE_GLASS_CACHE[key] = { wait: [cv] };
+  var im = new Image();
+  im.onload = function () { c.data = listBadgeGlassData(im, W); c.wait.forEach(function (x) { put(x, c.data); x._glassKey = key; }); c.wait = []; };
+  im.src = GNB_BADGE_ICON[b];
+}
+// 컴포넌트 공용 디렉티브 — <canvas v-badge-glass="b">: 붙을 때 · 뱃지 종류가 바뀔 때 다시 그림
+var GNB_BADGE_GLASS_DIRECTIVE = {
+  mounted: function (el, binding) { paintListBadgeGlass(el, binding.value); },
+  updated: function (el, binding) { if (binding.value !== binding.oldValue) el._glassKey = null; paintListBadgeGlass(el, binding.value); },
+};
 
 // 다운로드 관리 진행 표시 — 남은 개수 뱃지 → 진행률(%) → 완료 체크(+ 퍼지는 링). 모양 · 움직임은
 // Figma Make 레퍼런스(quartz-unique-70171087.figma.site) 실측 그대로.
@@ -353,6 +419,7 @@ function createSpringBox(el) {
 }
 
 var GnbComponent = {
+  directives: { badgeGlass: GNB_BADGE_GLASS_DIRECTIVE },
   data: function () {
     return {
       menuItems: GNB_MENU_ITEMS,
@@ -409,7 +476,7 @@ var GnbComponent = {
     },
   },
   methods: {
-    badgeSrc: function (game, b) { return gameBadgeSrc(game, b); }, // 목록 뱃지 이미지(test 게임은 유리 버전, 12-15)
+    badgeGlass: gameBadgeGlass, // 목록 뱃지를 유리로 그릴지(로드나인(test), 12-15)
     // ── S 로고 리퀴드 글라스 출렁임 (12-10) ──
     // 레퍼런스(liquid-glass, MIT — bilalgursen/liquid-glass glass-layer.tsx · engine.ts) 값에서 시작: 호버 1.04배 · 누름 1.08배(12-10 → 1.1 · 1.14로 키움),
     // 스프링 press ω16 ζ0.6 / hoverX ω17 ζ0.42 / hoverY ω12 ζ0.34 — 가로 · 세로가 엇박으로 튀어 물방울처럼 출렁임.
@@ -1388,7 +1455,7 @@ var GnbComponent = {
               '<span v-if="game.badges && game.badges.length" class="game-group__badges">' +
                 '<span v-for="b in game.badges" :key="b" class="badge-game-list" :class="\'badge-game-list--\' + b" data-name="component/badge/game_list" ' +
                   '@mouseenter="showBadgeTip($event, game, b)" @mouseleave="hideBadgeTip">' +
-                  '<img :src="badgeSrc(game, b)" alt="" />' +
+                  '<canvas v-if="badgeGlass(game)" v-badge-glass="b" class="badge-game-list__glass"></canvas><img v-else :src="badgeIcon[b]" alt="" />' +
                 '</span>' +
               '</span>' +
               // 뱃지 툴팁이 떠 있는 동안에는 게임명 툴팁을 감춘다 — 둘이 겹쳐 뜨면 안 된다
@@ -1434,7 +1501,7 @@ var GnbComponent = {
         '<span class="game-group__list-name stds-cap1 fw-medium">{{ dragging.game.name }}</span>' +
         '<span v-if="dragging.game.badges && dragging.game.badges.length" class="game-group__badges">' +
           '<span v-for="b in dragging.game.badges" :key="b" class="badge-game-list" :class="\'badge-game-list--\' + b">' +
-            '<img :src="badgeSrc(dragging.game, b)" alt="" />' +
+            '<canvas v-if="badgeGlass(dragging.game)" v-badge-glass="b" class="badge-game-list__glass"></canvas><img v-else :src="badgeIcon[b]" alt="" />' +
           '</span>' +
         '</span>' +
       '</div>' +

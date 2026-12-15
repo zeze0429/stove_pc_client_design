@@ -973,6 +973,8 @@ body { margin: 0; }
 }
 /* 뱃지는 이미지 리소스(배경·아이콘 포함) — Figma img_badge_link / img_badge_free game */
 .badge-game-list img { display: block; width: 100%; height: 100%; }
+/* 유리 버전(12-15 디자인 테스트, 로드나인(test)) — 원본 이미지 위에 유리 계산을 canvas로 그림(js/gnb-component.js paintListBadgeGlass) */
+.badge-game-list__glass { display: block; width: 100%; height: 100%; }
 
 /* ============================================================
    맨 위로(TOP) 버튼
