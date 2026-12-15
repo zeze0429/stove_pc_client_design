@@ -342,3 +342,7 @@
 .library-test-page .library-game__thumb { width: 7.4rem; height: 7.4rem; border-radius: var(--stds-glob-border-radius-xl); }
 /* 12-15 사용자 "우측 그라디언트 빼줘": 썸네일 오른쪽 마스크(위 smoothstep) 뺌 → 이미지 그대로. 안쪽 테두리는 그대로 없음 */
 .library-test-page .library-game__thumb img { -webkit-mask-image: none; mask-image: none; }
+/* 12-15 사용자 "캡슐로 변경하고 하단 파란 빛 일단 빼볼게, 리스트형도 캡슐로 (라이브러리 test에서만)": 보유게임 카드 호버 실행 버튼 · 리스트형 실행 버튼
+   = 모서리 full(시스템 버튼 Radius=Full과 같은 값) · 색 그림자 뺌. 직전 = 모서리 lg(8) · 0 8 20 버튼 색 50%. 빠른 실행 아이콘 버튼 · 설정 버튼은 그대로 */
+.library-test-page .library-card__info-button,
+.library-test-page .library-game__play { border-radius: var(--stds-glob-border-radius-full); box-shadow: none; }
