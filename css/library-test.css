@@ -323,3 +323,13 @@
   --stds-sem-color-neutral-variant-2-pressed: var(--stds-glob-color-white-30);
   --stds-sem-color-on-surface-elevation-2: var(--stds-glob-color-white);
 }
+/* 12-15 사용자 "게임 왼쪽 · 상단 · 하단 여백 없애고, 오른쪽은 그라디언트로 경계 없애볼게": 썸네일 = 행 높이 가득(114 정사각) · 왼쪽 끝에 붙임(행 모서리로 잘림),
+   오른쪽은 이미지 자체를 마스크로 투명하게 → 게임 색 바탕과 이어짐. 마스크 = 카드 정보 칸 블러 마스크와 같은 smoothstep(40%까지 가득 → 100% 투명), 방향만 가로.
+   경계가 없어서 안쪽 테두리(::after)는 뺌. 직전 = 썸네일 90 · 위아래 12 · 왼쪽 12 · 모서리 10 · 안쪽 테두리 */
+.library-test-page .library-game__card { padding-left: 0; overflow: hidden; }
+.library-test-page .library-game__thumb { width: 11.4rem; height: 100%; border-radius: 0; }
+.library-test-page .library-game__thumb::after { content: none; }
+.library-test-page .library-game__thumb img {
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 40%, rgba(0, 0, 0, 0.957) 47.5%, rgba(0, 0, 0, 0.844) 55.0%, rgba(0, 0, 0, 0.684) 62.5%, rgba(0, 0, 0, 0.5) 70.0%, rgba(0, 0, 0, 0.316) 77.5%, rgba(0, 0, 0, 0.156) 85.0%, rgba(0, 0, 0, 0.043) 92.5%, rgba(0, 0, 0, 0.0) 100.0%);
+          mask-image: linear-gradient(to right, #000 0%, #000 40%, rgba(0, 0, 0, 0.957) 47.5%, rgba(0, 0, 0, 0.844) 55.0%, rgba(0, 0, 0, 0.684) 62.5%, rgba(0, 0, 0, 0.5) 70.0%, rgba(0, 0, 0, 0.316) 77.5%, rgba(0, 0, 0, 0.156) 85.0%, rgba(0, 0, 0, 0.043) 92.5%, rgba(0, 0, 0, 0.0) 100.0%);
+}
