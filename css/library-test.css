@@ -373,3 +373,8 @@
 /* 12-15 사용자 "좌우 하단 여백도 16으로, 버튼 하단 여백값(16) 맞지?": 정보 · 버튼 좌우 20 → 다시 16(칸 여백 넷 다 16). 버튼 폭 = 카드 − 32, 리스트 버튼 폭도 같이 */
 .library-test-page .library-card__info-body { padding-left: 1.6rem; padding-right: 1.6rem; }
 .library-test-page .library-game__play { width: calc((100cqw - (var(--library-cols, 5) - 1) * 2rem) / var(--library-cols, 5) - 3.2rem); }
+/* 12-15 사용자 "거기도 맞춰줘"(호버 안 한 카드 하단이 좌우보다 넓어 보임): 마지막 줄 장르(11/18) 아래 줄 간격 여유 ~4(실측 4.0~4.8)만큼 칸 아래 16 → 12 →
+   보이는 하단 ≈ 16 = 좌우. 호버로 버튼 줄이 열리면(버튼이 마지막, 글자 여유 없음) 버튼 줄 아래 4를 더해 버튼 아래 16 그대로 — 여는 150ms에 같이 움직임 */
+.library-test-page .library-card__info-body { padding-bottom: 1.2rem; }
+.library-test-page .library-card__thumb:hover .library-card__info-actions,
+.library-test-page .library-card__info-actions:focus-within { margin-bottom: 0.4rem; }
