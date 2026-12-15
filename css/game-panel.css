@@ -314,9 +314,9 @@
   mask-composite: add, intersect;
 }
 /* 기존 게임 바 하이라이트(.game-panel-edge--bar)는 12-01 시험 후 뺌(사용자 "여기선 하이라이트 없앨게") — git 이력 */
-:root[data-theme="light"] .game-panel.game-panel--glass { --game-panel-mode-layer: var(--stds-glob-color-white-8); --game-panel-base-layer: var(--stds-glob-color-white-8); } /* 18차 라이트: 흰 8% 두 겹(16차 값). 17차 = white-20 한 겹 */
+:root[data-theme="light"] .game-panel.game-panel--glass:not(.game-panel--dark-only) { --game-panel-mode-layer: var(--stds-glob-color-white-8); --game-panel-base-layer: var(--stds-glob-color-white-8); } /* 18차 라이트: 흰 8% 두 겹(16차 값). 17차 = white-20 한 겹 */
 .game-panel.game-panel--glass::after { background: #1a1a1a; opacity: 0.1; mix-blend-mode: multiply; }
-:root[data-theme="light"] .game-panel.game-panel--glass::after { opacity: 0; } /* 12-01 라이트만 곱하기 막 끔 — 밝은 바탕이 10% 눌려 탁한 회색(사용자 "라이트일 때 탁해"). 다크는 그대로. 원복 = 이 줄 삭제 */   /* linear burn 10% ≈ multiply 10% */
+:root[data-theme="light"] .game-panel.game-panel--glass:not(.game-panel--dark-only)::after { opacity: 0; } /* 12-01 라이트만 곱하기 막 끔 — 밝은 바탕이 10% 눌려 탁한 회색(사용자 "라이트일 때 탁해"). 다크는 그대로. 원복 = 이 줄 삭제 */   /* linear burn 10% ≈ multiply 10% */
 /* 10차(사용자 11-30): 글라스 패널 밑 테마 색 그라데이션 — 패널 아래 16 틈으로 보이는 콘텐츠가 복잡해서.
    패널(30) 바로 밑 층이라 유리가 이 색도 비쳐 받음 */
 .game-panel-fade {
@@ -380,22 +380,25 @@
 /* 12-01 22차: 사용자 "아니다, 전 전으로" → 방향별 어두운 선 상태(커밋 3c58789)로 되돌림. 19 · 20 · 21차(맑게 · Siri 반사광 · 반사광 줄)는 git 이력 23064f4까지 */
 /* 21차(12-01 사용자 "스토어게임에선 게임명 · 버튼들을 블랙 투명도로"): 스토어게임(테마 색 없음 = 페이지가 다크 · 라이트를 따름) 라이트에서만
    패널 위 흰 글자 · 흰 투명 버튼 → 검정 투명도. 다크는 그대로(흰). test 게임(테마 색)은 그대로 */
-:root[data-theme="light"] .game-panel.game-panel--glass.game-panel--page {
+:root[data-theme="light"] .game-panel.game-panel--glass.game-panel--page:not(.game-panel--dark-only) {
   --stds-sem-color-on-surface-elevation-1: var(--stds-glob-color-black-90);     /* 게임명 (다크 = white-90) */
   --stds-sem-color-on-surface-elevation-2: var(--stds-glob-color-black-80);     /* 설정 아이콘 (다크 = white-80) */
   --stds-sem-color-neutral-variant-2: var(--stds-glob-color-black-6);           /* 즐겨찾기 · 설정 바탕 (다크 = white-10) */
   --stds-sem-color-neutral-variant-2-hover: var(--stds-glob-color-black-10);    /* (다크 = white-15) */
   --stds-sem-color-neutral-variant-2-pressed: var(--stds-glob-color-black-15);  /* (다크 = white-20) */
 }
-:root[data-theme="light"] .game-panel--page .game-panel__favorite { color: var(--stds-glob-color-black-20); } /* 별 (다크 = white-20) */
+:root[data-theme="light"] .game-panel--page:not(.game-panel--dark-only) .game-panel__favorite { color: var(--stds-glob-color-black-20); } /* 별 (다크 = white-20) */
 /* 12-11 사용자 "설정 버튼이 레퍼런스 Clear 버튼처럼 맑게" — 라이트 스토어게임 패널의 링크 · 설정 바탕만 검정 6% → 흰 60%(레퍼런스 clear 틴트 = 밝은 바탕에서 흰 60%).
    호버 · 누름 = 라이트 글라스 패널 4차 값(흰 40 · 20, 아래 :not([data-theme="dark"]) 묶음과 같음). 즐겨찾기 별 바탕은 그대로. 원복 = 이 묶음 삭제 */
-:root[data-theme="light"] .game-panel.game-panel--glass.game-panel--page .game-panel__actions,
-:root[data-theme="light"] .game-panel.game-panel--glass.game-panel--page .game-panel__favorite { /* 12-11 별 버튼도 설정과 같은 바탕 */
+:root[data-theme="light"] .game-panel.game-panel--glass.game-panel--page:not(.game-panel--dark-only) .game-panel__actions,
+:root[data-theme="light"] .game-panel.game-panel--glass.game-panel--page:not(.game-panel--dark-only) .game-panel__favorite { /* 12-11 별 버튼도 설정과 같은 바탕 */
   --stds-sem-color-neutral-variant-2: var(--stds-glob-color-white-60);
   --stds-sem-color-neutral-variant-2-hover: var(--stds-glob-color-white-40);
   --stds-sem-color-neutral-variant-2-pressed: var(--stds-glob-color-white-20);
 }
+/* 12-15 디자인 테스트(사용자 "하단 글라스패널 다크모드로만, 라이트로 돌려도 다크 컬러로만, 별로면 원복") — 글라스 패널에 .game-panel--dark-only를 달면
+   위 라이트 전용 규칙(흰 8% 층 · 곱하기 막 끔 · 스토어게임 검정 글자 · 흰 60% 버튼 · 검정 별)을 건너뛰어 앱이 라이트여도 다크 값 그대로. 패널 밑 페이드(.game-panel-fade)도 data-theme="dark" — 스토어게임 페이드 = 다크 background-variant-1(라이트 흰 바탕 위 흰 글자 방지).
+   원복 = js/game-panel-component.js에서 .game-panel--dark-only 클래스 · 페이드 data-theme 빼기 */
 .game-panel__glass-svg { position: absolute; width: 0; height: 0; overflow: hidden; }
 :root[data-theme="light"] .game-panel.game-panel--glass:not([data-theme="dark"]) {
   /* 4차 라이트: 버튼 바탕은 흰 투명도(바탕보다 밝은 회색이라), 글자는 검정 투명도 */

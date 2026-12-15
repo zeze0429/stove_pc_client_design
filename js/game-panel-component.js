@@ -214,7 +214,7 @@ var GamePanel = {
       //   유리 틴트 = 밝은 바탕이면 흰 60%. 우리는 다크 패널 값(갈색 · 0.3)만 써서 라이트에선 버튼이 회색으로 눌리고, 큰 버튼 가장자리가 갈색 쪽으로 섞여 탁했음 →
       //   라이트 패널(스토어게임 · 앱 라이트)은 바탕 = 실측 패널 색(#F1F1F1), BASE = 버튼 바탕(흰 60%)을 그 위에 겹친 밝기. 다크는 그대로
       var panelEl = acts.closest('.game-panel');
-      var lightPanel = document.documentElement.getAttribute('data-theme') === 'light' && !!panelEl && panelEl.classList.contains('game-panel--page');
+      var lightPanel = document.documentElement.getAttribute('data-theme') === 'light' && !!panelEl && panelEl.classList.contains('game-panel--page') && !panelEl.classList.contains('game-panel--dark-only'); // 12-15 다크 고정 테스트면 다크 값
       if (lightPanel) UNDER = [0.945, 0.945, 0.945];
       var btns = [].slice.call(acts.querySelectorAll('.stds-button'));
       var others = btns.map(function (b) {
@@ -471,8 +471,8 @@ var GamePanel = {
     //   스토어게임(테마 색 없음)은 페이지 바탕 background-variant-1만 → .game-panel-fade--page (검정 레이어 없음)
     // (12-01) 테마 색 없는 게임(고스트러너)도 그림 — 색은 CSS 기본값 background-variant-1(콘텐츠 바탕과 같은 규칙). 직전 = v-if에 && p.theme
     // 글라스(test) 밑 테마 색 그라데이션 — 콘텐츠 영역 바닥 → 패널 가운데까지 (11-30 사용자 "패널 밑 하단이 보여 복잡 · 테마색이 밑에서 컨테이너 중간까지")
-    '<div v-if="p && glass" class="game-panel-fade" @wheel.passive="onWheel" :class="{ \'game-panel-fade--page\': !p.theme }" :style="p.theme ? { \'--game-panel-theme\': p.theme } : null"></div>' +
-    '<div v-if="p" ref="panel" class="game-panel" @wheel.passive="onWheel" :class="{ \'game-panel--glass\': glass, \'game-panel--page\': glass && !p.theme }" :data-theme="glass ? \'dark\' : null">' + // 글라스(test)는 다크 고정 — 라이트 숨김(11-30 사용자 "라이트테마는 숨겨줘")
+    '<div v-if="p && glass" class="game-panel-fade" @wheel.passive="onWheel" :class="{ \'game-panel-fade--page\': !p.theme }" data-theme="dark" :style="p.theme ? { \'--game-panel-theme\': p.theme } : null"></div>' + // 12-15 다크 고정 테스트: 페이드도 다크(라이트 앱에서도) — 원복 = data-theme 빼기
+    '<div v-if="p" ref="panel" class="game-panel" @wheel.passive="onWheel" :class="{ \'game-panel--glass\': glass, \'game-panel--page\': glass && !p.theme, \'game-panel--dark-only\': glass }" :data-theme="glass ? \'dark\' : null">' + // 글라스(test)는 다크 고정 — 라이트 숨김(11-30 사용자 "라이트테마는 숨겨줘")
       // 글라스 굴절 필터(.game-panel--glass의 backdrop-filter: url(#game-panel-glass)) — 크기 0 숨김
       // 12-01 바깥 테두리 링 — 방향마다 진하기가 다름(사용자 "왼쪽 · 오른쪽 · 위 · 아래 진하기가 달라"), css/game-panel.css .game-panel__rim
       '<span v-if="glass" class="game-panel__rim" aria-hidden="true"></span>' +
