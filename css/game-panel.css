@@ -101,7 +101,8 @@
   color: var(--stds-sem-color-on-surface-elevation-1); /* 시안 white(다크 고정) → 다크 gray80 · 라이트 gray880 */
 }
 /* 12-15 사용자 "텍스트(게임항목)에 그림자, 라운지 뱃지처럼" — 사이드바 라운지 뱃지 글자(gnb.css .badge-menu-challenge__label)와 같은 값. 글라스 패널만 */
-.game-panel--glass .game-panel__name { text-shadow: 0 0 0.771px rgba(0, 0, 0, 0.51); }
+/* 12-15 사용자 "텍스트가 화이트가 아닌 거지? 화이트로" — 게임명만 흰 100%. 직전 = on-surface-elevation-1 → 패널에서 white-90(링크 그림은 그대로 90) */
+.game-panel--glass .game-panel__name { color: var(--stds-glob-color-white); text-shadow: 0 0 0.771px rgba(0, 0, 0, 0.51); }
 
 /* ---- 오른쪽: 버튼 ---- */
 .game-panel__actions { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 0.8rem; }
