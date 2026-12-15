@@ -20,8 +20,9 @@ var GAME_CATALOG = {
   lostark: { name: 'LOST ARK', genre: 'MMORPG', ext: 'jpg' },
   rodnine: { name: '로드나인', genre: 'MMORPG', ext: 'jpg', badges: ['link'] }, // 11-30 PC방 무료(multiplay) 뺌 — 스토브게임엔 없음(사용자). 원복 = ['link', 'multiplay']
   // 디자인 시험용 복제(11-27 사용자 "지금껀 두고 듀플리케이트해서 스토브게임 메뉴에") — 썸네일은 원본 게임 것(thumbOf), 상세 데이터는 js/game-detail-component.js에서 복제
-  'lostark-test': { name: 'LOST ARK(test)', genre: 'MMORPG', ext: 'jpg', thumbOf: 'lostark' },
-  'rodnine-test': { name: '로드나인(test)', genre: 'MMORPG', ext: 'jpg', badges: ['link'], thumbOf: 'rodnine' }, // 11-30 multiplay 뺌(원본과 같게)
+  // badgeGlass: 목록 뱃지를 유리 버전 이미지로(12-15 디자인 테스트, test 게임만) — js/gnb-component.js gameBadgeSrc
+  'lostark-test': { name: 'LOST ARK(test)', genre: 'MMORPG', ext: 'jpg', thumbOf: 'lostark', badgeGlass: true },
+  'rodnine-test': { name: '로드나인(test)', genre: 'MMORPG', ext: 'jpg', badges: ['link'], thumbOf: 'rodnine', badgeGlass: true }, // 11-30 multiplay 뺌(원본과 같게)
   chaos: { name: '카오스 제로 나이트메어', genre: '로그라이트 RPG' },
   e7: { name: '에픽세븐', genre: '턴제RPG' },
   bts: { name: 'BTS 쿠킹온 STOVE : 타이니탄 레스토랑', genre: '캐주얼' },

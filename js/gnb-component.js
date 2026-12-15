@@ -147,6 +147,17 @@ var GNB_BADGE_ICON = {
   link: 'assets/gnb-badge/img_badge_link.png',
   multiplay: 'assets/gnb-badge/img_badge_free%20game.png',
 };
+// 유리 버전(12-15 사용자 "라운지 뱃지와 같은 값으로") — 원본 32px에 paintBadgeGlass 값 그대로(윗면 반사 · 안쪽 음영 · 테두리 빛 · caustic)를 구운 이미지.
+// 배경 20% 반투명은 그대로 둬서 두 테마 같은 파일. 카탈로그 badgeGlass(test 게임)만 받음
+var GNB_BADGE_ICON_GLASS = {
+  link: 'assets/gnb-badge/img_badge_link_glass.png',
+  multiplay: 'assets/gnb-badge/img_badge_free%20game_glass.png',
+};
+// 목록 뱃지 이미지 — game.game(사이드바 항목) 또는 game.id(카탈로그 id)로 카탈로그를 찾아 badgeGlass면 유리 버전
+function gameBadgeSrc(game, b) {
+  var g = game && (GAME_CATALOG[game.game] || GAME_CATALOG[game.id]);
+  return ((g && g.badgeGlass) ? GNB_BADGE_ICON_GLASS : GNB_BADGE_ICON)[b];
+}
 
 // 다운로드 관리 진행 표시 — 남은 개수 뱃지 → 진행률(%) → 완료 체크(+ 퍼지는 링). 모양 · 움직임은
 // Figma Make 레퍼런스(quartz-unique-70171087.figma.site) 실측 그대로.
@@ -398,6 +409,7 @@ var GnbComponent = {
     },
   },
   methods: {
+    badgeSrc: function (game, b) { return gameBadgeSrc(game, b); }, // 목록 뱃지 이미지(test 게임은 유리 버전, 12-15)
     // ── S 로고 리퀴드 글라스 출렁임 (12-10) ──
     // 레퍼런스(liquid-glass, MIT — bilalgursen/liquid-glass glass-layer.tsx · engine.ts) 값에서 시작: 호버 1.04배 · 누름 1.08배(12-10 → 1.1 · 1.14로 키움),
     // 스프링 press ω16 ζ0.6 / hoverX ω17 ζ0.42 / hoverY ω12 ζ0.34 — 가로 · 세로가 엇박으로 튀어 물방울처럼 출렁임.
@@ -1376,7 +1388,7 @@ var GnbComponent = {
               '<span v-if="game.badges && game.badges.length" class="game-group__badges">' +
                 '<span v-for="b in game.badges" :key="b" class="badge-game-list" :class="\'badge-game-list--\' + b" data-name="component/badge/game_list" ' +
                   '@mouseenter="showBadgeTip($event, game, b)" @mouseleave="hideBadgeTip">' +
-                  '<img :src="badgeIcon[b]" alt="" />' +
+                  '<img :src="badgeSrc(game, b)" alt="" />' +
                 '</span>' +
               '</span>' +
               // 뱃지 툴팁이 떠 있는 동안에는 게임명 툴팁을 감춘다 — 둘이 겹쳐 뜨면 안 된다
@@ -1422,7 +1434,7 @@ var GnbComponent = {
         '<span class="game-group__list-name stds-cap1 fw-medium">{{ dragging.game.name }}</span>' +
         '<span v-if="dragging.game.badges && dragging.game.badges.length" class="game-group__badges">' +
           '<span v-for="b in dragging.game.badges" :key="b" class="badge-game-list" :class="\'badge-game-list--\' + b">' +
-            '<img :src="badgeIcon[b]" alt="" />' +
+            '<img :src="badgeSrc(dragging.game, b)" alt="" />' +
           '</span>' +
         '</span>' +
       '</div>' +

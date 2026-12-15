@@ -228,7 +228,7 @@ function ROW_TPL(listExpr, groupExpr) {
     '<span v-if="game.badges && game.badges.length" class="game-group__badges">' +
       '<span v-for="b in game.badges" :key="b" class="badge-game-list" data-name="component/badge/game_list" ' +
         '@mouseenter="showBadgeTip($event, ' + key + ', b)" @mouseleave="hideBadgeTip">' +
-        '<img :src="badgeIcon[b]" alt="" />' +
+        '<img :src="badgeSrc(game, b)" alt="" />' +
       '</span>' +
     '</span>' +
     '<div v-if="hoveredGameId === ' + key + ' && !(badgeTip && badgeTip.gameId === ' + key + ')" ' +
@@ -433,6 +433,7 @@ var LibraryPanel = {
     searchQuery: function () { this.$nextTick(this.updateThumb); },
   },
   methods: {
+    badgeSrc: function (game, b) { return gameBadgeSrc(game, b); }, // 목록 뱃지 이미지(test 게임은 유리 버전, 12-15)
     blurTheme: function (b) { return typeof protoBlurTheme === 'function' ? protoBlurTheme(b) : (b ? 'dark' : null); }, // 컨테이너 블러 data-theme(js/proto-settings.js, 12-02 test는 앱 테마 따름)
     // 게임 추가 중인 그룹은 항상 펼쳐 둔다 (접기/펼치기 비활성)
     isSkeletonRow: function (rowKey) {
