@@ -313,6 +313,10 @@
 .library-test-page .library-game__sub-icon { flex: none; display: grid; place-items: center; width: 1.2rem; height: 1.2rem; font-size: 1.2rem; line-height: 1; }
 .library-test-page .library-game__thumb::after { border-color: var(--stds-glob-color-white-4); } /* 게임 색 위라 테마 안 따름 — 다크 inverse-variant-3 값 */
 .library-test-page .library-game__play { box-shadow: 0 0.8rem 2rem 0 color-mix(in srgb, var(--stds-button-background) 50%, transparent); }
+/* 12-15 사용자 "버튼 너비도 카드랑 동일하게": 카드 버튼 폭 = 카드 한 칸(목록 폭 − 간격 20 × (열 − 1)) ÷ 열 − 카드 안 좌우 16 × 2.
+   목록이 카드 그리드와 같은 폭이라 컨테이너 폭(cqw) + 열 수(--library-cols, JS ownedCols)로 같은 값 — 창 크기 바뀌어도 같이 바뀜. 직전 = 200 고정 */
+.library-test-page .library-game-list { container-type: inline-size; }
+.library-test-page .library-game__play { width: calc((100cqw - (var(--library-cols, 5) - 1) * 2rem) / var(--library-cols, 5) - 3.2rem); }
 .library-test-page .library-game__setting {
   --stds-sem-color-neutral-variant-2: var(--stds-glob-color-white-20);
   --stds-sem-color-neutral-variant-2-hover: var(--stds-glob-color-white-25);
