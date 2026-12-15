@@ -89,8 +89,9 @@
 }
 .game-panel__favorite i { font-size: 1.6rem; transform: translateY(-1px); } /* 12-01 시각 보정(사용자 "별이 내려와 보여") — 별 꼭짓점 원의 중심이 아이콘 칸 가운데보다 약 1px 아래(글리프 실측: 16px에서 9.0 vs 8) → 1px 올림 */
 :root[data-theme="light"] .game-panel:not([data-theme="dark"]) .game-panel__favorite { color: var(--stds-glob-color-black-20); }
-/* 12-11 사용자 "즐겨찾기 클릭하면 별 색이 오렌지로" — 즐겨찾기 된 게임 = brand-primary(orange500 #FC4420, 다크 · 라이트 같음). 별(i)에만 걸어 위 테마별 별 색 규칙과 안 겹침 */
-.game-panel__favorite.is-on i { color: var(--stds-sem-color-brand-primary); }
+/* 12-15 사용자 "별 컬러 즐겨찾기 눌렸을 때 변경" — Figma 지정 $tint_yellow_A400(#FFB412, 다크 · 라이트 같음). 맞는 시멘틱이 없어 글로벌.
+   별(i)에만 걸어 위 테마별 별 색 규칙과 안 겹침. 직전 = brand-primary(orange500 #FC4420, 12-11) */
+.game-panel__favorite.is-on i { color: var(--stds-glob-color-tint-yellow-a400); }
 .game-panel__name {
   flex: 1 1 0;
   min-width: 0;
