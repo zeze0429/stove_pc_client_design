@@ -901,7 +901,9 @@ var LibraryMain = {
       if (!this.isSelected(g)) this.selected.push(g.id);
       var rem = (parseFloat(getComputedStyle(document.documentElement).fontSize) || 10) / 10;
       // 점선 = 실제 둘레(모서리 20 둥근 사각형)를 12(점 4 + 간격 8) 단위 정수 개로 — 시작 · 끝 이음매에서 점이 붙지 않게(원래 444와 같은 방식)
-      var r = 20 * rem, perim = 2 * (thumb.width + thumb.height) - 8 * r + 2 * Math.PI * r;
+      // 12-15 test 카드 R 32(4xl) — 모서리를 고정 20 대신 실제 카드 칸 값으로
+      var thumbEl = document.querySelector('.library-grid .library-card__thumb');
+      var r = (thumbEl && parseFloat(getComputedStyle(thumbEl).borderTopLeftRadius)) || 20 * rem, perim = 2 * (thumb.width + thumb.height) - 8 * r + 2 * Math.PI * r;
       this.cardDashLen = Math.max(1, Math.round(perim / 12)) * 12;
       var size = thumb.width + 16 * rem; // 프리뷰 = 지금 카드 썸네일보다 가로 · 세로 16 크게 (사용자 11-11)
       var k = size / thumb.width; // 잡은 자리 비율 그대로

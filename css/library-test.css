@@ -348,3 +348,9 @@
 .library-test-page .library-game__play { border-radius: var(--stds-glob-border-radius-full); box-shadow: none; }
 /* 12-15 사용자 "여기도 변경되어야지": 리스트형 설정 버튼도 실행 버튼처럼 모서리 full → 32 원형 */
 .library-test-page .library-game__setting { border-radius: var(--stds-glob-border-radius-full); }
+/* 12-15 사용자 "버튼이랑 카드 R값이 맞았으면, 캡슐이랑 어울리는 카드 R값 정의해줘": 카드 R = 동심원 규칙(바깥 R = 안쪽 R + 사이 여백).
+   실행 버튼 = 캡슐 32(R 16), 카드 안쪽 여백 16(.library-card__info-body padding) → 16 + 16 = 32 = --stds-glob-border-radius-4xl.
+   카드 칸 · 정보 칸 아래 모서리 · 끄는 중 점선(rx)까지 같이(테두리 · 설치 층은 inherit). 직전 = 3xl 20 */
+.library-test-page .library-card__thumb { border-radius: var(--stds-glob-border-radius-4xl); }
+.library-test-page .library-card__info { border-radius: 0 0 var(--stds-glob-border-radius-4xl) var(--stds-glob-border-radius-4xl); }
+.library-test-page .library-card__dash rect { rx: var(--stds-glob-border-radius-4xl); }
