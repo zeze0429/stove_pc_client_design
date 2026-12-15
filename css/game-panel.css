@@ -224,7 +224,8 @@
      거쳐 온 값: Dock 흰 8% 한 겹(5~14차) → 15차 테마 레이어 8% 추가(두 겹) → 16차 다크 검정 8% 두 겹 · 라이트 흰 8% 두 겹(≈15.4%) */
   /* 18차(사용자 12-01 "기존처럼 레이어 두 장으로, 다크는 화이트 8 블랙 8"): 다시 두 겹 — 위 = 테마 레이어 검정 8%, 아래 = Dock 흰 8%(15차 구성).
      라이트는 따로 말이 없어 16차 값(흰 8% 두 겹) 그대로 — 아래 :root[data-theme="light"] 규칙. 17차 값 = 한 겹 다크 black-20 · 라이트 white-20 */
-  --game-panel-mode-layer: var(--stds-glob-color-black-8);
+  /* 12-15 사용자 "텍스트 잘 보이게 더 눌러서" → 검정 8 → 15 (20은 너무 어두울 것 같다고 15로). 직전 = black-8(18차) */
+  --game-panel-mode-layer: var(--stds-glob-color-black-15);
   --game-panel-base-layer: var(--stds-glob-color-white-8);
   background:
     linear-gradient(var(--game-panel-mode-layer), var(--game-panel-mode-layer)),
