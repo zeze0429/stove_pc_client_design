@@ -773,7 +773,7 @@ var LibraryMain = {
         (parseFloat(getComputedStyle(head).top) || 0);
       this.headStuck = head.getBoundingClientRect().top <= stickyTop + 0.5;
       // 카드가 실제로 헤더 밑으로 스크롤돼 들어갔을 때만 헤더 배경을 깐다 — 가만히 있을 땐 끄는 중 점선(바깥 1.5)이 가리지 않게
-      var grid = head.parentNode.querySelector('.library-grid');
+      var grid = head.parentNode.querySelector('.library-grid, .library-game-list'); // 12-15 리스트형도(사용자 "리스트형 스크롤할 때 보유게임 타이틀 영역") — 직전 = 카드형 그리드만 봐서 리스트형은 배경이 안 깔림
       this.headOver = !!grid && grid.getBoundingClientRect().top < head.getBoundingClientRect().bottom - 0.5;
     },
     onSelectEnter: function (on, prev) {

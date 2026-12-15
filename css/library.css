@@ -655,7 +655,8 @@
   box-shadow: 0 0 0 100vw var(--stds-sem-color-background-variant-1);
   clip-path: inset(0 -100vw);
 }
-.library-owned.is-selecting .library-grid { margin-top: 0; }
+.library-owned.is-selecting .library-grid,
+.library-owned.is-selecting .library-game-list { margin-top: 0; } /* 12-15 리스트형도 — 헤더 아래 16(padding-bottom)이 간격 */
 .library-toolbar--select { position: relative; }
 .library-select-msg {
   position: absolute;
