@@ -445,3 +445,8 @@
 .library-test-page .library-card__info:focus-within::before,
 .library-test-page .library-card__info:focus-within .library-card__info-dim,
 .library-test-page .library-card__info:focus-within .library-card__info-tint { top: -6rem; }
+/* 12-15 사용자 "리스트형 높이를 줄였더니 풀케이스(뱃지 · 이름 · 장르 · 플레이 다 있는 줄)에서 정보가 카드 위아래에 붙어, 정보 기준으로 상단 하단 여백 8 주고 거기에 맞춰 카드 높이 · 썸네일 정의":
+   풀케이스 정보 높이 86(뱃지 22 + 2 + 2 · 이름 20 + 2 · 장르 18 + 2 · 플레이 18, 실측) + 위아래 8 → 카드 102, 썸네일 = 카드 − 위아래 8 = 86 정사각(왼쪽 여백 8 그대로).
+   썸네일 R = 카드 R 20 − 여백 8 = 12(xl) 그대로. 직전 = 카드 90 · 썸네일 74(풀케이스 정보가 위아래 2만 남음) */
+.library-test-page .library-game__card { height: 10.2rem; }
+.library-test-page .library-game__thumb { width: 8.6rem; height: 8.6rem; }
