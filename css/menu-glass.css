@@ -275,3 +275,10 @@
 .menu-glass-on .game-menu.game-menu--panel.is-blur {
   --menu-glass-bg: linear-gradient(var(--stds-glob-color-white-20), var(--stds-glob-color-white-20)), color-mix(in srgb, var(--menu-glass-tint) 50%, transparent);
 }
+/* 12-15 정렬 드롭다운이 열려 있는 동안은 목록 끝 페이드(마스크)를 끔 (사용자 "드롭다운 메뉴 리스트 배경 · 블러 확인"):
+   마스크가 걸린 목록(.library-filter__body)은 backdrop root가 되어, 안에 뜬 드롭다운의 블러(::before backdrop-filter)가
+   목록 안 글자만 보고 그 뒤 화면(필터 글라스 · 페이지)을 못 봄 → 블러 없이 "최근 보유 순" · 체크 줄이 그대로 비쳤음. 닫히면 페이드 다시 */
+.menu-glass-on .library-filter.is-blur .library-filter__body:has(.library-filter__sort.is-open) {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
