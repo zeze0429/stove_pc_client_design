@@ -359,3 +359,6 @@
    보이는 좌우 ≈ 21.4 = 하단과 같음. 실행 버튼은 상자라 글자 여유가 없어 16 그대로(폭 = 카드 − 32, 카드 R32와 동심원 유지) */
 .library-test-page .library-card__info-body { padding-left: 2rem; padding-right: 2rem; }
 .library-test-page .library-card__info-button { width: calc(100% + 0.8rem); margin-left: -0.4rem; }
+/* 12-15 사용자 "버튼 양쪽도 맞춰줘야지": 실행 버튼도 글자와 같은 좌우 20(바로 위 −0.4rem 되돌림) → 폭 = 카드 − 40. 리스트형 버튼 폭도 같이(카드 버튼 폭 따름) */
+.library-test-page .library-card__info-button { width: 100%; margin-left: 0; }
+.library-test-page .library-game__play { width: calc((100cqw - (var(--library-cols, 5) - 1) * 2rem) / var(--library-cols, 5) - 4rem); }
