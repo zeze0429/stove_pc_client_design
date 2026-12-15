@@ -354,3 +354,8 @@
 .library-test-page .library-card__thumb { border-radius: var(--stds-glob-border-radius-4xl); }
 .library-test-page .library-card__info { border-radius: 0 0 var(--stds-glob-border-radius-4xl) var(--stds-glob-border-radius-4xl); }
 .library-test-page .library-card__dash rect { rx: var(--stds-glob-border-radius-4xl); }
+/* 12-15 사용자 "카드형일 때 좌우 여백 · 하단이 달라 보여, 하단 여백으로 맞춰": 칸 여백은 넷 다 16인데, 장르 글자(11/18) 아래 줄 간격 여유가 ~4.8 더해져
+   눈에 보이는 하단 ≈ 20.8 · 좌우 ≈ 17.4(게임명 글자 안쪽 1.4) — 실측(canvas 글자 잉크). → 좌우만 16 → 20(뱃지 · 이름 · 장르 · 플레이 정보 다 같이),
+   보이는 좌우 ≈ 21.4 = 하단과 같음. 실행 버튼은 상자라 글자 여유가 없어 16 그대로(폭 = 카드 − 32, 카드 R32와 동심원 유지) */
+.library-test-page .library-card__info-body { padding-left: 2rem; padding-right: 2rem; }
+.library-test-page .library-card__info-button { width: calc(100% + 0.8rem); margin-left: -0.4rem; }
