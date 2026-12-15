@@ -346,3 +346,5 @@
    = 모서리 full(시스템 버튼 Radius=Full과 같은 값) · 색 그림자 뺌. 직전 = 모서리 lg(8) · 0 8 20 버튼 색 50%. 빠른 실행 아이콘 버튼 · 설정 버튼은 그대로 */
 .library-test-page .library-card__info-button,
 .library-test-page .library-game__play { border-radius: var(--stds-glob-border-radius-full); box-shadow: none; }
+/* 12-15 사용자 "여기도 변경되어야지": 리스트형 설정 버튼도 실행 버튼처럼 모서리 full → 32 원형 */
+.library-test-page .library-game__setting { border-radius: var(--stds-glob-border-radius-full); }
