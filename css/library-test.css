@@ -333,3 +333,6 @@
   -webkit-mask-image: linear-gradient(to right, #000 0%, #000 40%, rgba(0, 0, 0, 0.957) 47.5%, rgba(0, 0, 0, 0.844) 55.0%, rgba(0, 0, 0, 0.684) 62.5%, rgba(0, 0, 0, 0.5) 70.0%, rgba(0, 0, 0, 0.316) 77.5%, rgba(0, 0, 0, 0.156) 85.0%, rgba(0, 0, 0, 0.043) 92.5%, rgba(0, 0, 0, 0.0) 100.0%);
           mask-image: linear-gradient(to right, #000 0%, #000 40%, rgba(0, 0, 0, 0.957) 47.5%, rgba(0, 0, 0, 0.844) 55.0%, rgba(0, 0, 0, 0.684) 62.5%, rgba(0, 0, 0, 0.5) 70.0%, rgba(0, 0, 0, 0.316) 77.5%, rgba(0, 0, 0, 0.156) 85.0%, rgba(0, 0, 0, 0.043) 92.5%, rgba(0, 0, 0, 0.0) 100.0%);
 }
+/* 12-15 사용자 "높이 90으로 줄여볼게": 행 114 → 90, 썸네일도 행 높이 가득이라 90 정사각(바로 위 11.4rem 덮어씀) */
+.library-test-page .library-game__card { height: 9rem; }
+.library-test-page .library-game__thumb { width: 9rem; }
