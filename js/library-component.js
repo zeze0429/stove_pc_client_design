@@ -737,6 +737,16 @@ var LibraryMain = {
         ];
         p.classList.add('is-marquee');
         p._marquee = [sp, dup].map(function (el) { return el.animate(frames, { duration: total, iterations: Infinity }); });
+        // 12-15 사용자 "왼쪽은 페이드가 안 돼 있어": 흐르는 동안만 왼쪽 끝 페이드(css --name-fade-left 0 → 12px) — 글자가 밀린 만큼 생기고,
+        // 다음 이름이 처음 자리로 들어오는 마지막 12px에 다시 0(멈춰 있을 땐 첫 글자 또렷). 오른쪽 12px 페이드와 같은 폭
+        var fade = 1.2 * parseFloat(getComputedStyle(document.documentElement).fontSize), m = move / total, f = Math.min(fade / dist, 0.5) * m;
+        p._marquee.push(p.animate([
+          { '--name-fade-left': '0px', offset: 0 },
+          { '--name-fade-left': fade + 'px', offset: f },
+          { '--name-fade-left': fade + 'px', offset: m - f },
+          { '--name-fade-left': '0px', offset: m },
+          { '--name-fade-left': '0px', offset: 1 },
+        ], { duration: total, iterations: Infinity }));
       });
     },
     stopNameMarquee: function (e) {

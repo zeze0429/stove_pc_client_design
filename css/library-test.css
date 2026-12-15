@@ -282,7 +282,15 @@
 /* 12-09 잘린 게임명 호버 흐름 — 움직임은 JS startNameMarquee(Web Animations: 호버하자마자 초당 30px 한 방향, 같은 이름을 24px 뒤에 붙여 이어 흐름,
    한 바퀴마다 1.5초 멈춤). CSS는 흐르는 동안 말줄임 대신 그냥 자름 + 오른쪽 끝 12px 페이드(글자가 칼같이 끊기지 않게) */
 .library-card__info-name > span { display: inline; }
-.library-card__info-name.is-marquee { text-overflow: clip; -webkit-mask-image: linear-gradient(to left, transparent, #000 1.2rem); mask-image: linear-gradient(to left, transparent, #000 1.2rem); }
+/* 12-15 사용자 "왼쪽은 블러(페이드)가 안 돼 있어" → 보통 쓰는 방식(잘린 쪽에만 페이드)으로: 흐르는 동안은 왼쪽도 12px 페이드, 처음 자리에 멈춰 있을 땐 오른쪽만.
+   왼쪽 폭 = --name-fade-left(0 → 12px), JS가 흐름과 같은 타이밍으로 움직임(처음 12px 밀리는 동안 0 → 12, 다음 이름이 처음 자리로 들어오는 마지막 12px 동안 12 → 0).
+   직전 = linear-gradient(to left, transparent, #000 1.2rem) — 오른쪽만 */
+@property --name-fade-left { syntax: '<length>'; inherits: false; initial-value: 0px; }
+.library-card__info-name.is-marquee {
+  text-overflow: clip;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--name-fade-left), #000 calc(100% - 1.2rem), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--name-fade-left), #000 calc(100% - 1.2rem), transparent);
+}
 .library-card__info-name.is-marquee > span { display: inline-block; }
 .library-card__info-name > .library-card__info-name-dup { margin-left: 2.4rem; }
 
