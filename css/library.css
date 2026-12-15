@@ -581,6 +581,8 @@
   pointer-events: none;
 }
 .library-game__info { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+/* 12-15 뱃지(Collection · DLC · DEMO) = 카드 뱃지 그대로, 리스트형은 썸네일에 걸치지 않고 정보 맨 위 · 아래 4 (test 리스트형과 같은 자리) */
+.library-game__badge { position: static; align-self: flex-start; justify-content: center; min-width: 2.4rem; max-width: 100%; margin-bottom: 0.4rem; overflow: hidden; }
 .library-game__info p { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .library-game__genre { color: var(--stds-sem-color-on-surface-elevation-4); font-size: 1.1rem; font-weight: 700; line-height: 1.8rem; letter-spacing: -0.022rem; }
 .library-game__name { color: var(--stds-sem-color-on-surface-elevation-1); font-size: 1.6rem; font-weight: 700; line-height: 2.4rem; letter-spacing: -0.048rem; } /* Title7-B */

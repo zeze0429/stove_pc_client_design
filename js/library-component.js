@@ -1400,7 +1400,7 @@ var LibraryMain = {
             '<div class="library-game__card" :class="{ \'has-tint\': libTest && !!cardTints[g.id] }" :style="libTest ? cardTintStyle(g) : null" data-name="card">' +
               '<span class="library-game__thumb" data-name="thumbnail"><img :src="g.thumb" alt="" loading="lazy" @load="onCardImgLoad($event, g)" /></span>' +
               '<div class="library-game__info" data-name="info">' +
-                '<span v-if="libTest && g.badge" class="library-card__badge library-game__badge">{{ g.badge }}</span>' +
+                '<span v-if="g.badge" class="library-card__badge library-game__badge">{{ g.badge }}</span>' + // 12-15 사용자 "원본 리스트형에도 뱃지" — 라이브러리 · test 공통(정보 맨 위)
                 '<p v-if="g.genre && !libTest" class="library-game__genre">{{ g.genre }}</p>' +
                 '<p class="library-game__name">{{ g.name }}</p>' +
                 '<p v-if="g.genre && libTest" class="library-game__genre">{{ g.genre }}</p>' +
