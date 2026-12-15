@@ -1413,7 +1413,8 @@ var LibraryMain = {
               '<span class="library-game__thumb" data-name="thumbnail"><img :src="g.thumb" alt="" loading="lazy" @load="onCardImgLoad($event, g)" /></span>' +
               '<div class="library-game__info" data-name="info">' +
                 '<span v-if="g.badge" class="library-card__badge library-game__badge">{{ g.badge }}</span>' + // 12-15 사용자 "원본 리스트형에도 뱃지" — 라이브러리 · test 공통(정보 맨 위)
-                '<p v-if="g.genre && !libTest" class="library-game__genre">{{ g.genre }}</p>' +
+                // 12-15 사용자 "원본 리스트형에도 적용": 장르 최대 3개(대표장르 · 추천장르1 · 추천장르2, 스토어 순서) — 원본은 이름 위, test는 이름 아래(같은 마크업)
+                '<p v-if="g.genre && !libTest" class="library-game__genre library-game__genres"><template v-for="(gn, gi) in g.genres" :key="gn"><i v-if="gi" class="library-game__dot" aria-hidden="true"></i><span>{{ gn }}</span></template></p>' +
                 '<p class="library-game__name">{{ g.name }}</p>' +
                 // 12-15 test(사용자 "리스트형에서는 장르정보가 세 개까지, 온스토브 메인에서 확인하고 적용"): 대표장르 · 추천장르1 · 추천장르2 — 스토어 장르 순서, 사이 점(플레이 줄과 같은 점)
                 '<p v-if="g.genre && libTest" class="library-game__genre library-game__genres"><template v-for="(gn, gi) in g.genres" :key="gn"><i v-if="gi" class="library-game__dot" aria-hidden="true"></i><span>{{ gn }}</span></template></p>' +

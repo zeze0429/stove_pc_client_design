@@ -452,6 +452,4 @@
 .library-test-page .library-game__thumb { width: 8.6rem; height: 8.6rem; }
 /* 12-15 사용자 "리스트형에서는 장르정보가 세 개까지 떠, 온스토브 메인에서 확인하고 적용": 대표장르 · 추천장르1 · 추천장르2(스토어 상품 장르 순서, 최대 3) —
    사이 점 = 바로 아래 플레이 줄과 같은 점 · 간격(점 2, 글자와 4) */
-.library-test-page .library-game__genres { display: flex; align-items: center; gap: 0.2rem; min-width: 0; max-width: 100%; }
-.library-test-page .library-game__genres > span { flex: none; }
-.library-test-page .library-game__genres .library-game__dot { margin: 0 0.2rem; }
+/* → 12-15 원본 리스트형에도 적용하면서 css/library.css .library-game__genres로 옮김(점 양옆 4 = 같은 간격) */

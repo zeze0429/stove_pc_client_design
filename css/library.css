@@ -590,6 +590,9 @@
 .library-game__name { color: var(--stds-sem-color-on-surface-elevation-1); font-size: 1.6rem; font-weight: 700; line-height: 2.4rem; letter-spacing: -0.048rem; } /* Title7-B */
 .library-game__sub { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.4rem !important; color: var(--stds-sem-color-on-surface-elevation-3); font-size: 1.1rem; line-height: 1.8rem; letter-spacing: -0.022rem; }
 .library-game__dot { flex: none; width: 0.2rem; height: 0.2rem; border-radius: 50%; background: currentColor; }
+/* 12-15 장르 최대 3개(사용자 "리스트형에서는 장르정보가 세 개까지" → "원본 리스트형에도"): 대표장르 · 추천장르1 · 추천장르2(스토어 순서, 카탈로그 genres) — 점 · 간격 = 플레이 줄(.library-game__sub)과 같음 */
+.library-game__genres { display: flex; align-items: center; gap: 0.4rem; }
+.library-game__genres > span { flex: none; }
 .library-game__actions { flex: none; display: flex; align-items: center; gap: 0.8rem; margin-left: 4rem; } /* 정보 ↔ 버튼 56 = 카드 gap 16 + 40 */
 .library-game__play { width: 20rem; }
 /* 선택 UI — 체크는 카드 체크와 같은 모양(바탕 위라 테마 시멘틱 그대로), 선택 = 행 안쪽 brand-primary 3 · 이미 그룹에 있음 = 회색 3 */
