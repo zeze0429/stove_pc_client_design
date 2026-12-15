@@ -362,3 +362,11 @@
 /* 12-15 사용자 "버튼 양쪽도 맞춰줘야지": 실행 버튼도 글자와 같은 좌우 20(바로 위 −0.4rem 되돌림) → 폭 = 카드 − 40. 리스트형 버튼 폭도 같이(카드 버튼 폭 따름) */
 .library-test-page .library-card__info-button { width: 100%; margin-left: 0; }
 .library-test-page .library-game__play { width: calc((100cqw - (var(--library-cols, 5) - 1) * 2rem) / var(--library-cols, 5) - 4rem); }
+/* 12-15 사용자 "버튼 다시 라운드사각형으로": 카드 실행 · 리스트 실행 · 리스트 설정 버튼 모서리 full → 시스템 sm 기본 lg(8). 색 그림자는 뺀 그대로 */
+.library-test-page .library-card__info-button,
+.library-test-page .library-game__play,
+.library-test-page .library-game__setting { border-radius: var(--stds-glob-border-radius-lg); }
+/* 12-15 사용자 "카드 R값도 원래대로": 캡슐용 32(4xl) → 다시 3xl 20 (카드 칸 · 정보 칸 아래 · 점선 rx). 드래그 점선 둘레는 js가 실제 값을 읽음 */
+.library-test-page .library-card__thumb { border-radius: var(--stds-glob-border-radius-3xl); }
+.library-test-page .library-card__info { border-radius: 0 0 var(--stds-glob-border-radius-3xl) var(--stds-glob-border-radius-3xl); }
+.library-test-page .library-card__dash rect { rx: var(--stds-glob-border-radius-3xl); }
