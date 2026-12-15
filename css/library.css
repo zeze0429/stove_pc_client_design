@@ -537,6 +537,82 @@
   text-overflow: ellipsis;
 }
 
+/* ---- 리스트형 (12-15 사용자 "카드형만 있는데 리스트형도") ----
+   스타일 참고 = Figma 클라이언트 Library 0.3.1 4069:14259 component/game(행 114 · 썸네일 90 · 왼쪽 12 · 오른쪽 24 · 정보와 버튼 사이 56).
+   값은 지금 카드 우선(사용자 "컴포넌트 최종은 구현한 게 우선, 디자인 스타일만 참고 · 카드 테마 값도 같이"):
+   장르 = 카드 장르(on-surface-elevation-4), 이름 = Title7-B on-surface-elevation-1, 플레이 = 카드 플레이(on-surface-elevation-3),
+   썸네일 안쪽 테두리 = 카드 테두리(inverse-variant-3), 버튼 = 시스템 blue · tertiary md, 체크 = 카드 체크(28 원 · 선 2 · 미선택 80%) */
+.library-game-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem; /* Figma 시안에 행 간격 없음 — 임시 12 */
+  margin: 1.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.library-game { display: flex; align-items: center; gap: 2rem; cursor: pointer; } /* 체크 ↔ 행 20 (Figma 선택 상태) */
+.library-game__card {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+  height: 11.4rem;
+  padding: 0 2.4rem 0 1.2rem;
+  border-radius: var(--stds-glob-border-radius-3xl);
+  background: var(--stds-sem-color-surface-variant-1);
+}
+.library-game__thumb {
+  position: relative;
+  flex: none;
+  width: 9rem;
+  height: 9rem;
+  overflow: hidden;
+  border-radius: 1rem; /* 10 — Figma 값, 스케일에 없음 */
+}
+.library-game__thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.library-game__thumb::after { /* 썸네일 테두리 = 이미지 위 안쪽 테두리 */
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 0.1rem solid var(--stds-sem-color-inverse-variant-3);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.library-game__info { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+.library-game__info p { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.library-game__genre { color: var(--stds-sem-color-on-surface-elevation-4); font-size: 1.1rem; font-weight: 700; line-height: 1.8rem; letter-spacing: -0.022rem; }
+.library-game__name { color: var(--stds-sem-color-on-surface-elevation-1); font-size: 1.6rem; font-weight: 700; line-height: 2.4rem; letter-spacing: -0.048rem; } /* Title7-B */
+.library-game__sub { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.4rem !important; color: var(--stds-sem-color-on-surface-elevation-3); font-size: 1.1rem; line-height: 1.8rem; letter-spacing: -0.022rem; }
+.library-game__dot { flex: none; width: 0.2rem; height: 0.2rem; border-radius: 50%; background: currentColor; }
+.library-game__actions { flex: none; display: flex; align-items: center; gap: 0.8rem; margin-left: 4rem; } /* 정보 ↔ 버튼 56 = 카드 gap 16 + 40 */
+.library-game__play { width: 20rem; }
+/* 선택 UI — 체크는 카드 체크와 같은 모양(바탕 위라 테마 시멘틱 그대로), 선택 = 행 안쪽 brand-primary 3 · 이미 그룹에 있음 = 회색 3 */
+.library-game__check {
+  flex: none;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: var(--stds-glob-border-radius-full);
+  box-shadow: inset 0 0 0 2px var(--stds-checkbox-line);
+  font-size: 2rem;
+}
+.library-game__check:not(.is-checked) { background: color-mix(in srgb, var(--stds-checkbox-background) 80%, transparent); }
+.library-game.is-selected .library-game__card::after,
+.library-game.is-added .library-game__card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 0.3rem solid var(--stds-sem-color-brand-primary);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.library-game.is-added { cursor: default; }
+.library-game.is-added .library-game__card::after { border-color: var(--stds-sem-color-disabled-variant-2); }
+.library-game.is-added .library-game__genre,
+.library-game.is-added .library-game__name { color: var(--stds-sem-color-on-surface-elevation-4); }
+.library-game.is-drag-origin { opacity: 0.3; }
+
 /* =============================================================
    선택 UI — 우측패널에서 게임 추가 (Figma 2026_웹전환 1131:5779 ⑦ · 3-3)
    ============================================================= */

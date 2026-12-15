@@ -879,7 +879,7 @@ var LibraryMain = {
     onCardPointerDown: function (e, g) {
       if (e.button !== 0 || !this.selecting || this.addedIds[g.id]) return;
       var vm = this;
-      var thumb = e.currentTarget.querySelector('.library-card__thumb').getBoundingClientRect();
+      var thumb = e.currentTarget.querySelector('.library-card__thumb, .library-game__thumb').getBoundingClientRect(); // 리스트형(12-15)은 행 썸네일 90
       var sx = e.clientX, sy = e.clientY;
       var move = function (ev) {
         if (!vm.store.cardDrag) {
@@ -1315,7 +1315,7 @@ var LibraryMain = {
           '</div>' +
         '</div>' +
         // 보유게임 없음이면 빈 목록이 위 여백(16)만 남기니 빼 둔다 — 안내 박스 아래가 바로 섹션 끝
-        '<ul v-if="!store.noOwned" class="library-grid">' +
+        '<ul v-if="!store.noOwned && view === \'grid\'" class="library-grid">' +
           '<li v-for="g in filteredOwned" :key="g.id" class="library-card" ' +
             ':class="{ \'is-selectable\': selecting, \'is-selected\': selecting && isSelected(g), \'is-added\': selecting && addedIds[g.id], ' +
               '\'is-drag-origin\': store.cardDrag && store.cardDrag.gameIds.indexOf(g.id) >= 0 }" ' +
@@ -1380,6 +1380,34 @@ var LibraryMain = {
                 '<p class="library-card__name">{{ g.name }}</p>' +
               '</div>' +
               '<p v-if="g.lastPlayed && !selecting" class="library-card__played">{{ g.lastPlayed }}</p>' +
+            '</div>' +
+          '</li>' +
+        '</ul>' +
+        // 12-15 리스트형(사용자 "카드형만 있는데 리스트형도" — Figma 클라이언트 Library 0.3.1 4069:14259 component/game 스타일 참고,
+        // 구조 · 값은 지금 카드 우선(사용자 "컴포넌트 최종은 구현한 게 우선, 디자인 스타일만 참고")): 썸네일 90 · 장르 · 이름 · 플레이 정보 · 실행 버튼 + 설정.
+        // 동작은 카드와 같음 — 누르면 상세 · 우클릭 게임 메뉴 · 선택 UI(왼쪽 체크) · 끌어서 그룹에 추가
+        '<ul v-if="!store.noOwned && view === \'list\'" class="library-game-list" data-name="list">' +
+          '<li v-for="g in filteredOwned" :key="g.id" class="library-game" ' +
+            ':class="{ \'is-selectable\': selecting, \'is-selected\': selecting && isSelected(g), \'is-added\': selecting && addedIds[g.id], ' +
+              '\'is-drag-origin\': store.cardDrag && store.cardDrag.gameIds.indexOf(g.id) >= 0 }" ' +
+            ':aria-checked="selecting ? String(isSelected(g)) : null" :role="selecting ? \'checkbox\' : null" @click="onOwnedCardClick($event, g)" ' +
+            '@mousedown="onCardPointerDown($event, g)" @dragstart.prevent @contextmenu.prevent="openCardMenu($event, g)" data-name="component/game">' +
+            '<span v-if="selecting" class="stds-checkbox-box library-game__check" :class="{ \'is-checked\': isSelected(g) || addedIds[g.id], \'is-disabled\': addedIds[g.id] }" aria-hidden="true" data-name="Checkbox">' +
+              '<i class="ic-v2-control-check-bold-line"></i>' +
+            '</span>' +
+            '<div class="library-game__card" data-name="card">' +
+              '<span class="library-game__thumb" data-name="thumbnail"><img :src="g.thumb" alt="" loading="lazy" /></span>' +
+              '<div class="library-game__info" data-name="info">' +
+                '<p v-if="g.genre" class="library-game__genre">{{ g.genre }}</p>' +
+                '<p class="library-game__name">{{ g.name }}</p>' +
+                '<p v-if="(g.lastPlayed || g.total) && !selecting" class="library-game__sub">' +
+                  '<span v-if="g.lastPlayed">{{ g.lastPlayed }}</span><i v-if="g.lastPlayed && g.total" class="library-game__dot" aria-hidden="true"></i><span v-if="g.total">{{ g.total }}</span>' +
+                '</p>' +
+              '</div>' +
+              '<div v-if="!selecting" class="library-game__actions" data-name="right">' +
+                '<button class="stds-button stds-button-blue stds-button-md library-game__play" type="button" @click.stop="onCardAction(g, $event)"><i :class="actionIcon(g.action)"></i>{{ LIBRARY_TEST_ACTION_TEXT[g.action] }}</button>' +
+                '<button class="stds-button stds-button-tertiary stds-button-md is-icon-only library-game__setting" type="button" aria-label="게임 설정" @click.stop="openCardMenu($event, g)"><i class="ic-v2-navigation-setting-fill"></i></button>' +
+              '</div>' +
             '</div>' +
           '</li>' +
         '</ul>' +
