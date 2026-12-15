@@ -397,8 +397,8 @@
   --stds-sem-color-neutral-variant-2-pressed: var(--stds-glob-color-white-20);
 }
 /* 12-15 디자인 테스트(사용자 "하단 글라스패널 다크모드로만, 라이트로 돌려도 다크 컬러로만, 별로면 원복") — 글라스 패널에 .game-panel--dark-only를 달면
-   위 라이트 전용 규칙(흰 8% 층 · 곱하기 막 끔 · 스토어게임 검정 글자 · 흰 60% 버튼 · 검정 별)을 건너뛰어 앱이 라이트여도 다크 값 그대로. 패널 밑 페이드(.game-panel-fade)도 data-theme="dark" — 스토어게임 페이드 = 다크 background-variant-1(라이트 흰 바탕 위 흰 글자 방지).
-   원복 = js/game-panel-component.js에서 .game-panel--dark-only 클래스 · 페이드 data-theme 빼기 */
+   위 라이트 전용 규칙(흰 8% 층 · 곱하기 막 끔 · 스토어게임 검정 글자 · 흰 60% 버튼 · 검정 별)을 건너뛰어 앱이 라이트여도 다크 값 그대로. 패널 밑 페이드(.game-panel-fade)는 배경색 그대로(앱 테마 따름) — 사용자 "배경 컬러와 동일하게"(다크로 바꿨다가 되돌림).
+   원복 = js/game-panel-component.js에서 .game-panel--dark-only 클래스 빼기 */
 .game-panel__glass-svg { position: absolute; width: 0; height: 0; overflow: hidden; }
 :root[data-theme="light"] .game-panel.game-panel--glass:not([data-theme="dark"]) {
   /* 4차 라이트: 버튼 바탕은 흰 투명도(바탕보다 밝은 회색이라), 글자는 검정 투명도 */

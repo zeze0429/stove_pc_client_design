@@ -471,7 +471,7 @@ var GamePanel = {
     //   스토어게임(테마 색 없음)은 페이지 바탕 background-variant-1만 → .game-panel-fade--page (검정 레이어 없음)
     // (12-01) 테마 색 없는 게임(고스트러너)도 그림 — 색은 CSS 기본값 background-variant-1(콘텐츠 바탕과 같은 규칙). 직전 = v-if에 && p.theme
     // 글라스(test) 밑 테마 색 그라데이션 — 콘텐츠 영역 바닥 → 패널 가운데까지 (11-30 사용자 "패널 밑 하단이 보여 복잡 · 테마색이 밑에서 컨테이너 중간까지")
-    '<div v-if="p && glass" class="game-panel-fade" @wheel.passive="onWheel" :class="{ \'game-panel-fade--page\': !p.theme }" data-theme="dark" :style="p.theme ? { \'--game-panel-theme\': p.theme } : null"></div>' + // 12-15 다크 고정 테스트: 페이드도 다크(라이트 앱에서도) — 원복 = data-theme 빼기
+    '<div v-if="p && glass" class="game-panel-fade" @wheel.passive="onWheel" :class="{ \'game-panel-fade--page\': !p.theme }" :style="p.theme ? { \'--game-panel-theme\': p.theme } : null"></div>' + // 페이드 = 배경색 그대로(앱 테마 따름) — 12-15 다크 고정 테스트에서도 바꾸지 않음(사용자 "배경 컬러와 동일하게")
     '<div v-if="p" ref="panel" class="game-panel" @wheel.passive="onWheel" :class="{ \'game-panel--glass\': glass, \'game-panel--page\': glass && !p.theme, \'game-panel--dark-only\': glass }" :data-theme="glass ? \'dark\' : null">' + // 글라스(test)는 다크 고정 — 라이트 숨김(11-30 사용자 "라이트테마는 숨겨줘")
       // 글라스 굴절 필터(.game-panel--glass의 backdrop-filter: url(#game-panel-glass)) — 크기 0 숨김
       // 12-01 바깥 테두리 링 — 방향마다 진하기가 다름(사용자 "왼쪽 · 오른쪽 · 위 · 아래 진하기가 달라"), css/game-panel.css .game-panel__rim
