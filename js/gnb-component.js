@@ -151,18 +151,24 @@ var GNB_BADGE_ICON = {
 // (윗면 반사 · 안쪽 음영 · 테두리 빛 · 프레넬 · 아래 따뜻한 빛)를 canvas로 계산. 카탈로그 badgeGlass(로드나인(test))만.
 // 원본 = 배경(색 20% 둥근 사각, 반지름 = 한 변의 1/4) + 아이콘(같은 색 100%). 배경 알파는 그대로 남겨 행 호버 · 테마가 바뀌어도 다시 안 그려도 됨:
 // 유리 몸통(배경 틴트, 가장자리 20% 묽게) → 음영(검정 층, 알파 = 1 − 윗면 반사 × 안쪽 음영) → caustic · 테두리 빛(흰 층) → 아이콘 맨 위.
-// 뱃지 종류 × 기기 픽셀 크기마다 한 번 계산해 두고 canvas마다 찍기만 함
+// 12-15 사용자 "화살표 아이콘은 뚜렷한데 뱃지는 뿌옇다" → 아이콘은 32px 이미지를 늘리지 않고 같은 모양의 아이콘 폰트(GNB_BADGE_FONT_ICON)로 기기 픽셀 크기에 맞춰 그림.
+// 크기 · 위치 = 원본 이미지 실측(32px 기준 글자 24 · 가운데에서 0.45 위, 테두리 상자 6~26). 색은 원본 이미지 아이콘 색 그대로. 원본 이미지는 색 읽는 데만 씀.
+// 화면 배율(devicePixelRatio)이 바뀌면(창 확대 · 다른 모니터) 그 크기로 다시 계산. 뱃지 종류 × 기기 픽셀 크기마다 한 번 계산해 두고 canvas마다 찍기만 함
 function gameBadgeGlass(game) {
   var g = game && (GAME_CATALOG[game.game] || GAME_CATALOG[game.id]);
   return !!(g && g.badgeGlass);
 }
+var GNB_BADGE_FONT_ICON = { link: 'ic-v2-navigation-link-fill', multiplay: 'ic-v2-navigation-pcbang-fill' };
 var GNB_BADGE_GLASS_CACHE = {};
-function listBadgeGlassData(im, W) {
-  var oc = document.createElement('canvas'); oc.width = oc.height = W;
-  var octx = oc.getContext('2d'); octx.imageSmoothingQuality = 'high'; octx.drawImage(im, 0, 0, W, W);
-  var src = octx.getImageData(0, 0, W, W).data, out = octx.createImageData(W, W), D = out.data;
-  var bi = (Math.round(W / 2) * W + Math.floor(W * 3 / 32)) * 4; // 배경 자리(32px 기준 3, 16)
+function listBadgeGlassData(im, W, glyph) {
+  var sc = document.createElement('canvas'); sc.width = sc.height = 32; // 원본(32px) 그대로 읽어 색만 뽑음
+  var sctx = sc.getContext('2d'); sctx.drawImage(im, 0, 0, 32, 32);
+  var src = sctx.getImageData(0, 0, 32, 32).data, bi = (16 * 32 + 3) * 4, ii = -1; // 배경 자리(3, 16)
+  for (var t = 3; t < src.length; t += 4) if (src[t] === 255) { ii = t - 3; break; } // 아이콘 색 = 처음 만나는 불투명 픽셀
   var tint = [src[bi] / 255, src[bi + 1] / 255, src[bi + 2] / 255], BG_A = src[bi + 3] || 51;
+  var iconColor = ii >= 0 ? 'rgb(' + src[ii] + ',' + src[ii + 1] + ',' + src[ii + 2] + ')' : 'rgb(' + src[bi] + ',' + src[bi + 1] + ',' + src[bi + 2] + ')';
+  var oc = document.createElement('canvas'); oc.width = oc.height = W;
+  var octx = oc.getContext('2d'), out = octx.createImageData(W, W), D = out.data;
   function sst(a, b, x) { var t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
   function dim(k) { return Math.pow(Math.min(1, Math.max(0, k)), 1 / 2.2); }
   var DH = 120, uUnit = W / DH, devPx = 1 / uUnit, HY = DH / 2, HX = HY, R = DH / 4, bevel = DH * 0.42;
@@ -176,7 +182,6 @@ function listBadgeGlassData(im, W) {
       var lx = (i + 0.5 - W / 2) / uUnit, ly = (j + 0.5 - W / 2) / uUnit;
       var dist = shape(lx, ly), mask = 1 - sst(-aa, aa, dist);
       if (mask <= 0) { D[k + 3] = 0; continue; }
-      var sa = src[k + 3], icon = sa > BG_A ? (sa - BG_A) / (255 - BG_A) : 0;
       var ny = ly / HY, nx = lx / HX, hh = height(lx, ly), depth = Math.min(1, Math.max(0, 1 - hh));
       var gx = (height(lx + e, ly) - hh) / e, gy = (height(lx, ly + e) - hh) / e;
       var n0 = -gx * 42, n1 = -gy * 42, nz = 1 / Math.sqrt(n0 * n0 + n1 * n1 + 1);
@@ -199,30 +204,68 @@ function listBadgeGlassData(im, W) {
       over(0, 0, 0, 1 - dim(1 - top) * f);                               // 윗면 반사 · 안쪽 음영
       over(1, 0.92, 0.86, Math.min(1, caus));                            // 아래 따뜻한 빛
       over(1, 1, 1, Math.min(1, add));                                   // 테두리 빛 · 프레넬
-      over(src[k] / 255, src[k + 1] / 255, src[k + 2] / 255, icon);      // 아이콘(맨 위)
       for (var q = 0; q < 3; q++) D[k + q] = Math.round(Math.min(1, Math.max(0, px[q])) * 255);
       D[k + 3] = Math.round(px[3] * mask * 255);
     }
   }
-  return out;
+  octx.putImageData(out, 0, 0);
+  if (glyph) { // 아이콘(맨 위) — 아이콘 폰트 글자
+    octx.font = (W * 0.75) + 'px ' + glyph.family;
+    octx.textAlign = 'center'; octx.textBaseline = 'middle'; octx.fillStyle = iconColor;
+    octx.fillText(glyph.ch, W / 2, W / 2 - W * 0.45 / 32);
+  }
+  return oc;
 }
+function badgeGlyph(b) { // 아이콘 폰트 클래스의 ::before 글자 · 글꼴 이름
+  var cls = GNB_BADGE_FONT_ICON[b];
+  if (!cls) return null;
+  var el = document.createElement('i'); el.className = cls; el.style.cssText = 'position:absolute;visibility:hidden';
+  document.body.appendChild(el);
+  var cs = getComputedStyle(el, '::before'), ch = (cs.content || '').replace(/^["']|["']$/g, ''), family = cs.fontFamily;
+  el.remove();
+  return ch && ch !== 'none' ? { ch: ch, family: family } : null;
+}
+var GNB_BADGE_GLASS_LIVE = []; // 붙어 있는 canvas — 화면 배율 바뀌면 다시 그림
 function paintListBadgeGlass(cv, b) {
   if (!cv || !GNB_BADGE_ICON[b]) return;
   var dpr = Math.max(1, Math.round((window.devicePixelRatio || 1) * 100) / 100);
   var W = Math.round((cv.offsetWidth || 16) * dpr), key = b + '@' + W;
-  function put(x, data) { x.width = x.height = W; x.getContext('2d').putImageData(data, 0, 0); x.setAttribute('data-glass', 'ready'); }
+  function put(x, oc) { x.width = x.height = W; var cx = x.getContext('2d'); cx.clearRect(0, 0, W, W); cx.drawImage(oc, 0, 0); x.setAttribute('data-glass', 'ready'); x._glassKey = key; }
   var c = GNB_BADGE_GLASS_CACHE[key];
-  if (c && c.data) { if (cv._glassKey !== key) { put(cv, c.data); cv._glassKey = key; } return; }
+  if (c && c.data) { if (cv._glassKey !== key) put(cv, c.data); return; }
   if (c) { if (c.wait.indexOf(cv) < 0) c.wait.push(cv); return; }
   c = GNB_BADGE_GLASS_CACHE[key] = { wait: [cv] };
-  var im = new Image();
-  im.onload = function () { c.data = listBadgeGlassData(im, W); c.wait.forEach(function (x) { put(x, c.data); x._glassKey = key; }); c.wait = []; };
-  im.src = GNB_BADGE_ICON[b];
+  var glyph = badgeGlyph(b), im = new Image();
+  var fontReady = glyph && document.fonts ? document.fonts.load('16px ' + glyph.family, glyph.ch) : Promise.resolve();
+  var imgReady = new Promise(function (res) { im.onload = res; im.onerror = res; im.src = GNB_BADGE_ICON[b]; });
+  Promise.all([fontReady.catch(function () {}), imgReady]).then(function () {
+    c.data = listBadgeGlassData(im, W, glyph);
+    c.wait.forEach(function (x) { if (x.isConnected) put(x, c.data); });
+    c.wait = [];
+  });
 }
+function watchBadgeGlassDpr() {
+  if (!window.matchMedia) return;
+  var mq = window.matchMedia('(resolution: ' + (window.devicePixelRatio || 1) + 'dppx)');
+  var on = function () {
+    mq.removeEventListener ? mq.removeEventListener('change', on) : mq.removeListener(on);
+    GNB_BADGE_GLASS_LIVE.forEach(function (x) { x.cv._glassKey = null; paintListBadgeGlass(x.cv, x.b); });
+    watchBadgeGlassDpr();
+  };
+  mq.addEventListener ? mq.addEventListener('change', on) : mq.addListener(on);
+}
+watchBadgeGlassDpr();
 // 컴포넌트 공용 디렉티브 — <canvas v-badge-glass="b">: 붙을 때 · 뱃지 종류가 바뀔 때 다시 그림
 var GNB_BADGE_GLASS_DIRECTIVE = {
-  mounted: function (el, binding) { paintListBadgeGlass(el, binding.value); },
-  updated: function (el, binding) { if (binding.value !== binding.oldValue) el._glassKey = null; paintListBadgeGlass(el, binding.value); },
+  mounted: function (el, binding) { GNB_BADGE_GLASS_LIVE.push({ cv: el, b: binding.value }); paintListBadgeGlass(el, binding.value); },
+  updated: function (el, binding) {
+    if (binding.value !== binding.oldValue) {
+      el._glassKey = null;
+      GNB_BADGE_GLASS_LIVE.forEach(function (x) { if (x.cv === el) x.b = binding.value; });
+    }
+    paintListBadgeGlass(el, binding.value);
+  },
+  unmounted: function (el) { GNB_BADGE_GLASS_LIVE = GNB_BADGE_GLASS_LIVE.filter(function (x) { return x.cv !== el; }); },
 };
 
 // 다운로드 관리 진행 표시 — 남은 개수 뱃지 → 진행률(%) → 완료 체크(+ 퍼지는 링). 모양 · 움직임은
