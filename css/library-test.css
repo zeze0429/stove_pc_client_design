@@ -370,3 +370,6 @@
 .library-test-page .library-card__thumb { border-radius: var(--stds-glob-border-radius-3xl); }
 .library-test-page .library-card__info { border-radius: 0 0 var(--stds-glob-border-radius-3xl) var(--stds-glob-border-radius-3xl); }
 .library-test-page .library-card__dash rect { rx: var(--stds-glob-border-radius-3xl); }
+/* 12-15 사용자 "좌우 하단 여백도 16으로, 버튼 하단 여백값(16) 맞지?": 정보 · 버튼 좌우 20 → 다시 16(칸 여백 넷 다 16). 버튼 폭 = 카드 − 32, 리스트 버튼 폭도 같이 */
+.library-test-page .library-card__info-body { padding-left: 1.6rem; padding-right: 1.6rem; }
+.library-test-page .library-game__play { width: calc((100cqw - (var(--library-cols, 5) - 1) * 2rem) / var(--library-cols, 5) - 3.2rem); }
