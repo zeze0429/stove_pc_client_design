@@ -138,15 +138,9 @@
 /* 글라스 메뉴 토글(12-03)도 css/menu-glass.css로 옮김 */
 
 
-/* 12-03 빠른 실행 펼친 카드 최소 폭 260 → 236 (사용자 "기본 2개 → 3개로, 확장 좀 줄여" — js/library-component.js LIBRARY_TEST_QUICK_CARD_OPEN).
-   꽉 찬 페이지는 JS가 남는 폭(--quick-open)을 주고, 덜 찬 페이지(마지막 페이지 등)도 같은 최소 폭으로. 직전 = 26rem */
-.library-test-page .library-quick__card.is-active { flex-basis: 23.6rem; }
-.library-test-page .library-quick__body { width: 23.6rem; }
-.library-test-page .library-quick__page.is-full > .library-quick__card.is-active { flex-basis: var(--quick-open, 23.6rem); }
-.library-test-page .library-quick__page.is-full .library-quick__body { width: var(--quick-open, 23.6rem); }
-/* 12-17 빠른 실행 일반 배너 문구 칸도 test 펼침 폭(236) 기준 — 규칙은 css/library.css와 같다(펼친 폭 - 12 - 오른쪽 여백 130) */
-.library-test-page .library-quick__banner-text { width: 9.4rem; } /* 236 - 12 - 130 */
-.library-test-page .library-quick__page.is-full .library-quick__banner-text { width: calc(var(--quick-open, 23.6rem) - 14.2rem); }
+/* 12-03 빠른 실행 펼친 카드 최소 폭 260 → 236(사용자 "기본 2개 → 3개로, 확장 좀 줄여")이었던 덮어쓰기는 12-17에 뺌 —
+   사용자 "1280일 때 확장되는 사이즈(260)가 기준 · 최소 사이즈": 창 크기에 따라 236~259로 더 작아지는 구간(1396~1419 등)이 생겨서.
+   이제 원본(css/library.css)과 같은 260 · --quick-open (js LIBRARY_TEST_QUICK_CARD_OPEN = 260) */
 
 /* 12-03 선택 UI 고정 툴 영역(보유게임 타이틀 · 게임 선택 취소 · 안내) 배경을 좌우 끝까지 (사용자 "툴 영역 레이어 사이즈 조정 — 호버로 카드가 커지면 옆에 삐져나와"):
    카드가 1.03배로 커지면 헤더 배경(콘텐츠 폭)보다 4~5px 넓어져 좌우로 비침 → 헤더 높이 그대로 좌우만 끝까지 덮음.

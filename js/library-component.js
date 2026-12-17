@@ -19,7 +19,9 @@ var LIBRARY_QUICK_COUNT = 20;
 var LIBRARY_QUICK_CARD = 120, LIBRARY_QUICK_CARD_OPEN = 260, LIBRARY_QUICK_GAP = 20;
 // 12-03 라이브러리 test만(사용자 "기본 항목 2개 → 3개로, 확장을 좀 줄여"): 펼친 카드 최소 폭 260 → 236(Figma 펼친 카드 min-w 236, css .library-quick__body 주석)
 //   → 1280 창(빠른 실행 폭 ≈658)에서 접힌 카드 2 → 3장. 보유게임 단 수는 원래 장수(quickPerBase) 기준 그대로
-var LIBRARY_TEST_QUICK_CARD_OPEN = 236;
+// 12-17 사용자 "1280일 때 확장되는 사이즈가 기준 · 최소" → 236에서 원본과 같은 260으로(236이면 창 크기에 따라 236~259로 더 작아지는 구간이 생김).
+//   1280 창은 둘 다 3장 · 펼침 260으로 같고, 장수가 늘어나는 창 폭만 24씩 늦어진다(5장 1396 → 1420, 6장 1536 → 1560)
+var LIBRARY_TEST_QUICK_CARD_OPEN = 260;
 function libraryQuickPerPage(width, open) {
   open = open || LIBRARY_QUICK_CARD_OPEN;
   return Math.max(1, 1 + Math.floor((width - open + 0.5) / (LIBRARY_QUICK_CARD + LIBRARY_QUICK_GAP)));
