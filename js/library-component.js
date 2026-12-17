@@ -594,6 +594,11 @@ var LibraryMain = {
       var q = this.quickPer;
       return q >= 8 ? 7 : q >= 6 ? 6 : 5;
     },
+    // 12-17 test 보유게임 없음 추천 목록(사용자 "5열로"): 추천 카드는 원본 모양(정보가 카드 밖)이라 test 보유게임 열(4~) 대신 원본 열 수(5 · 6 · 7, 빠른 실행 장수 짝)
+    hotCols: function () {
+      var q = this.quickPer;
+      return q >= 8 ? 7 : q >= 6 ? 6 : 5;
+    },
     quickPages: function () { return Math.ceil(this.quickCards.length / this.quickPer); },
     // 한 페이지 장수(quickPer)씩 묶은 페이지 — 각 카드에 전체 순번(index)을 붙여 둔다
     quickPageList: function () {
@@ -1479,7 +1484,7 @@ var LibraryMain = {
       '<section v-if="store.noOwned && !store.viewHidden && (!viewGroup || store.viewOwned)" class="library-section library-hot" data-name="list">' +
         // 제목은 24 줄(head) 없이 바로 — 빠른 실행 → 보유게임처럼 위 섹션 끝에서 제목까지 36 (사용자 11-10)
         '<h2 class="client-section-title library-section__title">지금! 가장 핫한 게임을 해보세요.</h2>' +
-        '<ul class="library-grid">' +
+        '<ul class="library-grid" :style="libTest ? { \'--library-cols\': hotCols } : null">' +
           '<li v-for="g in hotGames" :key="g.id" class="library-card" data-name="component/list">' +
             '<div class="library-card__thumb">' +
               '<span class="library-card__media"><img :src="g.thumb" alt="" loading="lazy" /></span>' +
