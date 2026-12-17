@@ -512,3 +512,6 @@
 .library-test-page .library-game__install-pct { font-size: 3.2rem; min-width: 8.3rem; margin-bottom: -0.57rem; } /* "100%" 폭 82.8 · 숫자 잉크 가운데 = 묶음 가운데(바닥 위 11.05) 되게 아래로 5.7 실측 */
 .library-test-page .library-game__install { width: auto; }
 .library-test-page .library-game__install-main { flex: none; width: 10rem; }
+/* 12-17 7차 사용자 "버튼이랑 센터 정렬, 하단에 맞췄더니 쳐져 보여": 묶음(라벨 글자 위끝 ~ 막대 바닥 22.1, 숫자도 같은 가운데)의 가운데 = 버튼 가운데(위에서 16) →
+   막대 바닥을 버튼 바닥보다 (32 − 22.1) / 2 ≈ 5 위로. 숫자는 묶음 기준이라 같이 올라감. 직전 = 막대 바닥 = 버튼 바닥 */
+.library-test-page .library-game__install { padding-bottom: 0.5rem; }
