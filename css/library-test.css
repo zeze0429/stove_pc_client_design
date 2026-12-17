@@ -144,9 +144,9 @@
 .library-test-page .library-quick__body { width: 23.6rem; }
 .library-test-page .library-quick__page.is-full > .library-quick__card.is-active { flex-basis: var(--quick-open, 23.6rem); }
 .library-test-page .library-quick__page.is-full .library-quick__body { width: var(--quick-open, 23.6rem); }
-/* 12-17 빠른 실행 일반 배너 문구 칸도 test 펼침 폭(236) 기준 — 규칙은 css/library.css와 같다(오른쪽 여백 160, 최소 128, 썸네일 120 자리엔 안 들어감) */
-.library-test-page .library-quick__banner-text { width: 10.4rem; } /* 236 - 12 - 120 */
-.library-test-page .library-quick__page.is-full .library-quick__banner-text { width: min(max(calc(var(--quick-open, 23.6rem) - 17.2rem), 12.8rem), calc(var(--quick-open, 23.6rem) - 13.2rem)); }
+/* 12-17 빠른 실행 일반 배너 문구 칸도 test 펼침 폭(236) 기준 — 규칙은 css/library.css와 같다(펼친 폭 - 12 - 오른쪽 여백 130) */
+.library-test-page .library-quick__banner-text { width: 9.4rem; } /* 236 - 12 - 130 */
+.library-test-page .library-quick__page.is-full .library-quick__banner-text { width: calc(var(--quick-open, 23.6rem) - 14.2rem); }
 
 /* 12-03 선택 UI 고정 툴 영역(보유게임 타이틀 · 게임 선택 취소 · 안내) 배경을 좌우 끝까지 (사용자 "툴 영역 레이어 사이즈 조정 — 호버로 카드가 커지면 옆에 삐져나와"):
    카드가 1.03배로 커지면 헤더 배경(콘텐츠 폭)보다 4~5px 넓어져 좌우로 비침 → 헤더 높이 그대로 좌우만 끝까지 덮음.
