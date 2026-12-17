@@ -1453,9 +1453,13 @@ var LibraryMain = {
               // 12-17 test 설치 중(사용자 "카드형 설치 인터랙션 리스트형에도" + "UI를 좀 더 고려"): 진행 상태는 카드와 같은 부품(진행률 · 라벨 · 막대, 같은 클래스 · 값),
               // 자리만 행에 맞게 — 실행 버튼 바로 왼쪽에 버튼과 같은 폭으로(행마다 막대가 같은 세로줄에 정렬), 누른 버튼은 그 자리에서 일시정지 · 이어받기 · 취소로 바뀜.
               // 썸네일 · 이름 · 장르는 그대로 보여 어떤 게임인지 안 가림(카드는 썸네일 위를 덮지만 행은 옆 칸이 있어서). 선택 UI 중에도 상태는 보임(버튼만 숨김)
-              '<div v-if="libTest && installs[g.id]" class="library-game__install" :class="{ \'is-done\': installs[g.id].done }" data-name="installing">' +
-                '<p class="library-card__install-status" :class="{ \'is-waiting\': installs[g.id].waiting }"><span v-if="!installs[g.id].waiting" class="library-card__install-pct">{{ Math.floor(installs[g.id].pct) }}%</span><span class="library-card__install-label">{{ installs[g.id].waiting ? \'대기 중\' : installs[g.id].paused ? \'일시정지 됨\' : installs[g.id].kind === \'update\' ? \'업데이트 중\' : \'설치 중\' }}</span></p>' +
-                '<span class="library-card__install-bar" :class="{ \'is-paused\': installs[g.id].paused && !installs[g.id].waiting }" aria-hidden="true"><span :style="{ width: installs[g.id].pct + \'%\' }"></span></span>' +
+              '<div v-if="libTest && installs[g.id]" class="library-game__install" :class="{ \'is-done\': installs[g.id].done, \'is-waiting\': installs[g.id].waiting }" data-name="installing">' +
+                // 12-17 사용자 "44% 숫자를 바 앞으로, 바는 버튼이랑 하단 여백 맞춰": 진행률(왼쪽) · [라벨 위 / 막대 아래] — 숫자 글자 바닥 · 막대 바닥 = 버튼 바닥
+                '<span v-if="!installs[g.id].waiting" class="library-card__install-pct library-game__install-pct">{{ Math.floor(installs[g.id].pct) }}%</span>' +
+                '<div class="library-game__install-main">' +
+                  '<span class="library-card__install-label library-game__install-label">{{ installs[g.id].waiting ? \'대기 중\' : installs[g.id].paused ? \'일시정지 됨\' : installs[g.id].kind === \'update\' ? \'업데이트 중\' : \'설치 중\' }}</span>' +
+                  '<span class="library-card__install-bar" :class="{ \'is-paused\': installs[g.id].paused && !installs[g.id].waiting }" aria-hidden="true"><span :style="{ width: installs[g.id].pct + \'%\' }"></span></span>' +
+                '</div>' +
               '</div>' +
               '<div v-if="!selecting" class="library-game__actions" data-name="right">' +
                 '<button v-if="libTest && installs[g.id]" class="stds-button stds-button-tertiary stds-button-sm library-game__play library-game__install-button" type="button" @click.stop="installs[g.id].waiting ? cancelInstall(g) : toggleInstallPause(g)">' +

@@ -475,3 +475,23 @@
   --stds-sem-color-neutral-variant-2-pressed: var(--stds-glob-color-white-30);
   --stds-sem-color-on-surface-elevation-2: var(--stds-glob-color-white);
 }
+/* 12-17 2차 사용자 "44% 숫자를 바 앞으로 넣고 바는 버튼이랑 하단 여백 맞춰줘": 진행률(왼쪽, Title5-M 20 그대로) · 오른쪽 칸 = 라벨(위) + 막대(아래).
+   묶음 높이 = 버튼 32 · 아래끝 기준 → 막대 바닥 = 버튼 바닥, 숫자는 글자 바닥(기준선)이 같은 줄에 오게 줄 높이 1 + 아래 여백(글꼴 아래 여유만큼, 실측).
+   숫자 칸 폭 = "100%" 폭 고정 → 숫자가 바뀌어도 막대 시작이 안 움직임. 숫자 ↔ 막대 8, 라벨 ↔ 막대 4(카드와 같음). 직전 = 진행률 + 라벨 한 줄, 아래 막대 */
+.library-test-page .library-game__install {
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 0.8rem;
+  height: 3.2rem;
+}
+.library-test-page .library-game__install-pct {
+  flex: none;
+  min-width: 5.5rem; /* "100%" 폭 54.2 실측 */
+  color: var(--stds-glob-color-white);
+  line-height: 1;
+  margin-bottom: -0.35rem; /* 줄 높이 1(20) 안에서 기준선 = 위에서 16.5(글꼴 ascent 19 · descent 6, half-leading −2.5 실측) → 상자를 3.5 아래로 내려 기준선 = 상자 아래끝 − 3.5 + 3.5 = 버튼 바닥 */
+}
+.library-test-page .library-game__install-main { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+.library-test-page .library-game__install-label { color: var(--stds-glob-color-white); white-space: nowrap; }
+.library-test-page .library-game__install.is-waiting .library-game__install-label { color: var(--stds-glob-color-white-70); }
+.library-test-page .library-game__install.is-waiting .library-card__install-bar > span { display: none; }
