@@ -39,8 +39,8 @@ var LIBRARY_QUICK_AD = { game: 'store-30', message: '지금 바로 즐겨보세�
 // 이미지 = 온스토브 스토어 PR 배너 "탭스 5분 플레이"(1380x681)와 같은 그림, Figma 원본을 JPG 85로
 var LIBRARY_QUICK_BANNER = {
   image: 'assets/library/quick-banner-taps.jpg',
-  color: '#082f98', // 카드 배경 (Figma 값)
-  gradient: '#1242be', // 왼쪽 그라데이션 색 — 오른쪽 투명 → 60%부터 이 색
+  // 12-17 사용자 "컨테이너 배경도 그라데이션과 같은 색으로" — 카드가 넓어져도(빠른 실행 남는 폭) 이음매가 안 보이게. Figma 배경 #082f98 대신 그라데이션 색 하나
+  color: '#1242be', // 카드 배경 = 그라데이션 색 (오른쪽 투명 → 60%부터 이 색)
   label: '이벤트',
   title: '스토브 탭스 5분 하고<br>25만 플레이크 받자!',
 };
@@ -1210,7 +1210,7 @@ var LibraryMain = {
            // 페이지(quickPer장)마다 빠른 실행 폭 고정 상자 — 카드들이 동시에 커지고 줄어도 합이 항상 그 폭
            '<div v-for="(page, p) in quickPageList" :key="p" class="library-quick__page" :class="{ \'is-offpage\': p !== quickPage, \'is-full\': page.length === quickStep }">' +
             '<div v-for="g in page" :key="g.key" class="library-quick__card"' +
-              ' :class="{ \'is-active\': g.index === quickActive, \'library-quick__card--ad\': g.ad, \'library-quick__card--banner\': g.banner }" :style="g.banner ? { \'--banner-color\': g.color, \'--banner-gradient\': g.gradient } : null" @mouseenter="hoverQuick(g.index)" @click="openGameDetail($event, g)" @contextmenu.prevent="g.ad || openCardMenu($event, g)">' + // 클릭 = 게임 상세(12-02, 광고 게임 포함)
+              ' :class="{ \'is-active\': g.index === quickActive, \'library-quick__card--ad\': g.ad, \'library-quick__card--banner\': g.banner }" :style="g.banner ? { \'--banner-color\': g.color } : null" @mouseenter="hoverQuick(g.index)" @click="openGameDetail($event, g)" @contextmenu.prevent="g.ad || openCardMenu($event, g)">' + // 클릭 = 게임 상세(12-02, 광고 게임 포함)
               // 일반 배너 타입 (12-17) — 이미지 한 장이 접힘(268x132) → 펼침(244x120)으로 줄며 오른쪽에 붙고, 왼쪽에 그라데이션 + 라벨 · 문구
               '<template v-if="g.banner">' +
                 '<img class="library-quick__banner-img" :src="g.image" alt="" />' +
