@@ -495,3 +495,6 @@
 .library-test-page .library-game__install-label { color: var(--stds-glob-color-white); white-space: nowrap; }
 .library-test-page .library-game__install.is-waiting .library-game__install-label { color: var(--stds-glob-color-white-70); }
 .library-test-page .library-game__install.is-waiting .library-card__install-bar > span { display: none; }
+/* 12-17 3차 사용자 "진행 영역 좀 더 넓혀줘": 막대 칸 폭 = 실행 버튼 폭(숫자를 앞으로 빼기 전 막대 길이 그대로) →
+   묶음 폭 = 숫자 칸 55 + 8 + 버튼 폭. 직전 = 묶음 전체가 버튼 폭(1280에서 막대 약 60) */
+.library-test-page .library-game__install { width: calc((100cqw - (var(--library-cols, 5) - 1) * 2rem) / var(--library-cols, 5) - 3.2rem + 6.3rem); }
