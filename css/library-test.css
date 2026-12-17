@@ -540,3 +540,6 @@
 /* 12-17 15차 사용자 "1280일 때 실행 버튼 120(숫자 깔끔하게), 2560일 때 160": 목록 680(1280) = 120 → 목록 1300(콘텐츠 최대, 2560) = 160, 사이 비례(40/620).
    직전 = 123 → 168(카드 버튼 폭 기준) */
 .library-test-page .library-game__play { width: clamp(12rem, calc(12rem + (100cqw - 68rem) * 0.06452), 16rem); }
+/* 12-17 16차 사용자 "막대, 버튼 길이 최대한 4의 배수": 비례로 늘어난 폭을 4 단위로 반올림(CSS round) — 끝값(막대 100 · 160, 버튼 120 · 160)은 원래 4의 배수 */
+.library-test-page .library-game__install-main { width: round(nearest, clamp(10rem, calc(10rem + (100cqw - 68rem) * 0.09677), 16rem), 0.4rem); }
+.library-test-page .library-game__play { width: round(nearest, clamp(12rem, calc(12rem + (100cqw - 68rem) * 0.06452), 16rem), 0.4rem); }
