@@ -33,6 +33,17 @@ var LIBRARY_QUICK_AD_SLOT = 1; // 0부터 — 두 번째 카드
 // 광고 게임(수박 만들기 2048)은 오너십 없이 설치 없이 플레이하는 게임이라 보유게임이 아니다 —
 // LIBRARY_OWNED에 넣지 않으므로 보유게임 · 빠른 실행 일반 카드 · 우측패널에 나오지 않고 이 광고 자리에만 나온다.
 var LIBRARY_QUICK_AD = { game: 'store-30', message: '지금 바로 즐겨보세요!', action: 'play' };
+// 12-17 광고 두 가지 타입 (하단 메뉴패널 > 빠른 실행): 게임 광고 타입(위 LIBRARY_QUICK_AD) / 일반 배너 타입(아래). 같은 자리라 둘 중 하나만.
+// 일반 배너 타입 (Figma 클라이언트_v3.1 68892:140142) — 게임이 아니라 이벤트 배너. 접힘 120 = 이미지(268x132, 오른쪽 · 세로 가운데),
+// 펼침 = 배경색 + 이미지(244x120 오른쪽) + 왼쪽 그라데이션(176) 위에 라벨 · 문구, 버튼 없음. 색은 배너마다 받는 값(전략배너처럼 데이터).
+// 이미지 = 온스토브 스토어 PR 배너 "탭스 5분 플레이"(1380x681)와 같은 그림, Figma 원본을 JPG 85로
+var LIBRARY_QUICK_BANNER = {
+  image: 'assets/library/quick-banner-taps.jpg',
+  color: '#082f98', // 카드 배경 (Figma 값)
+  gradient: '#1242be', // 왼쪽 그라데이션 색 — 오른쪽 투명 → 60%부터 이 색
+  label: '이벤트',
+  title: '스토브 탭스 5분 하고<br>25만 플레이크 받자!',
+};
 
 // 보유게임 — action: play(실행) · update(업데이트) · install(설치)
 //   played: 마지막 플레이가 몇 분 전인지 (없으면 플레이 기록 없음), total: 총 플레이 시간
@@ -430,7 +441,8 @@ var LibraryMain = {
       queries: [], // 확인한 검색어 칩 (여러 개면 모두 맞는 게임만)
       filter: libraryFilterDefault(), // 필터 레이어 (js/library-filter-component.js) — 보유게임은 정렬에 게임 줄만
       filterOpen: false,
-      quickAd: protoSettingsRead().libraryQuickAd, // 하단 메뉴패널 > 빠른 실행 > 광고
+      quickAd: protoSettingsRead().libraryQuickAd, // 하단 메뉴패널 > 빠른 실행 > 게임 광고 타입
+      quickBanner: protoSettingsRead().libraryQuickBanner, // 하단 메뉴패널 > 빠른 실행 > 일반 배너 타입 (12-17)
       arrowRest: 0, // 방금 누른 화살표(-1 · 1) — 마우스가 나갈 때까지 hover 배경을 끈다
       store: LIBRARY_STORE,
       selected: [], // 선택 UI에서 고른 게임 id (고른 순서)
@@ -447,7 +459,7 @@ var LibraryMain = {
   },
   mounted: function () {
     var vm = this;
-    protoSettingsSubscribe(function (s) { vm.quickAd = s.libraryQuickAd; });
+    protoSettingsSubscribe(function (s) { vm.quickAd = s.libraryQuickAd; vm.quickBanner = s.libraryQuickBanner; });
     this._onResize = function () { vm.snapFloating(); vm.checkHeadStuck(); vm.updateOwnedMinHeight(); vm.updateQuickPer(); };
     // 빠른 실행 폭이 바뀌면(창 크기 · 우측패널 켜고 끄기) 한 페이지 카드 수를 다시 — 창 크기는 resize, 패널은 ResizeObserver
     this._quickRO = window.ResizeObserver && new ResizeObserver(function () { vm.updateQuickPer(); });
@@ -560,6 +572,9 @@ var LibraryMain = {
         cards.splice(Math.min(LIBRARY_QUICK_AD_SLOT, cards.length), 0, Object.assign({}, ad, {
           key: 'ad-' + ad.id, ad: true, message: LIBRARY_QUICK_AD.message, action: LIBRARY_QUICK_AD.action,
         }));
+      } else if (this.quickBanner && cards.length) {
+        // 일반 배너 타입 — 게임 id가 없어 클릭해도 게임 상세로 가지 않고, 우클릭 메뉴도 없다(ad)
+        cards.splice(Math.min(LIBRARY_QUICK_AD_SLOT, cards.length), 0, Object.assign({ key: 'ad-banner', ad: true, banner: true }, LIBRARY_QUICK_BANNER));
       }
       return cards;
     },
@@ -1195,10 +1210,16 @@ var LibraryMain = {
            // 페이지(quickPer장)마다 빠른 실행 폭 고정 상자 — 카드들이 동시에 커지고 줄어도 합이 항상 그 폭
            '<div v-for="(page, p) in quickPageList" :key="p" class="library-quick__page" :class="{ \'is-offpage\': p !== quickPage, \'is-full\': page.length === quickStep }">' +
             '<div v-for="g in page" :key="g.key" class="library-quick__card"' +
-              ' :class="{ \'is-active\': g.index === quickActive, \'library-quick__card--ad\': g.ad }" @mouseenter="hoverQuick(g.index)" @click="openGameDetail($event, g)" @contextmenu.prevent="g.ad || openCardMenu($event, g)">' + // 클릭 = 게임 상세(12-02, 광고 게임 포함)
-              '<img class="library-quick__thumb" :src="g.thumb" alt="" />' +
+              ' :class="{ \'is-active\': g.index === quickActive, \'library-quick__card--ad\': g.ad, \'library-quick__card--banner\': g.banner }" :style="g.banner ? { \'--banner-color\': g.color, \'--banner-gradient\': g.gradient } : null" @mouseenter="hoverQuick(g.index)" @click="openGameDetail($event, g)" @contextmenu.prevent="g.ad || openCardMenu($event, g)">' + // 클릭 = 게임 상세(12-02, 광고 게임 포함)
+              // 일반 배너 타입 (12-17) — 이미지 한 장이 접힘(268x132) → 펼침(244x120)으로 줄며 오른쪽에 붙고, 왼쪽에 그라데이션 + 라벨 · 문구
+              '<template v-if="g.banner">' +
+                '<img class="library-quick__banner-img" :src="g.image" alt="" />' +
+                '<div class="library-quick__banner-shade" aria-hidden="true"></div>' +
+                '<div class="library-quick__banner-text"><span class="library-quick__genre">{{ g.label }}</span><span class="library-quick__name" v-html="g.title"></span></div>' +
+              '</template>' +
+              '<img v-if="!g.banner" class="library-quick__thumb" :src="g.thumb" alt="" />' +
               // 펼친 카드 — 같은 이미지를 크게 깔고 흐리게 + 검정 60%
-              '<div class="library-quick__expanded">' +
+              '<div v-if="!g.banner" class="library-quick__expanded">' +
                 '<div class="library-quick__backdrop"><img :src="g.thumb" alt="" /></div>' +
                 '<div class="library-quick__body">' +
                   '<div class="library-quick__info">' +

@@ -33,7 +33,8 @@ var PROTO_SETTINGS_DEFAULTS = {
   rightPanel: true,  // 클라이언트 레이아웃 — 우측패널 280 (다운로드 관리·스튜디오, 라이브러리는 항상)
   libraryNoOwned: false, // 라이브러리 설정 — 보유게임 없음 화면 (빠른 실행 · 보유게임 · 패널 게임 0개 + 추천 목록)
   libraryQuick: true, // 라이브러리 설정 — 빠른 실행 영역 노출 (사용자 설정으로 숨길 수 있음)
-  libraryQuickAd: true, // 빠른 실행 두 번째 자리 게임 광고 카드
+  libraryQuickAd: true, // 빠른 실행 두 번째 자리 광고 — 게임 광고 타입 (게임 카드 모양)
+  libraryQuickBanner: false, // 빠른 실행 두 번째 자리 광고 — 일반 배너 타입 (12-17). 같은 자리라 게임 광고 타입과 둘 중 하나만
   libraryPanelSpinner: false, // 우측패널 로딩 서클 — 일정 시간 돈 뒤 목록 전체 노출 (스켈레톤 대신 비교용, 사용자 11-13)
   libraryPanelSpinnerAt: 0, // 켠 시각 — 켤 때마다 처음부터
   libraryPanelSkeleton: false, // 우측패널 목록을 10개씩 나눠 불러오기 — 아직 안 온 행은 스켈레톤 (SGVN 로딩 개선 시안)
