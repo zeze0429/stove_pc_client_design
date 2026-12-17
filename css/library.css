@@ -270,12 +270,17 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
+  /* 12-17 사용자: 런처가 커져 펼친 카드가 길어지면 문구 칸도 같이 길어지게(좌우 12) — 줄바꿈은 고정하지 않고 폭에 맞춰(단어 단위, 최대 2줄).
+     펼쳐지는 동안 글자가 다시 줄바꿈되며 출렁이지 않게 게임 카드 body처럼 다 펼친 폭으로 미리 잡는다: 기본 260 - 24, 꽉 찬 페이지는 --quick-open - 24 */
   width: 23.6rem;
   height: 5.8rem;
+  word-break: keep-all;
+  text-wrap: balance; /* 두 줄이 될 때 마지막 줄에 한 단어만 남지 않게("받자!") 두 줄 길이를 고르게 */
   opacity: 0;
   transform: translateY(1.2rem);
   transition: opacity 0.15s ease, transform 0s 0.15s;
 }
+.library-quick__page.is-full .library-quick__banner-text { width: calc(var(--quick-open, 26rem) - 2.4rem); }
 .library-quick__card--banner.is-active .library-quick__banner-text {
   opacity: 1;
   transform: none;
