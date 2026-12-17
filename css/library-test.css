@@ -550,3 +550,5 @@
 .library-test-page .library-hot .library-card__thumb { aspect-ratio: 1; background: none; transform: none; }
 .library-test-page .library-hot .library-card__media img { height: 100%; aspect-ratio: auto; }
 .library-test-page .library-hot .library-card__thumb:hover .library-card__media img { transform: scale(1.08); }
+/* 12-17 사용자 "안내 문구 잘리지 않게 줄바꿈": 추천 카드 안내 문구(구매할 수 없는 게임입니다 등) 한 줄 말줄임 → 단어 단위 줄바꿈. 원본(css/library.css)은 한 줄 말줄임 그대로 */
+.library-test-page .library-hot__note { overflow: visible; white-space: normal; text-overflow: clip; word-break: keep-all; overflow-wrap: anywhere; }
