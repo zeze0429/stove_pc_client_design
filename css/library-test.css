@@ -543,3 +543,10 @@
 /* 12-17 16차 사용자 "막대, 버튼 길이 최대한 4의 배수": 비례로 늘어난 폭을 4 단위로 반올림(CSS round) — 끝값(막대 100 · 160, 버튼 120 · 160)은 원래 4의 배수 */
 .library-test-page .library-game__install-main { width: round(nearest, clamp(10rem, calc(10rem + (100cqw - 68rem) * 0.09677), 16rem), 0.4rem); }
 .library-test-page .library-game__play { width: round(nearest, clamp(12rem, calc(12rem + (100cqw - 68rem) * 0.06452), 16rem), 0.4rem); }
+
+/* ---- 12-17 사용자 "테스트 메뉴 보유게임 없을 때 게임 항목 이상해": 보유게임 없음 추천 목록(.library-hot, 스토어 상품 카드)에도 위 test 보유게임 카드 규칙
+   (칸 4:5 · 이미지 정사각 위에 붙임 · 칸 1.03 확대 · 바탕 inverse-elevation-6)이 걸려 썸네일 아래 빈칸이 생기고 뱃지가 떠 보였음 →
+   추천 카드는 원본 라이브러리 추천 카드 그대로(css/library.css: 정사각 칸 · 이미지 꽉 채움 · 이미지만 1.08 확대 · 바탕 없음). 카드 간격(20)은 test 그대로 */
+.library-test-page .library-hot .library-card__thumb { aspect-ratio: 1; background: none; transform: none; }
+.library-test-page .library-hot .library-card__media img { height: 100%; aspect-ratio: auto; }
+.library-test-page .library-hot .library-card__thumb:hover .library-card__media img { transform: scale(1.08); }
