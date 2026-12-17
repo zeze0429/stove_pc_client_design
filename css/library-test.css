@@ -506,3 +506,9 @@
 /* 12-17 5차 사용자 "바 길이는 카드 기본 사이즈일 때 길이로": 카드 기본(1280 최소 창) = 칸 155 → 설치 막대 155 − 16 × 2 = 123(실측) 고정.
    창이 넓어져도 막대는 123 그대로(직전 = 실행 버튼 폭을 따라 창에 맞춰 늘어남). 묶음 = 숫자 칸 55 + 8 + 123 = 186 */
 .library-test-page .library-game__install { width: 18.6rem; }
+/* 12-17 6차 사용자 "100으로 고정 · 퍼센트 높이를 (진행 상태 + 바) 높이와 비슷해 보이게 키워도": 
+   ① 막대 = 100 고정(직전 123). ② 숫자 = Title3 32(Medium 그대로) — 숫자 잉크 높이 23.9 ≈ 묶음(라벨 글자 위끝 ~ 막대 바닥) 22.1.
+      타이포 단계 중 가장 가까움(Title4 24 = 잉크 18). 세로 가운데 = 묶음 가운데(실측 맞춤), 숫자 칸 = "100%" 폭. 직전 = Title5 20 */
+.library-test-page .library-game__install-pct { font-size: 3.2rem; min-width: 8.3rem; margin-bottom: -0.57rem; } /* "100%" 폭 82.8 · 숫자 잉크 가운데 = 묶음 가운데(바닥 위 11.05) 되게 아래로 5.7 실측 */
+.library-test-page .library-game__install { width: auto; }
+.library-test-page .library-game__install-main { flex: none; width: 10rem; }
