@@ -524,3 +524,8 @@
 /* 12-17 11차 사용자 "설정 버튼 숨겨볼게, 어차피 우클릭하면 메뉴 나오니까": 리스트형 설정(톱니) 버튼 숨김 — 게임 메뉴는 행 우클릭으로.
    실행 · 설치 중 버튼은 그 자리(행 오른쪽 35)로 붙음. 직전 = 실행 버튼 옆 8 · tertiary 32 */
 .library-test-page .library-game__setting { display: none; }
+/* 12-17 12차 사용자 "바 길이도 프레임 사이즈 길어지면 길어지게": 1280(최소) = 100 그대로, 창이 넓어지면 실행 버튼이 늘어나는 만큼 같이 늘어남
+   → 막대 = 버튼 폭(카드 한 칸 − 32, 1280에서 123) − 23. 열 수가 바뀌는 구간에서는 버튼처럼 같이 줄었다 늘어남. 직전 = 100 고정 */
+.library-test-page .library-game__install-main { width: calc((100cqw - (var(--library-cols, 5) - 1) * 2rem) / var(--library-cols, 5) - 3.2rem - 2.3rem); }
+/* 12-17 12차 보정: 열이 4 → 5로 바뀌는 1420 근처에서 버튼이 116으로 줄어 막대가 93(1280보다 짧음, 실측) → 1280 길이 100을 최소로 */
+.library-test-page .library-game__install-main { width: max(10rem, calc((100cqw - (var(--library-cols, 5) - 1) * 2rem) / var(--library-cols, 5) - 3.2rem - 2.3rem)); }
