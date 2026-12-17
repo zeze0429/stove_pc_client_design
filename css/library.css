@@ -278,7 +278,7 @@
   width: 12.8rem;
   height: 5.8rem;
   word-break: keep-all;
-  text-wrap: balance; /* 두 줄이 될 때 마지막 줄에 한 단어만 남지 않게("받자!") 두 줄 길이를 고르게 */
+  /* 12-17 줄 길이를 고르게 나누는 balance는 뺌 — 사용자 "여백 앞까지 한 줄에 들어가는 글자가 많아지게"(첫 줄을 꽉 채우고 넘치는 것만 다음 줄) */
   opacity: 0;
   transform: translateY(1.2rem);
   transition: opacity 0.15s ease, transform 0s 0.15s;
