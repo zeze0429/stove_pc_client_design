@@ -228,30 +228,39 @@
 /* 빠른 실행 광고 — 일반 배너 타입 (12-17, Figma 클라이언트_v3.1 68892:140142).
    게임 광고 타입(게임 카드 모양)과 같은 두 번째 자리 · 같은 AD 뱃지 · 같은 테두리. 버튼 없음.
    접힘 120: 이미지 268 x 132를 오른쪽 · 세로 가운데에 붙여 오른쪽 부분만 보임.
-   펼침: 배경색(--banner-color) + 이미지 244 x 120 오른쪽 + 이미지 왼쪽 끝부터 176 그라데이션(오른쪽 투명 → 60%부터 --banner-color) 위에 라벨 · 문구(왼 12 · 위 31, 236 x 58 세로 가운데).
+   펼침: 이미지 244 x 120 오른쪽 + 이미지 왼쪽 끝부터 176 그라데이션(오른쪽 투명 → 60%부터 --banner-color, 그 왼쪽은 같은 색) 위에 라벨 · 문구(왼 12 · 위 31, 236 x 58 세로 가운데).
    이미지는 한 장 — 접힘 크기(1.1배)에서 펼침 크기로 오른쪽 기준으로 줄어든다. 색은 배너마다 받는 값이라 데이터(js LIBRARY_QUICK_BANNER).
    12-17 사용자: 카드가 260보다 넓어질 때(빠른 실행 남는 폭) 그라데이션이 왼쪽에 남아 어색 → 그라데이션 왼쪽 끝 = 이미지 왼쪽 끝으로 이미지에 붙이고,
    카드 배경도 그라데이션과 같은 색(Figma #082f98 대신) — 그라데이션 왼쪽은 같은 색이 이어진다 */
-.library-quick__card--banner.is-active { background: var(--banner-color); }
-.library-quick__banner-img {
+/* 12-17 펼쳐지는 동안 왼쪽 경계가 보이던 것(사용자) — 이미지만 1.1배에서 줄고 그라데이션은 그대로라 이미지 끝이 그라데이션 밖으로 삐져나오고,
+   그라데이션(0.2초) · 카드 배경(0.4초)이 따로 나타나 그라데이션 왼쪽 끝이 선처럼 보였다.
+   → 이미지 + 그라데이션을 한 묶음(art)으로 같이 줄이고, 카드 배경 대신 그라데이션 왼쪽을 배경색으로 길게 이어 한 장이 한 번에 나타나게 */
+.library-quick__card--banner.is-active { background: transparent; }
+.library-quick__banner-art {
   position: absolute;
   top: 50%;
   right: 0;
   width: 24.4rem;
   height: 12rem;
-  object-fit: cover;
   transform: translateY(-50%) scale(1.1);
   transform-origin: right center;
   transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.library-quick__card--banner.is-active .library-quick__banner-img { transform: translateY(-50%); }
+.library-quick__card--banner.is-active .library-quick__banner-art { transform: translateY(-50%); }
+.library-quick__banner-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* 그라데이션: 이미지 왼쪽 끝부터 176(오른쪽 투명 → 60% = 105.6부터 배경색), 그 왼쪽은 카드 끝까지 배경색 (카드가 넓어져도 덮도록 길게, 카드 밖은 잘림) */
 .library-quick__banner-shade {
   position: absolute;
   top: 0;
-  right: 6.8rem; /* 왼쪽 끝 = 이미지 왼쪽 끝 (카드 오른쪽에서 244) — 폭 176이라 오른쪽은 244 - 176 */
-  width: 17.6rem;
-  height: 100%;
-  background: linear-gradient(to left, color-mix(in srgb, var(--banner-color) 0%, transparent) 0%, var(--banner-color) 60%);
+  bottom: 0;
+  right: 6.8rem;
+  left: -200rem;
+  background: linear-gradient(to left, color-mix(in srgb, var(--banner-color) 0%, transparent) 0, var(--banner-color) 10.56rem);
   opacity: 0;
   transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }

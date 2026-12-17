@@ -1213,8 +1213,11 @@ var LibraryMain = {
               ' :class="{ \'is-active\': g.index === quickActive, \'library-quick__card--ad\': g.ad, \'library-quick__card--banner\': g.banner }" :style="g.banner ? { \'--banner-color\': g.color } : null" @mouseenter="hoverQuick(g.index)" @click="openGameDetail($event, g)" @contextmenu.prevent="g.ad || openCardMenu($event, g)">' + // 클릭 = 게임 상세(12-02, 광고 게임 포함)
               // 일반 배너 타입 (12-17) — 이미지 한 장이 접힘(268x132) → 펼침(244x120)으로 줄며 오른쪽에 붙고, 왼쪽에 그라데이션 + 라벨 · 문구
               '<template v-if="g.banner">' +
-                '<img class="library-quick__banner-img" :src="g.image" alt="" />' +
-                '<div class="library-quick__banner-shade" aria-hidden="true"></div>' +
+                // 12-17 이미지 + 그라데이션(왼쪽으로 배경색까지 이어진 한 장)을 한 묶음으로 — 같이 줄어들고 같이 나타나 펼쳐지는 동안 경계가 안 보이게
+                '<div class="library-quick__banner-art">' +
+                  '<img class="library-quick__banner-img" :src="g.image" alt="" />' +
+                  '<div class="library-quick__banner-shade" aria-hidden="true"></div>' +
+                '</div>' +
                 '<div class="library-quick__banner-text"><span class="library-quick__genre">{{ g.label }}</span><span class="library-quick__name" v-html="g.title"></span></div>' +
               '</template>' +
               '<img v-if="!g.banner" class="library-quick__thumb" :src="g.thumb" alt="" />' +
