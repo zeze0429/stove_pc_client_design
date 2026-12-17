@@ -47,7 +47,12 @@
       <span class="os-window__size" hidden></span>
       <script>
         // 캐시된 예전 HTML이 뜨지 않도록 시각을 붙여 연다 (js/gnb-component.js gnbFreshUrl 참고)
-        document.querySelector('.os-content').src = 'app-shell.html?_=' + Date.now();
+        // 12-17 공유 링크용 — main.html?page=library-test 처럼 주면 그 페이지(사이드바 메뉴 선택된 상태)로 시작. 없거나 영문 · 숫자 · - 가 아니면 스토어(app-shell)
+        (function () {
+          var page = new URLSearchParams(location.search).get('page');
+          var start = page && /^[a-z0-9-]+$/.test(page) ? page + '.html' : 'app-shell.html';
+          document.querySelector('.os-content').src = start + '?_=' + Date.now();
+        })();
       </script>
     </div>
 
