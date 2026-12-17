@@ -35,7 +35,7 @@ var LIBRARY_QUICK_AD_SLOT = 1; // 0부터 — 두 번째 카드
 var LIBRARY_QUICK_AD = { game: 'store-30', message: '지금 바로 즐겨보세요!', action: 'play' };
 // 12-17 광고 두 가지 타입 (하단 메뉴패널 > 빠른 실행): 게임 광고 타입(위 LIBRARY_QUICK_AD) / 일반 배너 타입(아래). 같은 자리라 둘 중 하나만.
 // 일반 배너 타입 (Figma 클라이언트_v3.1 68892:140142) — 게임이 아니라 이벤트 배너. 접힘 120 = 이미지(268x132, 오른쪽 · 세로 가운데),
-// 펼침 = 배경색 + 이미지(244x120 오른쪽) + 왼쪽 그라데이션(176) 위에 라벨 · 문구, 버튼 없음. 색은 배너마다 받는 값(전략배너처럼 데이터).
+// 펼침 = 같은 이미지(268x132 그대로 — 12-17 사용자 "이미지 사이즈 똑같이") + 이미지 왼쪽 끝부터 그라데이션(176, 그 왼쪽은 같은 색) 위에 라벨 · 문구, 버튼 없음. 색은 배너마다 받는 값(전략배너처럼 데이터).
 // 이미지 = 온스토브 스토어 PR 배너 "탭스 5분 플레이"(1380x681)와 같은 그림, Figma 원본을 JPG 85로
 var LIBRARY_QUICK_BANNER = {
   image: 'assets/library/quick-banner-taps.jpg',
@@ -1213,7 +1213,7 @@ var LibraryMain = {
               ' :class="{ \'is-active\': g.index === quickActive, \'library-quick__card--ad\': g.ad, \'library-quick__card--banner\': g.banner }" :style="g.banner ? { \'--banner-color\': g.color } : null" @mouseenter="hoverQuick(g.index)" @click="openGameDetail($event, g)" @contextmenu.prevent="g.ad || openCardMenu($event, g)">' + // 클릭 = 게임 상세(12-02, 광고 게임 포함)
               // 일반 배너 타입 (12-17) — 이미지 한 장이 접힘(268x132) → 펼침(244x120)으로 줄며 오른쪽에 붙고, 왼쪽에 그라데이션 + 라벨 · 문구
               '<template v-if="g.banner">' +
-                // 12-17 이미지 + 그라데이션(왼쪽으로 배경색까지 이어진 한 장)을 한 묶음으로 — 같이 줄어들고 같이 나타나 펼쳐지는 동안 경계가 안 보이게
+                // 12-17 이미지 + 그라데이션(왼쪽으로 배경색까지 이어진 한 장)을 한 묶음으로 — 이미지 크기는 접힘 · 펼침 같고(268 x 132), 그라데이션이 이미지에 붙어 펼쳐지는 동안 경계가 안 보이게
                 '<div class="library-quick__banner-art">' +
                   '<img class="library-quick__banner-img" :src="g.image" alt="" />' +
                   '<div class="library-quick__banner-shade" aria-hidden="true"></div>' +
