@@ -521,3 +521,6 @@
 .library-test-page .library-game__install-pct { font-size: 2.8rem; min-width: 7.3rem; margin-bottom: -0.38rem; } /* "100%" 폭 72.5 · 숫자 잉크 21.3, 가운데 = 묶음 · 버튼 가운데(실측 0.01 차) */
 /* 12-17 10차 사용자 "레귤러로 리스트형만": 리스트형 숫자 굵기 Medium 500 → Regular 400(카드형은 Figma Title5-M 그대로) */
 .library-test-page .library-game__install-pct { font-weight: 400; }
+/* 12-17 11차 사용자 "설정 버튼 숨겨볼게, 어차피 우클릭하면 메뉴 나오니까": 리스트형 설정(톱니) 버튼 숨김 — 게임 메뉴는 행 우클릭으로.
+   실행 · 설치 중 버튼은 그 자리(행 오른쪽 35)로 붙음. 직전 = 실행 버튼 옆 8 · tertiary 32 */
+.library-test-page .library-game__setting { display: none; }
