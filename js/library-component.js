@@ -1450,8 +1450,19 @@ var LibraryMain = {
                   '<span v-if="g.lastPlayed">{{ g.lastPlayed }}</span><i v-if="g.lastPlayed && g.total" class="library-game__dot" aria-hidden="true"></i><span v-if="g.total">{{ g.total }}</span>' +
                 '</p>' +
               '</div>' +
+              // 12-17 test 설치 중(사용자 "카드형 설치 인터랙션 리스트형에도" + "UI를 좀 더 고려"): 진행 상태는 카드와 같은 부품(진행률 · 라벨 · 막대, 같은 클래스 · 값),
+              // 자리만 행에 맞게 — 실행 버튼 바로 왼쪽에 버튼과 같은 폭으로(행마다 막대가 같은 세로줄에 정렬), 누른 버튼은 그 자리에서 일시정지 · 이어받기 · 취소로 바뀜.
+              // 썸네일 · 이름 · 장르는 그대로 보여 어떤 게임인지 안 가림(카드는 썸네일 위를 덮지만 행은 옆 칸이 있어서). 선택 UI 중에도 상태는 보임(버튼만 숨김)
+              '<div v-if="libTest && installs[g.id]" class="library-game__install" :class="{ \'is-done\': installs[g.id].done }" data-name="installing">' +
+                '<p class="library-card__install-status" :class="{ \'is-waiting\': installs[g.id].waiting }"><span v-if="!installs[g.id].waiting" class="library-card__install-pct">{{ Math.floor(installs[g.id].pct) }}%</span><span class="library-card__install-label">{{ installs[g.id].waiting ? \'대기 중\' : installs[g.id].paused ? \'일시정지 됨\' : installs[g.id].kind === \'update\' ? \'업데이트 중\' : \'설치 중\' }}</span></p>' +
+                '<span class="library-card__install-bar" :class="{ \'is-paused\': installs[g.id].paused && !installs[g.id].waiting }" aria-hidden="true"><span :style="{ width: installs[g.id].pct + \'%\' }"></span></span>' +
+              '</div>' +
               '<div v-if="!selecting" class="library-game__actions" data-name="right">' +
-                '<button class="stds-button stds-button-blue library-game__play" :class="libTest ? \'stds-button-sm\' : \'stds-button-md\'" type="button" @click.stop="onCardAction(g, $event)"><i :class="actionIcon(g.action)"></i>{{ LIBRARY_TEST_ACTION_TEXT[g.action] }}</button>' +
+                '<button v-if="libTest && installs[g.id]" class="stds-button stds-button-tertiary stds-button-sm library-game__play library-game__install-button" type="button" @click.stop="installs[g.id].waiting ? cancelInstall(g) : toggleInstallPause(g)">' +
+                  '<template v-if="installs[g.id].waiting"><i class="ic-v2-control-close-line"></i>취소</template>' +
+                  '<template v-else><i :class="installs[g.id].paused ? \'ic-v2-object-download-line\' : \'ic-v2-media-av-pause-fill\'"></i>{{ installs[g.id].paused ? \'이어받기\' : \'일시정지\' }}</template>' +
+                '</button>' +
+                '<button v-else class="stds-button stds-button-blue library-game__play" :class="libTest ? \'stds-button-sm\' : \'stds-button-md\'" type="button" @click.stop="onCardAction(g, $event)"><i :class="actionIcon(g.action)"></i>{{ LIBRARY_TEST_ACTION_TEXT[g.action] }}</button>' +
                 '<button class="stds-button stds-button-tertiary is-icon-only library-game__setting" :class="libTest ? \'stds-button-sm\' : \'stds-button-md\'" type="button" aria-label="게임 설정" @click.stop="openCardMenu($event, g)"><i class="ic-v2-navigation-setting-fill"></i></button>' +
               '</div>' +
             '</div>' +
