@@ -270,9 +270,12 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  /* 12-17 사용자: 런처가 커져 펼친 카드가 길어지면 문구 칸도 같이 길어지게(좌우 12) — 줄바꿈은 고정하지 않고 폭에 맞춰(단어 단위, 최대 2줄).
-     펼쳐지는 동안 글자가 다시 줄바꿈되며 출렁이지 않게 게임 카드 body처럼 다 펼친 폭으로 미리 잡는다: 기본 260 - 24, 꽉 찬 페이지는 --quick-open - 24 */
-  width: 23.6rem;
+  /* 12-17 사용자: 런처가 커져 펼친 카드가 길어지면 문구 칸도 같이 길어지게 — 줄바꿈은 고정하지 않고 폭에 맞춰(단어 단위, 최대 2줄).
+     단 오른쪽 이미지(접힌 썸네일 120 자리)에는 안 들어가게 오른쪽 여백 160(사용자 "120 + 여유").
+     기본 펼침 260은 160을 빼면 88이라 두 줄에 안 들어가서, 그 구간만 여백을 썸네일 경계 120까지 줄인다(문구 칸 최소 128 = 260 - 12 - 120).
+     → 폭 = min(max(펼친 폭 - 12 - 160, 128), 펼친 폭 - 12 - 120): 260 = 128(여백 120) · 300부터 여백 160.
+     펼쳐지는 동안 글자가 다시 줄바꿈되며 출렁이지 않게 게임 카드 body처럼 다 펼친 폭(--quick-open)으로 미리 잡는다 */
+  width: 12.8rem;
   height: 5.8rem;
   word-break: keep-all;
   text-wrap: balance; /* 두 줄이 될 때 마지막 줄에 한 단어만 남지 않게("받자!") 두 줄 길이를 고르게 */
@@ -280,7 +283,7 @@
   transform: translateY(1.2rem);
   transition: opacity 0.15s ease, transform 0s 0.15s;
 }
-.library-quick__page.is-full .library-quick__banner-text { width: calc(var(--quick-open, 26rem) - 2.4rem); }
+.library-quick__page.is-full .library-quick__banner-text { width: min(max(calc(var(--quick-open, 26rem) - 17.2rem), 12.8rem), calc(var(--quick-open, 26rem) - 13.2rem)); }
 .library-quick__card--banner.is-active .library-quick__banner-text {
   opacity: 1;
   transform: none;
