@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="css/radio.css?v=1" />
   <link rel="stylesheet" href="css/desktop.css?v=55" />
   <link rel="stylesheet" href="css/notice.css?v=16" />
-  <script src="js/proto-settings.js?v=45"></script>
+  <script src="js/proto-settings.js?v=46"></script>
   <script>
     // 업데이트 버튼·공지사항·다운로드 관리·스튜디오 테스트·메뉴 강조·PR 배너 종류는 저장해 두지 않는다 —
     // 미리보기에 새로 들어올 때마다 아래 기본 상태로 시작한다(
@@ -214,7 +214,7 @@
           <span class="proto-panel__label">보유게임 없음</span>
           <button class="proto-switch" type="button" role="switch" data-proto-key="libraryNoOwned" aria-label="보유게임 없음"></button>
         </div>
-        <!-- 빠른 실행 — 스위치 + 아래 두 줄: 광고 타입(게임 광고 / 일반 배너). 같은 자리라 둘 중 하나만, 둘 다 끄면 광고 없음 (사용자 12-17,
+        <!-- 빠른 실행 — 스위치 + 아래 두 줄: 광고 타입(게임 광고 / 일반 배너 1 · 2). 같은 자리라 셋 중 하나만, 둘 다 끄면 광고 없음 (사용자 12-17,
              한 줄에 글자가 다 안 들어가서 PR영역처럼 체크박스를 아래 줄로) -->
         <div class="proto-panel__row">
           <span class="proto-panel__label">빠른 실행</span>
@@ -231,7 +231,15 @@
           <label class="proto-check">
             <input type="checkbox" data-proto-key="libraryQuickBanner" />
             <span class="proto-check__box"><svg viewBox="0 0 12 12" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5 5 9.5 10 3"></path></svg></span>
-            일반 배너 타입
+            일반 배너 타입 1
+          </label>
+        </div>
+        <!-- 12-18 일반 배너 타입 2 — 이미지 두 장(접힘 썸네일 · 펼침 이미지), 타입 1은 이미지 한 장 -->
+        <div class="proto-panel__sub" data-proto-parent="libraryQuick">
+          <label class="proto-check">
+            <input type="checkbox" data-proto-key="libraryQuickBanner2" />
+            <span class="proto-check__box"><svg viewBox="0 0 12 12" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5 5 9.5 10 3"></path></svg></span>
+            일반 배너 타입 2
           </label>
         </div>
         <!-- 12-18 눈 내리기 — 라운지 크리스마스 눈(js/snow-decor.js). 눈은 library-test에만 있어서 이 줄도 library-test일 때만 노출(data-proto-pages) -->
@@ -452,8 +460,9 @@
           if (el.type === 'radio') panel.querySelectorAll('input[name="' + el.name + '"]').forEach(function (o) { patch[o.dataset.protoKey] = o === el; });
           if (el.checked && el.dataset.protoKey === 'prStrategic') patch.prBasic = false;
           // 빠른 실행 광고 타입도 하나만 — 게임 광고 타입 ↔ 일반 배너 타입 (12-17)
-          if (el.checked && el.dataset.protoKey === 'libraryQuickAd') patch.libraryQuickBanner = false;
-          if (el.checked && el.dataset.protoKey === 'libraryQuickBanner') patch.libraryQuickAd = false;
+          // 12-18 일반 배너 타입 2 추가 — 셋 중 고른 것만 켠다
+          var quickAdKeys = ['libraryQuickAd', 'libraryQuickBanner', 'libraryQuickBanner2'];
+          if (el.checked && quickAdKeys.indexOf(el.dataset.protoKey) >= 0) quickAdKeys.forEach(function (k) { if (k !== el.dataset.protoKey) patch[k] = false; });
           // PR 배너 체크가 둘 다 꺼지면 PR영역 스위치도 끈다 (사용자 11-25)
           if (!el.checked && (el.dataset.protoKey === 'prBasic' || el.dataset.protoKey === 'prStrategic')) {
             var now = protoSettingsRead();

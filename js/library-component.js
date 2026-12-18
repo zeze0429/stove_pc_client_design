@@ -46,6 +46,16 @@ var LIBRARY_QUICK_BANNER = {
   label: '이벤트',
   title: '스토브 탭스 5분 하고 25만 플레이크 받자!', // 12-17 줄바꿈 고정 안 함 — 카드 폭에 맞춰 자연스럽게 (최대 2줄)
 };
+// 12-18 일반 배너 타입 2 (Figma 클라이언트_v3.1 68949:143756) — 이미지 두 장. 위(타입 1)는 이미지 한 장이라 타입 1.
+// 접힘 = 정사각 썸네일(120 x 120) 한 장, 펼침 = 배경색 + 오른쪽에 붙은 다른 이미지(154 x 120) + 라벨 · 문구(타입 1과 같은 자리 · 글자), 버튼 없음.
+// 펼침 이미지 가장자리가 배경색과 같아 그라데이션 없음. 썸네일은 Figma 원본이 120 x 120(1배)
+var LIBRARY_QUICK_BANNER2 = {
+  thumb: 'assets/library/quick-banner-beaverrocks-thumb.png',
+  image: 'assets/library/quick-banner-beaverrocks.jpg',
+  color: '#01002e', // 펼친 카드 배경 (Figma 값 — 배너마다 받는 값)
+  label: '비버롹스 2026 온라인 전시관',
+  title: '올해의 인디게임을<br>무료로 만나보세요!', // Figma 줄바꿈 그대로
+};
 
 // 보유게임 — action: play(실행) · update(업데이트) · install(설치)
 //   played: 마지막 플레이가 몇 분 전인지 (없으면 플레이 기록 없음), total: 총 플레이 시간
@@ -444,7 +454,8 @@ var LibraryMain = {
       filter: libraryFilterDefault(), // 필터 레이어 (js/library-filter-component.js) — 보유게임은 정렬에 게임 줄만
       filterOpen: false,
       quickAd: protoSettingsRead().libraryQuickAd, // 하단 메뉴패널 > 빠른 실행 > 게임 광고 타입
-      quickBanner: protoSettingsRead().libraryQuickBanner, // 하단 메뉴패널 > 빠른 실행 > 일반 배너 타입 (12-17)
+      quickBanner: protoSettingsRead().libraryQuickBanner, // 하단 메뉴패널 > 빠른 실행 > 일반 배너 타입 1 (12-17)
+      quickBanner2: protoSettingsRead().libraryQuickBanner2, // 하단 메뉴패널 > 빠른 실행 > 일반 배너 타입 2 (12-18)
       arrowRest: 0, // 방금 누른 화살표(-1 · 1) — 마우스가 나갈 때까지 hover 배경을 끈다
       store: LIBRARY_STORE,
       selected: [], // 선택 UI에서 고른 게임 id (고른 순서)
@@ -461,7 +472,7 @@ var LibraryMain = {
   },
   mounted: function () {
     var vm = this;
-    protoSettingsSubscribe(function (s) { vm.quickAd = s.libraryQuickAd; vm.quickBanner = s.libraryQuickBanner; });
+    protoSettingsSubscribe(function (s) { vm.quickAd = s.libraryQuickAd; vm.quickBanner = s.libraryQuickBanner; vm.quickBanner2 = s.libraryQuickBanner2; });
     this._onResize = function () { vm.snapFloating(); vm.checkHeadStuck(); vm.updateOwnedMinHeight(); vm.updateQuickPer(); };
     // 빠른 실행 폭이 바뀌면(창 크기 · 우측패널 켜고 끄기) 한 페이지 카드 수를 다시 — 창 크기는 resize, 패널은 ResizeObserver
     this._quickRO = window.ResizeObserver && new ResizeObserver(function () { vm.updateQuickPer(); });
@@ -577,6 +588,9 @@ var LibraryMain = {
       } else if (this.quickBanner && cards.length) {
         // 일반 배너 타입 — 게임 id가 없어 클릭해도 게임 상세로 가지 않고, 우클릭 메뉴도 없다(ad)
         cards.splice(Math.min(LIBRARY_QUICK_AD_SLOT, cards.length), 0, Object.assign({ key: 'ad-banner', ad: true, banner: true }, LIBRARY_QUICK_BANNER));
+      } else if (this.quickBanner2 && cards.length) {
+        // 일반 배너 타입 2 (12-18) — 이미지 두 장(접힘 썸네일 · 펼침 이미지)
+        cards.splice(Math.min(LIBRARY_QUICK_AD_SLOT, cards.length), 0, Object.assign({ key: 'ad-banner2', ad: true, banner2: true }, LIBRARY_QUICK_BANNER2));
       }
       return cards;
     },
@@ -1218,7 +1232,7 @@ var LibraryMain = {
            // 페이지(quickPer장)마다 빠른 실행 폭 고정 상자 — 카드들이 동시에 커지고 줄어도 합이 항상 그 폭
            '<div v-for="(page, p) in quickPageList" :key="p" class="library-quick__page" :class="{ \'is-offpage\': p !== quickPage, \'is-full\': page.length === quickStep }">' +
             '<div v-for="g in page" :key="g.key" class="library-quick__card"' +
-              ' :class="{ \'is-active\': g.index === quickActive, \'library-quick__card--ad\': g.ad, \'library-quick__card--banner\': g.banner }" :style="g.banner ? { \'--banner-color\': g.color } : null" @mouseenter="hoverQuick(g.index)" @click="openGameDetail($event, g)" @contextmenu.prevent="g.ad || openCardMenu($event, g)">' + // 클릭 = 게임 상세(12-02, 광고 게임 포함)
+              ' :class="{ \'is-active\': g.index === quickActive, \'library-quick__card--ad\': g.ad, \'library-quick__card--banner\': g.banner, \'library-quick__card--banner2\': g.banner2 }" :style="(g.banner || g.banner2) ? { \'--banner-color\': g.color } : null" @mouseenter="hoverQuick(g.index)" @click="openGameDetail($event, g)" @contextmenu.prevent="g.ad || openCardMenu($event, g)">' + // 클릭 = 게임 상세(12-02, 광고 게임 포함)
               // 일반 배너 타입 (12-17) — 이미지 한 장이 접힘(268x132) → 펼침(244x120)으로 줄며 오른쪽에 붙고, 왼쪽에 그라데이션 + 라벨 · 문구
               '<template v-if="g.banner">' +
                 // 12-17 이미지 + 그라데이션(왼쪽으로 배경색까지 이어진 한 장)을 한 묶음으로 — 이미지 크기는 접힘 · 펼침 같고(268 x 132), 그라데이션이 이미지에 붙어 펼쳐지는 동안 경계가 안 보이게
@@ -1228,9 +1242,14 @@ var LibraryMain = {
                 '</div>' +
                 '<div class="library-quick__banner-text"><span class="library-quick__genre">{{ g.label }}</span><span class="library-quick__name" v-html="g.title"></span></div>' +
               '</template>' +
+              // 일반 배너 타입 2 (12-18) — 접힘 썸네일(아래 공용 thumb)이 사라지면 배경색 + 오른쪽 펼침 이미지 + 라벨 · 문구(타입 1과 같은 글자 칸)
+              '<template v-if="g.banner2">' +
+                '<img class="library-quick__banner2-img" :src="g.image" alt="" />' +
+                '<div class="library-quick__banner-text"><span class="library-quick__genre">{{ g.label }}</span><span class="library-quick__name" v-html="g.title"></span></div>' +
+              '</template>' +
               '<img v-if="!g.banner" class="library-quick__thumb" :src="g.thumb" alt="" />' +
               // 펼친 카드 — 같은 이미지를 크게 깔고 흐리게 + 검정 60%
-              '<div v-if="!g.banner" class="library-quick__expanded">' +
+              '<div v-if="!g.banner && !g.banner2" class="library-quick__expanded">' +
                 '<div class="library-quick__backdrop"><img :src="g.thumb" alt="" /></div>' +
                 '<div class="library-quick__body">' +
                   '<div class="library-quick__info">' +
