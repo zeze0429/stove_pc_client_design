@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="css/radio.css?v=1" />
   <link rel="stylesheet" href="css/desktop.css?v=55" />
   <link rel="stylesheet" href="css/notice.css?v=16" />
-  <script src="js/proto-settings.js?v=44"></script>
+  <script src="js/proto-settings.js?v=45"></script>
   <script>
     // 업데이트 버튼·공지사항·다운로드 관리·스튜디오 테스트·메뉴 강조·PR 배너 종류는 저장해 두지 않는다 —
     // 미리보기에 새로 들어올 때마다 아래 기본 상태로 시작한다(
@@ -233,6 +233,11 @@
             <span class="proto-check__box"><svg viewBox="0 0 12 12" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5 5 9.5 10 3"></path></svg></span>
             일반 배너 타입
           </label>
+        </div>
+        <!-- 12-18 눈 내리기 — 라운지 크리스마스 눈(js/snow-decor.js). 눈은 library-test에만 있어서 이 줄도 library-test일 때만 노출(data-proto-pages) -->
+        <div class="proto-panel__row" data-proto-pages="library-test.html">
+          <span class="proto-panel__label">눈 내리기</span>
+          <button class="proto-switch" type="button" role="switch" data-proto-key="librarySnow" aria-label="눈 내리기"></button>
         </div>
         <div class="proto-panel__row">
           <span class="proto-panel__label">패널 로딩 서클</span>
@@ -478,6 +483,8 @@
         var page = '';
         try { page = frame.contentWindow.location.pathname.split('/').pop(); } catch (e) {}
         PAGE_SECTIONS.forEach(function (sec) { sec.el.hidden = sec.pages.indexOf(page) < 0; });
+        // 12-18 섹션 안 한 줄만 특정 페이지에서 — data-proto-pages="a.html b.html"
+        document.querySelectorAll('#protoPanel [data-proto-pages]').forEach(function (row) { row.hidden = row.dataset.protoPages.split(' ').indexOf(page) < 0; });
       }
       frame.addEventListener('load', syncClientLayout);
       syncClientLayout();

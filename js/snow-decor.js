@@ -7,7 +7,7 @@
  * 라운지와 다른 점(이번 범위 = 떨어지는 눈 + 클릭 시 부서짐만):
  *   · 바닥에 쌓이는 눈(bank) · 별 커서 · 커서 반짝이 꼬리 · 캐릭터(눈사람 · 불꽃) · 글쓰기 버튼 눈 쌓임은 뺌
  *   · 층: 라운지 decor-fg(902)는 페이지 전체 위 → 우리 클라이언트는 유틸리티 바(110) 위 · 알림/내 정보 팝업(150) · 센터 팝업(200) 아래 = 120 (임시, css/library-test.css)
- * 끄려면 library-test.html의 이 스크립트 한 줄만 빼면 된다.
+ * 하단 패널 라이브러리 설정 '눈 내리기'로 켜고 끔(12-18). 아예 빼려면 library-test.html의 이 스크립트 한 줄만 지우면 된다.
  */
 (function () {
   'use strict';
@@ -55,15 +55,19 @@
     size();
     // 라운지와 같이 크기 변화는 180ms(resizeIntervalMs)에 한 번만 반영
     new ResizeObserver(function () { if (!timer) timer = setTimeout(function () { timer = 0; size(); }, N.resizeIntervalMs); }).observe(wrap);
-    eng.setPaused(document.hidden);
-    document.addEventListener('visibilitychange', function () { eng.setPaused(document.hidden); });
+    // 12-18 하단 패널 라이브러리 설정 '눈 내리기'(librarySnow) — 끄면 숨기고 멈춤, 켜면 이어서 내림
+    function snowOn() { return typeof protoSettingsRead !== 'function' || protoSettingsRead().librarySnow !== false; }
+    function sync() { var on = snowOn(); wrap.hidden = !on; eng.setPaused(!on || document.hidden); }
+    sync();
+    if (typeof protoSettingsSubscribe === 'function') protoSettingsSubscribe(sync);
+    document.addEventListener('visibilitychange', sync);
     reduce.addEventListener('change', function (e) { eng.setReducedMotion(e.matches); });
     new MutationObserver(function () { eng.setThemeAppearance(PALETTE, isDark()); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     // 클릭(400ms 안 · 9px 안 움직임)한 자리의 눈송이를 부숨 — 라운지 값 그대로(마우스 반경 5, 터치 16)
     var down = null;
     window.addEventListener('pointerdown', function (e) {
       down = null;
-      if (!e.isPrimary || e.button !== 0 || !isPlainTarget(e.target)) return;
+      if (wrap.hidden || !e.isPrimary || e.button !== 0 || !isPlainTarget(e.target)) return;
       down = { id: e.pointerId, x: e.clientX, y: e.clientY, at: e.timeStamp };
     }, { passive: true });
     window.addEventListener('pointermove', function (e) {
