@@ -552,3 +552,15 @@
 .library-test-page .library-hot .library-card__thumb:hover .library-card__media img { transform: scale(1.08); }
 /* 12-17 사용자 "안내 문구 잘리지 않게 줄바꿈": 추천 카드 안내 문구(구매할 수 없는 게임입니다 등) 한 줄 말줄임 → 단어 단위 줄바꿈. 원본(css/library.css)은 한 줄 말줄임 그대로 */
 .library-test-page .library-hot__note { overflow: visible; white-space: normal; text-overflow: clip; word-break: keep-all; overflow-wrap: anywhere; }
+
+/* 12-18 눈 내리는 효과 — 라운지(lounge.onstove.com) 크리스마스 장식 눈(js/snow-decor.js, 엔진 원본 그대로). 사용자 "라운지에 눈내리는거 라이브러리테스트에도"
+   라운지 decor-fg와 같은 구조: 화면 전체 고정 · 포인터 안 받음 · 넘침 숨김. 층 = 유틸리티 바(110) 위, 알림 · 내 정보 팝업(150) · 센터 팝업(200) 아래 → 120 (임시) */
+.library-test-page .snow-decor {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+.library-test-page .snow-decor__canvas { position: absolute; left: 0; top: 0; max-width: none; }
