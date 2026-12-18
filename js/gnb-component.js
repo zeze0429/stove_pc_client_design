@@ -613,6 +613,104 @@ var GnbComponent = {
         el.setAttribute('data-glass', 'ready'); // Vue가 class를 다시 쓰므로(롤링 상태) 속성으로 표시
       });
     },
+    // ── S 로고 타입 B (12-18) — 금속 테두리 + 유리. 레퍼런스 = X @tranmautritam 글라스 버튼 영상(사용자 "금속느낌 위에 글라스, 가운데 도형은 S 로고").
+    // WebGL 셰이더로 매 프레임 그림(로고 40 + 그림자 자리 16씩 = 72 · 기기 픽셀). 구성(영상 캡처 기준):
+    //   · 금속 테두리 = 바깥 지름의 14%(반지름 0.86~1) 둥근 관 모양 크롬 — 가운데 가장 밝고 안 · 바깥 끝 회색, 왼쪽 위 빛 반사
+    //   · 안쪽 유리 = 진회색(왼쪽 위 어둡게 → 오른쪽 아래 밝게), 가장자리로 갈수록 무늬가 눌려 보이는 렌즈 굴절, 위쪽 테두리 밑 그늘
+    //   · 흐르는 반사 = 노이즈를 시간에 따라 비튼 무늬에서 어두운 띠 + 띠 가장자리에 R · G · B를 조금씩 어긋나게 그린 무지개 선(테두리 · 유리 공통)
+    //   · 아래 그림자 = 다크 0.5 · 라이트 0.22(아래로 0.14R)
+    // 색 · 세기는 영상 픽셀을 보고 맞춘 임시값(효과용 빛이라 STDS 토큰 없음). 움직임 줄이기면 한 장만 그림. WebGL이 안 되면 기본 대체 바탕(.gnb-logo) 그대로
+    startLogoMetal: function () {
+      this.stopLogoMetal();
+      var cv = this.$refs.logoMetal, host = this.$refs.logoEl;
+      if (!cv || !host || !cv.getContext) return;
+      var gl = cv.getContext('webgl', { premultipliedAlpha: true, antialias: false, alpha: true });
+      if (!gl) return;
+      var VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+      var FS = [
+        'precision highp float;',
+        'uniform vec2 uRes;uniform float uR;uniform float uT;uniform float uDark;',
+        'float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}',
+        'float noise(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);',
+        '  return mix(mix(hash(i),hash(i+vec2(1.,0.)),u.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),u.x),u.y);}',
+        'float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<3;i++){v+=a*noise(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}',
+        // 흐르는 반사 무늬 — 도메인을 시간에 따라 비틀어 액체 금속처럼 흐르게
+        'float flow(vec2 p,float t){vec2 q=vec2(fbm(p+vec2(0.,t*.15)),fbm(p+vec2(5.2,1.3)-vec2(t*.12,0.)));return fbm(p*.9+1.6*q+vec2(t*.05,-t*.04));}',
+        // 어두운 띠(dark) + 가장자리 무지개 선(R · G · B 띠 폭을 조금씩 다르게)
+        'vec3 fringe(float f,float w){float d=abs(f-.5);vec3 o=vec3(.022,0.,-.022);',
+        '  vec3 e=exp(-pow((vec3(d)-(w+o))/(w*.28),vec3(2.)));return e;}',
+        'void main(){',
+        '  vec2 p=(gl_FragCoord.xy-uRes*.5)/uR;p.y=-p.y;',
+        '  float px=1.2/uR,r=length(p),t=uT;',
+        '  vec2 dir=p/max(r,1e-4);',
+        '  float RI=.86;',
+        // 테두리(크롬)
+        '  float u=clamp((r-RI)/(1.-RI),0.,1.)*2.-1.;float nz=sqrt(max(0.,1.-u*u));',
+        '  vec3 n=normalize(vec3(dir*u,nz));vec3 L=normalize(vec3(-.55,-.7,.75));',
+        '  vec3 R=vec3(0.,0.,-1.)+2.*nz*n;float spec=pow(max(dot(R,L),0.),18.);',
+        '  float base=(.80+.2*nz)*mix(1.,.74,smoothstep(.55,1.,u))*mix(.5,1.,smoothstep(-1.,-.35,u));',
+        '  float fr=flow(dir*.75+vec2(u*.1),t*.8);float rw=.06;',
+        '  float rd=1.-smoothstep(0.,rw,abs(fr-.5));',
+        '  vec3 rim=vec3(base)*(1.-.3*rd*(.4+.6*nz))+spec*.6+fringe(fr,rw)*vec3(.9,.75,1.)*.5*nz;',
+        // 유리(안쪽)
+        '  vec2 g=p/RI;float gr=length(g);vec2 gp=g*(1.+.38*gr*gr);',
+        '  float k=smoothstep(-.9,.9,g.x*.55+g.y*.45);',
+        '  vec3 gc=mix(vec3(.22,.24,.26),vec3(.50,.51,.51),k);',
+        '  float fg=flow(gp*.55+3.1,t*.7);float gw=.11;',
+        '  float band=1.-smoothstep(0.,gw*1.6,abs(fg-.5));',
+        '  gc*=1.-.55*band;',
+        '  gc+=fringe(fg,gw*1.6)*vec3(1.,.8,1.)*.42;',
+        '  gc*=1.-.45*smoothstep(.72,1.,gr)*(.55-.45*g.y);',  // 위쪽 테두리 밑 그늘
+        '  gc+=.10*exp(-dot(g-vec2(.45,.55),g-vec2(.45,.55))*3.);', // 오른쪽 아래 은은한 밝음
+        '  gc+=.22*smoothstep(.94,1.,gr);', // 안쪽 테두리 밝은 선
+        // 합치기 — 테두리/유리 경계 · 바깥 가장자리 AA, 그림자는 원 밖에만
+        '  vec3 col=mix(gc,rim,smoothstep(RI-px,RI+px,r));',
+        '  float body=1.-smoothstep(1.-px,1.+px,r);',
+        '  float sd=length((p-vec2(0.,.14))*vec2(1.,1.08));',
+        '  float sh=(1.-smoothstep(.72,1.55,sd))*mix(.22,.5,uDark);',
+        '  float A=body+sh*(1.-body);',
+        '  gl_FragColor=vec4(clamp(col,0.,1.)*body,A);',
+        '}'
+      ].join('\n');
+      function sh(type, src) { var o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return gl.getShaderParameter(o, gl.COMPILE_STATUS) ? o : (console.warn(gl.getShaderInfoLog(o)), null); }
+      var vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS);
+      if (!vs || !fs) return;
+      var prog = gl.createProgram(); gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+      gl.useProgram(prog);
+      var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      var loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      var U = { res: gl.getUniformLocation(prog, 'uRes'), r: gl.getUniformLocation(prog, 'uR'), t: gl.getUniformLocation(prog, 'uT'), dark: gl.getUniformLocation(prog, 'uDark') };
+      var PAD = 16, t0 = performance.now();
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var M = this._metal = { gl: gl, raf: 0 };
+      var frame = function (now) {
+        var dpr = window.devicePixelRatio || 1, w = host.offsetWidth || 40;
+        var px = Math.round((w + PAD * 2) * dpr);
+        if (cv.width !== px) { cv.width = cv.height = px; }
+        gl.viewport(0, 0, px, px);
+        gl.uniform2f(U.res, px, px);
+        gl.uniform1f(U.r, w / 2 * dpr);
+        gl.uniform1f(U.t, ((now || t0) - t0) / 1000 + 7.0); // 7초 지점부터 — 첫 장면에 띠가 보이게
+        gl.uniform1f(U.dark, document.documentElement.getAttribute('data-theme') === 'light' ? 0 : 1);
+        gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        M.raf = reduce ? 0 : requestAnimationFrame(frame);
+      };
+      frame(t0);
+      host.classList.remove('is-glass-ready');
+      host.classList.add('is-metal-ready');
+    },
+    stopLogoMetal: function () {
+      var M = this._metal;
+      if (!M) return;
+      if (M.raf) cancelAnimationFrame(M.raf);
+      var lose = M.gl && M.gl.getExtension('WEBGL_lose_context');
+      if (lose) lose.loseContext();
+      this._metal = null;
+      if (this.$refs.logoEl) this.$refs.logoEl.classList.remove('is-metal-ready');
+    },
     logoLight: function (e) {
       var el = this.$refs.logoEl;
       if (!el || !e || !this.proto.animatedLogo) return;
@@ -1212,6 +1310,7 @@ var GnbComponent = {
   mounted: function () {
     var scrollEl = this.$refs.scrollEl;
     this.paintLogoGlass();
+    if (this.proto.animatedLogo && this.proto.logoTypeB) this.startLogoMetal(); // 12-18 타입 B
     this.$nextTick(this.paintBadgeGlass);
     var selfG = this;
     this._logoThemeObs = new MutationObserver(function () { selfG.paintLogoGlass(); selfG.paintBadgeGlass(); });
@@ -1246,14 +1345,16 @@ var GnbComponent = {
     this.syncDownloadQueue();
     protoSettingsSubscribe(function (s) {
       var dlChanged = s.download !== self.proto.download || s.downloadStartedAt !== self.proto.downloadStartedAt || s.downloadError !== self.proto.downloadError || s.downloadErrorAt !== self.proto.downloadErrorAt;
-      var logoChanged = s.animatedLogo !== self.proto.animatedLogo;
+      var logoChanged = s.animatedLogo !== self.proto.animatedLogo || s.logoTypeB !== self.proto.logoTypeB; // 12-18 타입 A ↔ B도
       self.proto = s;
       if (dlChanged) self.syncDownloadQueue();
       if (logoChanged) self.$nextTick(function () {
         var el = self.$refs.logoEl;
         if (self._logo) { cancelAnimationFrame(self._logo.raf); self._logo = null; }
         if (el) { el.style.transform = ''; el.classList.remove('is-lit'); }
-        if (s.animatedLogo) self.paintLogoGlass();
+        self.stopLogoMetal();
+        if (s.animatedLogo && s.logoTypeB) self.startLogoMetal();
+        else if (s.animatedLogo) self.paintLogoGlass();
       });
       self.$nextTick(function () {
         self.paintBadgeGlass(); // 메뉴 강조 바뀌면 뱃지가 새로 그려질 수 있음
@@ -1288,6 +1389,7 @@ var GnbComponent = {
     clearTimeout(this._hoverLeaveTimer);
     clearTimeout(this._longPressTimer);
     if (this._logo && this._logo.raf) cancelAnimationFrame(this._logo.raf);
+    this.stopLogoMetal();
     if (this._resizeObserver) this._resizeObserver.disconnect();
   },
   template:
@@ -1295,10 +1397,15 @@ var GnbComponent = {
       '<header class="gnb-header" data-name="component/GNB/header">' +
         // 12-10 S 로고 리퀴드 글라스(사용자 "liquidglass.onemorethink.dev 버튼의 컬러 · 블러 · 빛 블루 오렌지 · 클릭 출렁임 참고, 로고 사이즈 유지, S 모양만 시스템에서"):
         // S = Figma 클라이언트 Library img/logo/stove(32, 원 안에 S가 뚫린 벡터)에서 S 부분 패스만. 직전: stove_dark/light.png 이미지 2장
-        '<button ref="logoEl" class="gnb-logo" :class="{ \'gnb-logo--flat\': !proto.animatedLogo }" type="button" aria-label="스토어 홈" @click="selectMenu(menuItems[0])"' +
+        '<button ref="logoEl" class="gnb-logo" :class="{ \'gnb-logo--flat\': !proto.animatedLogo, \'gnb-logo--b\': proto.animatedLogo && proto.logoTypeB }" type="button" aria-label="스토어 홈" @click="selectMenu(menuItems[0])"' +
           ' @pointerenter="logoSpring(\'hover\', $event)" @pointerleave="logoSpring(\'rest\', $event)" @pointerdown="logoSpring(\'press\', $event)" @pointerup="logoSpring(\'release\', $event)" @pointermove="logoLight($event)" data-name="img/logo/stove">' +
           // 12-10 GNB 설정 '애니메이션 로고' 끄면 원래 플랫 로고(이미지 2장, 다크/라이트) — 3d6d938 직전 마크업 그대로
-          '<template v-if="!proto.animatedLogo"><img class="logo-dark" src="assets/logo/stove_dark.png" alt="STOVE" /><img class="logo-light" src="assets/logo/stove_light.png" alt="STOVE" /></template><template v-else>' +
+          '<template v-if="!proto.animatedLogo"><img class="logo-dark" src="assets/logo/stove_dark.png" alt="STOVE" /><img class="logo-light" src="assets/logo/stove_light.png" alt="STOVE" /></template>' +
+          // 12-18 타입 B — 금속 테두리 + 유리(WebGL startLogoMetal). 사용자 X 레퍼런스(글라스 버튼 영상) "금속느낌 위에 글라스", 가운데 도형 → S 로고
+          '<template v-else-if="proto.logoTypeB">' +
+          '<canvas ref="logoMetal" class="gnb-logo__metal" aria-hidden="true"></canvas>' +
+          '<span class="gnb-logo__light" aria-hidden="true"></span>' +
+          '<i class="gnb-logo__s gnb-logo__s--gradient ic-v2-stove-s-fill" aria-hidden="true"></i></template><template v-else>' +
           '<canvas ref="logoGlass" class="gnb-logo__glass" aria-hidden="true"></canvas>' +
           '<span class="gnb-logo__rim" aria-hidden="true"></span>' +
           '<span class="gnb-logo__light" aria-hidden="true"></span>' +
