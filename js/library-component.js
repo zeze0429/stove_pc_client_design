@@ -1017,7 +1017,7 @@ var LibraryMain = {
                 setTimeout(function () { delete vm.justInstalled[id]; }, 600);
               }, 600 + 3000);
               setTimeout(function () { delete vm.installs[id]; }, 600);
-            }, 900);
+            }, 900 + 1000); // 12-22 3차(사용자 "100% 직후 바로 바뀌어 답답 — 100%를 좀 더 보여 주고 전환"): 숫자 굴림(최대 0.9초)이 멈춘 뒤 100%를 1초(임시 값) 더 보여 줌 — 직전 0.9초
           }
         });
         if (!busy) { clearInterval(vm._installTimer); vm._installTimer = null; }
