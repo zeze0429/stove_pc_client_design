@@ -564,3 +564,12 @@
   contain: strict;
 }
 .library-test-page .snow-decor__canvas { position: absolute; left: 0; top: 0; max-width: none; }
+
+/* 12-22 설치 진행률 굴러가는 숫자 (js LibraryRollNum, 사용자 레퍼런스 — 자릿수마다 굴러감 · 세로 흐림).
+   자리 칸 = 보이지 않는 숫자 하나(폭 · 기준선을 그대로 잡아 카드 baseline 정렬 · 리스트 실측 위치가 안 바뀜) + 그 위에 0~9,0 세로 띠.
+   띠는 자리 칸 높이(= 줄 높이)로 잘림(clip-path — overflow와 달리 기준선을 안 바꿈) */
+.library-test-page .roll-num { display: inline-flex; align-items: baseline; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.library-test-page .roll-num__col { position: relative; display: inline-block; clip-path: inset(0); }
+.library-test-page .roll-num__ghost { visibility: hidden; }
+.library-test-page .roll-num__strip { position: absolute; top: 0; left: 0; right: 0; height: 1100%; will-change: transform; }
+.library-test-page .roll-num__cell { display: block; height: calc(100% / 11); text-align: center; }

@@ -426,9 +426,101 @@ var LibraryAddToGroupDialog = {
     '</layer-dialog>',
 };
 
+// 12-22 test 설치 진행률 숫자 — 자릿수마다 굴러가는 숫자 (사용자 레퍼런스: X nitishkmrk "stateful action interaction", SwiftUI numericText 류).
+// 사용자 "B" — 막대가 차는 동안(0.45초, 막대와 같은 곡선) 숫자도 1씩 세며 오른다. 자리마다 세로 띠(0~9, 0)를 올려 바뀌는 자리만 굴러가고
+// (윗자리는 아랫자리가 9 → 0으로 넘어갈 때만 — 주행 거리계 방식), 움직이는 동안 속도만큼 세로로만 흐려짐(SVG 필터) · 빠지는 숫자 / 들어오는 숫자는 투명도로 교차.
+// 멈추면 정수 자리에 서서 또렷하다. 흐림 단계 · 교차 방식은 레퍼런스 영상을 보고 코드에서 정한 값(Figma 모션 값 없음).
+var ROLL_EASE = [0.2, 0.8, 0.2, 1]; // 막대 width 전환(library-test.css .library-card__install-bar > span)과 같은 곡선
+var ROLL_MS = 450;
+var ROLL_BLUR_MAX = 6; // 세로 흐림 최대(px)
+function rollBezier(t) { // cubic-bezier(x1,y1,x2,y2) — 시간 t(0~1) → 진행 y
+  var x1 = ROLL_EASE[0], y1 = ROLL_EASE[1], x2 = ROLL_EASE[2], y2 = ROLL_EASE[3];
+  function bx(s) { return 3 * x1 * s * (1 - s) * (1 - s) + 3 * x2 * s * s * (1 - s) + s * s * s; }
+  function by(s) { return 3 * y1 * s * (1 - s) * (1 - s) + 3 * y2 * s * s * (1 - s) + s * s * s; }
+  var lo = 0, hi = 1, s = t;
+  for (var i = 0; i < 24; i++) { s = (lo + hi) / 2; if (bx(s) < t) lo = s; else hi = s; }
+  return by(s);
+}
+function rollFilters() { // 세로 흐림 필터 1~6px — 문서에 한 번만
+  if (document.getElementById('roll-blur-1')) return;
+  var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden');
+  for (var n = 1; n <= ROLL_BLUR_MAX; n++) {
+    var f = document.createElementNS(ns, 'filter'), g = document.createElementNS(ns, 'feGaussianBlur');
+    f.setAttribute('id', 'roll-blur-' + n);
+    f.setAttribute('x', '0'); f.setAttribute('y', '-50%'); f.setAttribute('width', '100%'); f.setAttribute('height', '200%');
+    g.setAttribute('stdDeviation', '0 ' + n);
+    f.appendChild(g); svg.appendChild(f);
+  }
+  document.body.appendChild(svg);
+}
+var LibraryRollNum = {
+  props: { value: { type: Number, default: 0 } }, // 정수 퍼센트(0~100)
+  template:
+    '<span class="roll-num" :aria-label="value + \'%\'">' +
+      '<span v-for="k in 3" :key="k" ref="col" class="roll-num__col" aria-hidden="true">' +
+        '<span class="roll-num__ghost">0</span>' +
+        '<span class="roll-num__strip"><span v-for="i in 11" :key="i" class="roll-num__cell">{{ (i - 1) % 10 }}</span></span>' +
+      '</span>' +
+      '<span aria-hidden="true">%</span>' +
+    '</span>',
+  data: function () { return { v: this.value }; },
+  watch: {
+    value: function (to) {
+      if (this.reduce) { this.v = to; this.paint(0); return; }
+      this.from = this.v; this.to = to; this.t0 = performance.now();
+      if (!this.raf) this.raf = requestAnimationFrame(this.tick);
+    },
+  },
+  mounted: function () {
+    rollFilters();
+    this.$el.rollNum = this; // 실측 · 디버그용 — 브라우저에서 중간 상태를 멈춰 그려 보기(el.rollNum.v = 47.5; el.rollNum.paint(30))
+    this.reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.paint(0);
+  },
+  beforeUnmount: function () { cancelAnimationFrame(this.raf); },
+  methods: {
+    tick: function (now) {
+      var t = Math.min(1, (now - this.t0) / ROLL_MS);
+      var prev = this.v;
+      this.v = this.from + (this.to - this.from) * rollBezier(t);
+      var dt = this.lastNow ? (now - this.lastNow) / 1000 : 1 / 60;
+      this.lastNow = now;
+      this.paint(t < 1 ? Math.abs(this.v - prev) / Math.max(dt, 1 / 240) : 0);
+      if (t < 1) { this.raf = requestAnimationFrame(this.tick); } else { this.raf = 0; this.lastNow = 0; this.v = this.to; this.paint(0); }
+    },
+    // speed = 초당 몇 칸(일의 자리 기준). 자리 k의 띠 위치 = 그 자리 숫자 + (아랫자리가 다 9에서 넘어가는 마지막 1칸 동안만) 소수 부분
+    paint: function (speed) {
+      var v = Math.max(0, this.v), cols = this.$refs.col || [];
+      var digits = String(Math.max(1, Math.ceil(v - 1e-6))).length; // 9.3 → 10으로 넘어가는 중이면 두 자리
+      for (var k = 0; k < 3; k++) {
+        var col = cols[2 - k]; if (!col) continue; // 화면 순서: 백 · 십 · 일
+        var show = k < digits;
+        col.style.display = show ? '' : 'none';
+        if (!show) continue;
+        var unit = Math.pow(10, k), rest = v % unit;
+        var pos = Math.floor(v / unit) % 10 + (k === 0 ? v - Math.floor(v) : Math.max(0, rest - (unit - 1)));
+        var lead = k === digits - 1 && k > 0; // 맨 앞자리 0은 빈칸(앞자리가 새로 굴러 들어올 때)
+        var strip = col.lastChild, cells = strip.children;
+        strip.style.transform = 'translateY(' + (-pos * 100 / 11) + '%)';
+        for (var i = 0; i < 11; i++) {
+          var o = Math.max(0, 1 - Math.abs(i - pos));
+          cells[i].style.opacity = (lead && i === 0) ? 0 : o;
+        }
+        // 이 자리의 속도 = 일의 자리 속도 / 10^k (윗자리는 넘어갈 때만 움직여 실제로는 더 빠르게 한 번에) — 움직이는 중일 때만 흐림
+        var moving = k === 0 ? speed : (rest > unit - 1 ? speed : 0);
+        var lh = col.offsetHeight || 20;
+        var blur = Math.min(ROLL_BLUR_MAX, Math.round(moving * lh / 60 * 0.35));
+        strip.style.filter = blur > 0 ? 'url(#roll-blur-' + blur + ')' : '';
+      }
+    },
+  },
+};
+
 var LibraryMain = {
   // 'library-settings-dialog'는 js/library-settings-component.js가 로드되며 여기 붙인다 (그 파일이 이 파일의 상수 · 스토어를 쓴다)
-  components: { 'add-to-group-dialog': LibraryAddToGroupDialog, 'stds-search-field': StdsSearchField, 'library-filter-layer': LibraryFilterLayer },
+  components: { 'add-to-group-dialog': LibraryAddToGroupDialog, 'stds-search-field': StdsSearchField, 'library-filter-layer': LibraryFilterLayer, 'library-roll-num': LibraryRollNum },
   data: function () {
     return {
       ownedAll: LIBRARY_OWNED.map(libraryGame), // 숨긴 게임 포함 전체 — 화면에는 owned(숨긴 게임 뺀 것)
@@ -1416,7 +1508,7 @@ var LibraryMain = {
                   '</div>' +
                   '<div class="library-card__install-bottom">' +
                     // 대기 중(사용자 12-09 "0% 제거하고 대기 중으로" + "폰트 크기는 설치 중이랑 맞춰"): 진행률(%) 없이 라벨 "대기 중"만 — 글자 · 높이는 설치 중 라벨과 같음
-                    '<p class="library-card__install-status" :class="{ \'is-waiting\': installs[g.id].waiting }"><span v-if="!installs[g.id].waiting" class="library-card__install-pct">{{ Math.floor(installs[g.id].pct) }}%</span><span class="library-card__install-label">{{ installs[g.id].waiting ? \'대기 중\' : installs[g.id].paused ? \'일시정지 됨\' : installs[g.id].kind === \'update\' ? \'업데이트 중\' : \'설치 중\' }}</span></p>' +
+                    '<p class="library-card__install-status" :class="{ \'is-waiting\': installs[g.id].waiting }"><library-roll-num v-if="!installs[g.id].waiting" class="library-card__install-pct" :value="Math.floor(installs[g.id].pct)"></library-roll-num><span class="library-card__install-label">{{ installs[g.id].waiting ? \'대기 중\' : installs[g.id].paused ? \'일시정지 됨\' : installs[g.id].kind === \'update\' ? \'업데이트 중\' : \'설치 중\' }}</span></p>' +
                     '<span class="library-card__install-bar" :class="{ \'is-paused\': installs[g.id].paused && !installs[g.id].waiting }" aria-hidden="true"><span :style="{ width: installs[g.id].pct + \'%\' }"></span></span>' +
                     '<button class="stds-button stds-button-tertiary stds-button-sm library-card__install-button" type="button" @click="installs[g.id].waiting ? cancelInstall(g) : toggleInstallPause(g)">' +
                       // 대기 중 버튼 = X 취소(사용자 12-09, 직전 = 점 3개 애니메이션 + "대기 중" · 비활성)
@@ -1480,7 +1572,8 @@ var LibraryMain = {
               '<div v-if="libTest && installs[g.id]" class="library-game__install" :class="{ \'is-done\': installs[g.id].done, \'is-waiting\': installs[g.id].waiting }" data-name="installing">' +
                 // 12-17 사용자 "44% 숫자를 바 앞으로, 바는 버튼이랑 하단 여백 맞춰": 진행률(왼쪽) · [라벨 위 / 막대 아래] — 숫자 글자 바닥 · 막대 바닥 = 버튼 바닥
                 // 대기 중에도 숫자 칸 자리는 비워 둠(12-17 3차) — 진행 중 · 대기 중 줄의 막대 시작이 같은 세로줄
-                '<span class="library-card__install-pct library-game__install-pct">{{ installs[g.id].waiting ? \'\' : Math.floor(installs[g.id].pct) + \'%\' }}</span>' +
+                // 12-22 숫자 = 굴러가는 숫자(LibraryRollNum). 대기 중엔 칸만 남기고 비움(직전과 같음)
+                '<span class="library-card__install-pct library-game__install-pct"><library-roll-num v-if="!installs[g.id].waiting" :value="Math.floor(installs[g.id].pct)"></library-roll-num></span>' +
                 '<div class="library-game__install-main">' +
                   '<span class="library-card__install-label library-game__install-label">{{ installs[g.id].waiting ? \'대기 중\' : installs[g.id].paused ? \'일시정지 됨\' : installs[g.id].kind === \'update\' ? \'업데이트 중\' : \'설치 중\' }}</span>' +
                   '<span class="library-card__install-bar" :class="{ \'is-paused\': installs[g.id].paused && !installs[g.id].waiting }" aria-hidden="true"><span :style="{ width: installs[g.id].pct + \'%\' }"></span></span>' +
