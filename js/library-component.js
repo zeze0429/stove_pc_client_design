@@ -54,7 +54,7 @@ var LIBRARY_QUICK_BANNER2 = {
   image: 'assets/library/quick-banner-beaverrocks.jpg',
   color: '#01002e', // 펼친 카드 배경 (Figma 값 — 배너마다 받는 값)
   label: '비버롹스 2026 온라인 전시관',
-  title: '올해의 인디게임을<br>무료로 만나보세요!', // Figma 줄바꿈 그대로
+  title: '올해의 인디게임을 무료로 만나보세요!', // 12-22 사용자 "너비 길어지면 대응되게" — 줄바꿈 고정(<br>) 빼고 폭에 맞춰 흐름. 기본 260에선 문구 칸 118이라 Figma와 같은 자리에서 꺾임
 };
 
 // 보유게임 — action: play(실행) · update(업데이트) · install(설치)

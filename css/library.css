@@ -309,10 +309,14 @@
 }
 .library-quick__card--banner2.is-active .library-quick__banner2-img { opacity: 1; }
 /* 글자 칸 — 타입 1은 오른쪽 이미지 앞 130 여백(118)이지만, 타입 2는 Figma 글자 칸이 236(= 260 - 왼 12 - 오른 12)으로 펼침 이미지 위까지 걸친다.
-   118이면 라벨이 두 줄로 꺾이고 문구 둘째 줄이 잘려서 Figma 값 그대로. 넓어진 카드(--quick-open)에서도 오른쪽 12 */
+   118이면 라벨이 두 줄로 꺾이고 문구 둘째 줄이 잘려서 Figma 값 그대로. 넓어진 카드(--quick-open)에서도 오른쪽 12 — 라벨은 이 칸에 한 줄 */
 .library-quick__card--banner2 .library-quick__banner-text,
 .library-quick__page.is-full .library-quick__card--banner2 .library-quick__banner-text { width: calc(var(--quick-open, 26rem) - 2.4rem); }
 .library-quick__page:not(.is-full) .library-quick__card--banner2 .library-quick__banner-text { width: 23.6rem; }
+/* 12-22 사용자 "너비 길어지면 대응되게": 문구는 줄바꿈 고정(<br>)을 빼고 타입 1과 같은 칸(펼친 폭 - 왼 12 - 오른 130)에서 폭에 맞춰 흐름(최대 2줄).
+   기본 260 → 칸 118: "올해의 인디게임을"(106)까지 한 줄 = Figma 줄바꿈과 같음. 320 → 178: "올해의 인디게임을 무료로"(148)까지, 363부터 한 줄 */
+.library-quick__card--banner2 .library-quick__name { max-width: 11.8rem; }
+.library-quick__page.is-full .library-quick__card--banner2 .library-quick__name { max-width: calc(var(--quick-open, 26rem) - 14.2rem); }
 
 /* 실행 · 업데이트 · 설치 버튼 — 공통 버튼 blue sm 아이콘만 (css/button.css).
    예외: 시스템 sm 아이콘(16)은 작아 보여 원래대로 20 (사용자 11-03) */
