@@ -433,8 +433,10 @@ var LibraryAddToGroupDialog = {
 // 빠지는 · 들어오는 숫자는 투명도 교차, 천천히 출발해 부드럽게 서는 곡선 0.6초(cubic-bezier(0.4, 0, 0.2, 1)).
 // 4차(사용자 "레퍼런스처럼 숫자 중간에 블러"): 굴러가는 동안만 세로로 흐림(SVG 필터) — 가운데(진행 50%)에서 가장 흐리고(3px) 출발 · 도착은 또렷(sin 곡선).
 // 레퍼런스(최대 약 6px 느낌)보다 약하게.
-// 앞자리가 새로 생기면(9 → 10) 빈칸에서 올라옴. 시간 · 곡선은 코드에서 정한 임시 값
-var ROLL_MS = 600;
+// 앞자리가 새로 생기면(9 → 10) 빈칸에서 올라옴.
+// 5차(사용자 "두 자리가 같이 올라가니 어색 → 한 자리씩"): 여러 자리가 바뀌면 일의 자리부터 0.2초 간격으로 차례로(자리마다 0.5초). 시간 · 곡선은 코드에서 정한 임시 값
+var ROLL_MS = 500; // 자리 하나가 굴러가는 시간 (5차: 0.6 → 0.5 — 한 자리씩 차례로라 전체가 1초 걸음 안에 끝나게)
+var ROLL_STAGGER = 200; // 다음 자리가 출발하는 간격 — 두 자리 0.7초, 세 자리(99 → 100) 0.9초
 var ROLL_EASE = [0.4, 0, 0.2, 1];
 var ROLL_BLUR_MAX = 3; // 세로 흐림 최대(px) — 임시 값
 function rollFilters() { // 세로 흐림 필터 1~3px — 문서에 한 번만
@@ -476,7 +478,7 @@ var LibraryRollNum = {
     this.$el.rollNum = this; // 실측 · 디버그용(브라우저에서 중간 상태 확인)
     this.shown = this.value; // 지금 화면 숫자(굴러가는 중이면 들어오는 쪽)
     this.prev = this.value;
-    this.e = 1;
+    this.ms = 0; this.delays = {}; this.total = 0; // 다 굴러간 상태
     this.paint();
   },
   beforeUnmount: function () { cancelAnimationFrame(this.raf); },
@@ -484,30 +486,36 @@ var LibraryRollNum = {
     value: function (to) {
       this.prev = this.shown; // 굴러가는 중에 또 바뀌면 들어오던 숫자에서 다시 출발
       this.shown = to;
-      if (this.reduce) { this.e = 1; this.paint(); return; }
-      this.e = 0; this.t0 = performance.now();
+      // 12-22 5차(사용자 "두 자리가 같이 올라가니 어색 → 한 자리씩"): 바뀌는 자리만 일의 자리부터 차례로 — 다음 자리는 ROLL_STAGGER 뒤 출발
+      var delays = {}, n = 0;
+      for (var k = 0; k < 3; k++) if (this.digit(this.prev, k) !== this.digit(to, k)) delays[k] = (n++) * ROLL_STAGGER;
+      this.delays = delays; this.total = n ? (n - 1) * ROLL_STAGGER + ROLL_MS : 0;
+      if (this.reduce || !n) { this.ms = this.total; this.paint(); return; }
+      this.ms = 0; this.t0 = performance.now();
+      this.paint();
       if (!this.raf) this.raf = requestAnimationFrame(this.tick);
     },
   },
   methods: {
     tick: function (now) {
-      var t = Math.min(1, (now - this.t0) / ROLL_MS);
-      this.e = rollEase(t);
+      this.ms = Math.min(this.total, now - this.t0);
       this.paint();
-      this.raf = t < 1 ? requestAnimationFrame(this.tick) : 0;
+      this.raf = this.ms < this.total ? requestAnimationFrame(this.tick) : 0;
     },
     // 자리 k(0 = 일)의 숫자 — 그 수의 자릿수보다 앞이면 빈칸
     digit: function (n, k) { return k < String(n).length ? String(Math.floor(n / Math.pow(10, k)) % 10) : ''; },
     paint: function () {
-      var len = Math.max(String(this.shown).length, String(this.prev).length), els = this.$refs.col || [], e = this.e;
-      var blur = e < 1 ? Math.round(ROLL_BLUR_MAX * Math.sin(Math.PI * e)) : 0, filter = blur > 0 ? 'url(#roll-blur-' + blur + ')' : '';
+      var len = Math.max(String(this.shown).length, String(this.prev).length), els = this.$refs.col || [], busy = this.ms < this.total;
       for (var k = 0; k < 3; k++) {
         var col = els[2 - k]; if (!col) continue;
-        var show = k < String(this.shown).length || (e < 1 && k < len);
+        // 이 자리의 진행(0~1) — 자기 차례(delay) 전엔 0(옛 숫자 그대로), 끝나면 1
+        var e = this.delays[k] == null ? 1 : rollEase(Math.max(0, Math.min(1, (this.ms - this.delays[k]) / ROLL_MS)));
+        var blur = e > 0 && e < 1 ? Math.round(ROLL_BLUR_MAX * Math.sin(Math.PI * e)) : 0, filter = blur > 0 ? 'url(#roll-blur-' + blur + ')' : '';
+        var show = k < String(this.shown).length || (busy && k < len);
         col.style.display = show ? '' : 'none';
         if (!show) continue;
         var a = this.digit(this.prev, k), b = this.digit(this.shown, k), out = col.children[1], inn = col.children[2];
-        if (a === b || e >= 1) { // 안 바뀐 자리 · 다 굴러간 자리 — 새 숫자만 제자리에
+        if (a === b || e >= 1 || !busy) { // 안 바뀐 자리 · 다 굴러간 자리 — 새 숫자만 제자리에
           out.textContent = ''; inn.textContent = b;
           inn.style.transform = ''; inn.style.opacity = ''; col.style.filter = '';
           continue;
