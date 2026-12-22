@@ -53,7 +53,7 @@ var LIBRARY_QUICK_BANNER2 = {
   thumb: 'assets/library/quick-banner-beaverrocks-thumb.png',
   image: 'assets/library/quick-banner-beaverrocks.jpg',
   color: '#01002e', // 펼친 카드 배경 (Figma 값 — 배너마다 받는 값)
-  label: '비버롹스 2026 온라인 전시관',
+  label: '비버롹스 2026', // 12-22 사용자 "온라인 전시관 빼줘"
   title: '올해의 인디게임을 무료로 만나보세요!', // 12-22 사용자 "너비 길어지면 대응되게" — 줄바꿈 고정(<br>) 빼고 폭에 맞춰 흐름. 기본 260에선 문구 칸 118이라 Figma와 같은 자리에서 꺾임
 };
 
