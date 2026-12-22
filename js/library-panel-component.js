@@ -1396,7 +1396,7 @@ var LibraryPanel = {
       '<div class="library-panel__title" data-name="title">' +
         '<i class="ic-v2-content-folder-open-fill" aria-hidden="true"></i>' +
         '<span class="library-panel__title-text stds-title8 fw-bold">' +
-          '<span class="library-panel__title-name">나의 게임 그룹</span>' +
+          '<span class="library-panel__title-name">나의 그룹 목록</span>' +
           '<span class="library-panel__title-count" :class="{ \'is-active\': groups.length }">{{ groups.length }}</span>' +
         '</span>' +
       '</div>' +
@@ -1434,7 +1434,7 @@ var LibraryPanel = {
       // 검색 입력칸 (Figma 10 검색 — input) — 버튼 그룹 아래 20, 밑줄 2 · 취소 | 확인
       '<div v-if="searchOpen && !creating" class="library-panel__search" data-name="input">' +
         '<label class="library-panel__search-field">' +
-          '<input ref="searchInput" class="library-panel__search-input stds-cap1" type="text" placeholder="게임명 입력" ' +
+          '<input ref="searchInput" class="library-panel__search-input stds-cap1" type="text" placeholder="게임 또는 검색어 입력" ' +
             ':value="searchText" @input="onSearchInput" @keydown="onSearchKey" />' +
           '<button v-if="searchText" class="library-panel__search-clear" type="button" aria-label="지우기" @mousedown.prevent @click="clearSearchText"><i class="ic-v2-control-close-circle-fill"></i></button>' +
         '</label>' +
