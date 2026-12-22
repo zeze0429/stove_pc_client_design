@@ -261,16 +261,17 @@
 .library-card__install-tint,
 .library-card__install-top { animation: library-install-fade 0.4s cubic-bezier(0.33, 1, 0.68, 1) both; }
 .library-card__install-bottom { animation: library-install-rise 0.4s cubic-bezier(0.33, 1, 0.68, 1) 0.1s both; }
-/* 퇴장(100%): 층 · 글자 0.4초 페이드 아웃 → JS가 플레이 상태로 */
+/* 퇴장(100%): 층 · 글자 페이드 아웃 — 그 아래 원래 정보(이미 플레이 상태, JS)가 같은 시간에 나타나 교차.
+   12-22 사용자 "급한 느낌" → 0.6초(직전 0.4초, 임시 값) */
 .library-card__install.is-done > *,
 .library-card__install.is-done .library-card__install-top,
-.library-card__install.is-done .library-card__install-bottom { animation: none; opacity: 0; transition: opacity 0.4s ease; }
+.library-card__install.is-done .library-card__install-bottom { animation: none; opacity: 0; transition: opacity 0.6s ease; }
 
 /* 설치 중엔 원래 정보 칸(아래 블러 · 검정 · 게임 색 · 글자 · 호버 버튼 줄)을 층마다 숨김 — 끝나면 다시 보임 */
 .library-card__info::before,
 .library-card__info-dim,
 .library-card__info-tint,
-.library-card__info-body { transition: opacity 0.4s ease, visibility 0s; }
+.library-card__info-body { transition: opacity 0.6s ease, visibility 0s; } /* 다시 보일 때(설치 끝) = 진행 층 퇴장과 같은 0.6초 교차 (12-22, 직전 0.4초) */
 .library-card__thumb.is-installing .library-card__info::before,
 .library-card__thumb.is-installing .library-card__info-dim,
 .library-card__thumb.is-installing .library-card__info-tint,
@@ -467,7 +468,9 @@
   margin-left: 4rem;
   animation: library-install-rise 0.4s cubic-bezier(0.33, 1, 0.68, 1) 0.1s both;
 }
-.library-test-page .library-game__install.is-done { animation: none; opacity: 0; transition: opacity 0.4s ease; }
+.library-test-page .library-game__install.is-done { animation: none; opacity: 0; transition: opacity 0.6s ease; }
+/* 12-22 끝(100%): 진행 묶음이 사라지는 0.6초 동안 버튼은 바로 플레이로 바뀌어 같은 0.6초 페이드 인(직전 = 다 사라진 뒤 툭 바뀜) */
+.library-test-page .library-game__play.is-installed { animation: library-install-fade 0.6s ease both; }
 .library-test-page .library-game__install + .library-game__actions { margin-left: 0; }
 .library-test-page .library-game__install-button {
   --stds-sem-color-neutral-variant-2: var(--stds-glob-color-white-20);

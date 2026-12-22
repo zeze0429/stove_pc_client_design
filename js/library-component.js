@@ -867,12 +867,12 @@ var LibraryMain = {
       var it = this.installs[g.id];
       if (it && !it.done && !it.waiting) it.paused = !it.paused;
     },
-    // 대기 중 취소(사용자 12-09 "버튼명 X 취소") — 진행 카드가 사라지며(0.4초, 완료와 같은 퇴장) 원래 카드(설치 · 업데이트)로
+    // 대기 중 취소(사용자 12-09 "버튼명 X 취소") — 진행 카드가 사라지며(0.6초, 완료와 같은 퇴장 — 12-22 0.4 → 0.6) 원래 카드(설치 · 업데이트)로
     cancelInstall: function (g) {
       var it = this.installs[g.id], vm = this;
       if (!it || it.done) return;
       it.done = true;
-      setTimeout(function () { delete vm.installs[g.id]; }, 400);
+      setTimeout(function () { delete vm.installs[g.id]; }, 600);
     },
     // 진행 더미 — 12-10 사용자 "다운로드 관리 바처럼 다른 속도감, 지금은 똑같이 수치가 올라가서 설치되는 느낌이 덜해":
     // 다운로드 관리(js/download-sim.js downloadBurst)와 같은 규칙 — 한 걸음마다 0(멈칫, 연달아 두 번은 없음) 또는 0.5~1.8배 덩어리로
@@ -896,15 +896,15 @@ var LibraryMain = {
           if (it.ticks % 10) return; // 1초(0.1초 × 10)마다 한 걸음
           it.pct = Math.min(100, it.pct + 14 * downloadBurst(it, Math.random)); // 12-10 사용자 "단계를 좀 줄여도" — 직전 8%(약 14~18걸음) → 14%(약 8걸음)
           if (it.pct >= 100) {
-            // 막대가 100%까지 차는 걸(0.45초) 보여 준 뒤 사라짐(0.4초) → 플레이 카드로
+            // 12-22 사용자 "100% 다음 급한 느낌 · 중간에 '설치'가 보임" — 막대가 100%까지 차는 0.45초 + 100%를 잠깐 보여 주는 0.45초 뒤(직전 0.5초),
+            // 진행 층이 0.6초(직전 0.4초) 동안 사라지며 아래 플레이 상태와 교차. 사라지기 시작할 때 미리 '플레이'로 바꿔 둠 —
+            // 직전엔 다 사라진 뒤 바꿔서, 사라지는 동안 아래 원래 정보(호버 버튼 '설치')가 비쳐 보였다. 0.45 · 0.6초는 코드에서 정한 임시 값
             setTimeout(function () {
+              var g = vm.ownedAll.filter(function (x) { return x.id === id; })[0];
+              if (g) g.action = 'play';
               it.done = true;
-              setTimeout(function () {
-                var g = vm.ownedAll.filter(function (x) { return x.id === id; })[0];
-                if (g) g.action = 'play';
-                delete vm.installs[id];
-              }, 400);
-            }, 500);
+              setTimeout(function () { delete vm.installs[id]; }, 600);
+            }, 900);
           }
         });
         if (!busy) { clearInterval(vm._installTimer); vm._installTimer = null; }
@@ -1487,11 +1487,11 @@ var LibraryMain = {
                 '</div>' +
               '</div>' +
               '<div v-if="!selecting" class="library-game__actions" data-name="right">' +
-                '<button v-if="libTest && installs[g.id]" class="stds-button stds-button-tertiary stds-button-sm library-game__play library-game__install-button" type="button" @click.stop="installs[g.id].waiting ? cancelInstall(g) : toggleInstallPause(g)">' +
+                '<button v-if="libTest && installs[g.id] && !installs[g.id].done" class="stds-button stds-button-tertiary stds-button-sm library-game__play library-game__install-button" type="button" @click.stop="installs[g.id].waiting ? cancelInstall(g) : toggleInstallPause(g)">' +
                   '<template v-if="installs[g.id].waiting"><i class="ic-v2-control-close-line"></i>취소</template>' +
                   '<template v-else><i :class="installs[g.id].paused ? \'ic-v2-object-download-line\' : \'ic-v2-media-av-pause-fill\'"></i>{{ installs[g.id].paused ? \'이어받기\' : \'일시정지\' }}</template>' +
                 '</button>' +
-                '<button v-else class="stds-button stds-button-blue library-game__play" :class="libTest ? \'stds-button-sm\' : \'stds-button-md\'" type="button" @click.stop="onCardAction(g, $event)"><i :class="actionIcon(g.action)"></i>{{ LIBRARY_TEST_ACTION_TEXT[g.action] }}</button>' +
+                '<button v-else class="stds-button stds-button-blue library-game__play" :class="[libTest ? \'stds-button-sm\' : \'stds-button-md\', { \'is-installed\': installs[g.id] && installs[g.id].done }]" type="button" @click.stop="onCardAction(g, $event)"><i :class="actionIcon(g.action)"></i>{{ LIBRARY_TEST_ACTION_TEXT[g.action] }}</button>' +
                 '<button class="stds-button stds-button-tertiary is-icon-only library-game__setting" :class="libTest ? \'stds-button-sm\' : \'stds-button-md\'" type="button" aria-label="게임 설정" @click.stop="openCardMenu($event, g)"><i class="ic-v2-navigation-setting-fill"></i></button>' +
               '</div>' +
             '</div>' +
