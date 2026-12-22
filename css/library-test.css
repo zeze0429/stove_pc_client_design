@@ -567,3 +567,16 @@
   contain: strict;
 }
 .library-test-page .snow-decor__canvas { position: absolute; left: 0; top: 0; max-width: none; }
+
+/* 12-22 설치 · 업데이트 직후(js justInstalled → .library-card__thumb.is-installed): 플레이 버튼을 호버 없이도 호버 모양으로 열어 둠 —
+   사용자 "100% 끝나면 바로 기본형(버튼 없음)으로 바뀜 → 플레이 버튼이 일정 시간 보이고 기본형으로". 진행 층이 사라지는 0.6초부터 열려 있고,
+   그 뒤 3초(임시 값) 지나 클래스가 빠지면 호버를 뗄 때와 같은 움직임(버튼 투명도 100ms · 이름 · 장르 150ms)으로 기본형 */
+.library-test-page .library-card__thumb.is-installed .library-card__info-actions > div {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.library-test-page .library-card__thumb.is-installed .library-card__info-body > :is(.library-card__badge, .library-card__info-text) { transform: none; }
+.library-test-page .library-card__thumb.is-installed .library-card__info::before,
+.library-test-page .library-card__thumb.is-installed .library-card__info-dim,
+.library-test-page .library-card__thumb.is-installed .library-card__info-tint { top: -6rem; }
