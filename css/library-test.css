@@ -263,9 +263,12 @@
 .library-card__install-bottom { animation: library-install-rise 0.4s cubic-bezier(0.33, 1, 0.68, 1) 0.1s both; }
 /* 퇴장(100%): 층 · 글자 페이드 아웃 — 그 아래 원래 정보(이미 플레이 상태, JS)가 같은 시간에 나타나 교차.
    12-22 사용자 "급한 느낌" → 0.6초(직전 0.4초, 임시 값) */
-.library-card__install.is-done > *,
+/* 12-22 3차: 등장 애니메이션을 끄면서(animation: none) 투명도 전환을 걸면 브라우저가 전환을 건너뛰어 배경 층(색 · 블러 · 검정)이 즉시 사라졌음(실측 — 깜박임 원인).
+   → 층마다 퇴장 애니메이션(지금 값 1 → 0, 0.6초)으로 교체. 위 · 아래 글자 묶음은 등장 애니메이션만 끄고(끝 값 그대로) 부모(body)와 같이 사라짐 */
+@keyframes library-install-out { to { opacity: 0; } }
+.library-card__install.is-done > * { animation: library-install-out 0.6s ease forwards; }
 .library-card__install.is-done .library-card__install-top,
-.library-card__install.is-done .library-card__install-bottom { animation: none; opacity: 0; transition: opacity 0.6s ease; }
+.library-card__install.is-done .library-card__install-bottom { animation: none; }
 
 /* 설치 중엔 원래 정보 칸(아래 블러 · 검정 · 게임 색 · 글자 · 호버 버튼 줄)을 층마다 숨김 — 끝나면 다시 보임 */
 .library-card__info::before,
@@ -468,7 +471,7 @@
   margin-left: 4rem;
   animation: library-install-rise 0.4s cubic-bezier(0.33, 1, 0.68, 1) 0.1s both;
 }
-.library-test-page .library-game__install.is-done { animation: none; opacity: 0; transition: opacity 0.6s ease; }
+.library-test-page .library-game__install.is-done { animation: library-install-out 0.6s ease forwards; } /* 12-22 3차: 카드와 같은 이유로 전환 대신 퇴장 애니메이션 */
 /* 12-22 끝(100%): 진행 묶음이 사라지는 0.6초 동안 버튼은 바로 플레이로 바뀌어 같은 0.6초 페이드 인(직전 = 다 사라진 뒤 툭 바뀜) */
 .library-test-page .library-game__play.is-installed { animation: library-install-fade 0.6s ease both; }
 .library-test-page .library-game__install + .library-game__actions { margin-left: 0; }
@@ -570,7 +573,7 @@
 
 /* 12-22 설치 · 업데이트 직후(js justInstalled → .library-card__thumb.is-installed): 플레이 버튼을 호버 없이도 호버 모양으로 열어 둠 —
    사용자 "100% 끝나면 바로 기본형(버튼 없음)으로 바뀜 → 플레이 버튼이 일정 시간 보이고 기본형으로". 진행 층이 사라지는 0.6초부터 열려 있고,
-   그 뒤 3초(임시 값) 지나 클래스가 빠지면 호버를 뗄 때와 같은 움직임(버튼 투명도 100ms · 이름 · 장르 150ms)으로 기본형 */
+   그 뒤 3초(임시 값) 지나면 천천히 닫히는 단계(.is-installed-out, 아래 12-22 2차)를 거쳐 기본형 */
 .library-test-page .library-card__thumb.is-installed .library-card__info-actions > div {
   opacity: 1;
   pointer-events: auto;
@@ -580,3 +583,20 @@
 .library-test-page .library-card__thumb.is-installed .library-card__info::before,
 .library-test-page .library-card__thumb.is-installed .library-card__info-dim,
 .library-test-page .library-card__thumb.is-installed .library-card__info-tint { top: -6rem; }
+/* 12-22 2차 사용자 "100% → 플레이 중간 깜박임 없이 · 플레이 버튼 없어질 때도 자연스럽게(지금 급함)":
+   ① 깜박임 원인 = 진행 층(블러 · 색, 0.6초 퇴장)과 아래 정보 층(블러 · 검정 · 게임 색, 0.4초 등장)이 동시에 반투명 → 중간에 뒤 이미지가 밝게 비침.
+      → 열릴 때 아래 정보 층 배경 · 자리(위끝 · 이름 · 장르 · 버튼 줄)는 진행 층 밑에서 바로 완성(transition 없음), 진행 층만 위에서 0.6초 사라지고
+        글자 · 버튼 묶음(info-body)은 같은 0.6초로 나타남 — 겹친 배경이 한 번도 옅어지지 않음.
+   ② 닫힐 때(.is-installed-out, js 0.6초 단계) = 호버를 뗄 때(버튼 0.1초 · 이름 0.15초)보다 천천히: 버튼 0.35초 페이드,
+      이름 · 장르 · 배경 위끝은 0.1초 뒤 0.5초 동안 내려옴. 시간 · 곡선은 코드에서 정한 임시 값 */
+.library-test-page .library-card__thumb.is-installed .library-card__info::before,
+.library-test-page .library-card__thumb.is-installed .library-card__info-dim,
+.library-test-page .library-card__thumb.is-installed .library-card__info-tint,
+.library-test-page .library-card__thumb.is-installed .library-card__info-body > :is(.library-card__badge, .library-card__info-text),
+.library-test-page .library-card__thumb.is-installed .library-card__info-actions > div { transition: none; }
+.library-test-page .library-card__thumb.is-installed .library-card__info-body { transition: opacity 0.6s ease, visibility 0s; }
+.library-test-page .library-card__thumb.is-installed-out .library-card__info-actions > div { transition: opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
+.library-test-page .library-card__thumb.is-installed-out .library-card__info-body > :is(.library-card__badge, .library-card__info-text) { transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1) 0.1s; }
+.library-test-page .library-card__thumb.is-installed-out .library-card__info::before,
+.library-test-page .library-card__thumb.is-installed-out .library-card__info-dim,
+.library-test-page .library-card__thumb.is-installed-out .library-card__info-tint { transition: top 0.5s cubic-bezier(0.4, 0, 0.2, 1) 0.1s, opacity 0.4s ease, visibility 0s; }

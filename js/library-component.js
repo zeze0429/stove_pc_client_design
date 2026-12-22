@@ -905,9 +905,13 @@ var LibraryMain = {
               if (g) g.action = 'play';
               it.done = true;
               // 12-22 사용자 "100% 끝나면 바로 기본형(버튼 없음)으로 바뀜 → 플레이 버튼을 일정 시간 보여 주고 기본형으로":
-              // 교차 전환(0.6초)부터 플레이 버튼을 호버 모양으로 열어 두고, 전환이 끝난 뒤 3초(코드에서 정한 임시 값) 지나면 닫힘(호버를 뗄 때와 같은 움직임)
-              vm.justInstalled[id] = true;
-              setTimeout(function () { delete vm.justInstalled[id]; }, 600 + 3000);
+              // 교차 전환(0.6초)부터 플레이 버튼을 호버 모양으로 열어 두고, 전환이 끝난 뒤 3초(코드에서 정한 임시 값) 지나면 천천히 닫힘(아래 out 단계)
+              // 12-22 2차(사용자 "중간 깜박임 없이 · 없어질 때도 자연스럽게"): 'in'(열림) → 3초 뒤 'out'(천천히 닫히는 단계, 0.6초) → 기본형
+              vm.justInstalled[id] = 'in';
+              setTimeout(function () {
+                vm.justInstalled[id] = 'out';
+                setTimeout(function () { delete vm.justInstalled[id]; }, 600);
+              }, 600 + 3000);
               setTimeout(function () { delete vm.installs[id]; }, 600);
             }, 900);
           }
@@ -1390,7 +1394,7 @@ var LibraryMain = {
             ':aria-checked="selecting ? String(isSelected(g)) : null" :role="selecting ? \'checkbox\' : null" @click="onOwnedCardClick($event, g)" ' +
             '@mouseenter="libTest && startNameMarquee($event)" @mouseleave="libTest && stopNameMarquee($event)" ' + // 12-09 test: 잘린 게임명은 호버하면 천천히 흐름
             '@mousedown="onCardPointerDown($event, g)" @dragstart.prevent @contextmenu.prevent="openCardMenu($event, g)">' +
-            '<div class="library-card__thumb" :class="{ \'is-installing\': installs[g.id] && !installs[g.id].done, \'is-installed\': justInstalled[g.id] }" :style="libTest ? cardTintStyle(g) : null">' + // 12-02 test: 게임 색을 썸네일 칸에 — 이미지 아래 빈칸 바탕 · 정보 칸 그라데이션이 같이 씀
+            '<div class="library-card__thumb" :class="{ \'is-installing\': installs[g.id] && !installs[g.id].done, \'is-installed\': justInstalled[g.id] === \'in\', \'is-installed-out\': justInstalled[g.id] === \'out\' }" :style="libTest ? cardTintStyle(g) : null">' + // 12-02 test: 게임 색을 썸네일 칸에 — 이미지 아래 빈칸 바탕 · 정보 칸 그라데이션이 같이 씀
               '<span class="library-card__media"><img :src="g.thumb" alt="" loading="lazy" @load="onCardImgLoad($event, g)" /></span>' +
               // 12-02 test(libTest): 정보를 썸네일 안 아래로 — 온스토브 프로필 스토어 상품 카드(profile.onstove.com/…/products) 구조 그대로:
               //   블러(아래 절반 가득 → 위로 사라짐) · 검정 20% 그라데이션 · 게임 색 그라데이션 → 뱃지 · 이름 · 장르 · 플레이, 호버하면 아래에 버튼 줄이 열림
