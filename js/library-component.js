@@ -961,7 +961,7 @@ var LibraryMain = {
       if (!this.libTest || (g.action !== 'install' && g.action !== 'update') || this.installs[g.id]) return;
       // 12-09 사용자 "동시에 설치는 안 돼, 먼저 진행 중인 카드가 있으면 대기 중" — 누른 순서대로 한 개씩(설치 · 업데이트 같은 줄)
       var busy = Object.keys(this.installs).some(function (id) { return !this.installs[id].done; }, this);
-      this.installs[g.id] = { kind: g.action, pct: 0, paused: false, done: false, waiting: busy };
+      this.installs[g.id] = { kind: g.action, pct: 0, paused: false, done: false, full: false, waiting: busy };
       this.runInstallTimer();
       // 12-09 사용자 "설치 중 · 대기 중으로 바뀌어 게임명이 위로 올라가면 안 흘러, 다시 호버해야 흘러": 진행 카드 이름은 버튼을 누른 뒤에 생겨서
       // 카드 mouseenter를 못 받음 → 그려진 뒤 마우스가 아직 카드 위면 바로 흐르게
@@ -1004,6 +1004,8 @@ var LibraryMain = {
             // 12-22 사용자 "100% 다음 급한 느낌 · 중간에 '설치'가 보임" — 막대가 100%까지 차는 0.45초 + 100%를 잠깐 보여 주는 0.45초 뒤(직전 0.5초),
             // 진행 층이 0.6초(직전 0.4초) 동안 사라지며 아래 플레이 상태와 교차. 사라지기 시작할 때 미리 '플레이'로 바꿔 둠 —
             // 직전엔 다 사라진 뒤 바꿔서, 사라지는 동안 아래 원래 정보(호버 버튼 '설치')가 비쳐 보였다. 0.45 · 0.6초는 코드에서 정한 임시 값
+            // 12-22 사용자 "100%일 때 설치 중 말고 설치 완료": 숫자가 100%에 멈추는 때(굴림 최대 0.9초)에 라벨을 '설치 완료'(업데이트는 '업데이트 완료')로
+            setTimeout(function () { it.full = true; }, 900);
             setTimeout(function () {
               var g = vm.ownedAll.filter(function (x) { return x.id === id; })[0];
               if (g) g.action = 'play';
@@ -1529,7 +1531,7 @@ var LibraryMain = {
                   '</div>' +
                   '<div class="library-card__install-bottom">' +
                     // 대기 중(사용자 12-09 "0% 제거하고 대기 중으로" + "폰트 크기는 설치 중이랑 맞춰"): 진행률(%) 없이 라벨 "대기 중"만 — 글자 · 높이는 설치 중 라벨과 같음
-                    '<p class="library-card__install-status" :class="{ \'is-waiting\': installs[g.id].waiting }"><library-roll-num v-if="!installs[g.id].waiting" class="library-card__install-pct" :value="Math.floor(installs[g.id].pct)"></library-roll-num><span class="library-card__install-label">{{ installs[g.id].waiting ? \'대기 중\' : installs[g.id].paused ? \'일시정지 됨\' : installs[g.id].kind === \'update\' ? \'업데이트 중\' : \'설치 중\' }}</span></p>' +
+                    '<p class="library-card__install-status" :class="{ \'is-waiting\': installs[g.id].waiting }"><library-roll-num v-if="!installs[g.id].waiting" class="library-card__install-pct" :value="Math.floor(installs[g.id].pct)"></library-roll-num><span class="library-card__install-label">{{ installs[g.id].waiting ? \'대기 중\' : installs[g.id].full ? (installs[g.id].kind === \'update\' ? \'업데이트 완료\' : \'설치 완료\') : installs[g.id].paused ? \'일시정지 됨\' : installs[g.id].kind === \'update\' ? \'업데이트 중\' : \'설치 중\' }}</span></p>' +
                     '<span class="library-card__install-bar" :class="{ \'is-paused\': installs[g.id].paused && !installs[g.id].waiting }" aria-hidden="true"><span :style="{ width: installs[g.id].pct + \'%\' }"></span></span>' +
                     '<button class="stds-button stds-button-tertiary stds-button-sm library-card__install-button" type="button" @click="installs[g.id].waiting ? cancelInstall(g) : toggleInstallPause(g)">' +
                       // 대기 중 버튼 = X 취소(사용자 12-09, 직전 = 점 3개 애니메이션 + "대기 중" · 비활성)
@@ -1596,7 +1598,7 @@ var LibraryMain = {
                 // 12-22 숫자 = 굴러가는 숫자(LibraryRollNum). 대기 중엔 칸만 남기고 비움(직전과 같음)
                 '<span class="library-card__install-pct library-game__install-pct"><library-roll-num v-if="!installs[g.id].waiting" :value="Math.floor(installs[g.id].pct)"></library-roll-num></span>' +
                 '<div class="library-game__install-main">' +
-                  '<span class="library-card__install-label library-game__install-label">{{ installs[g.id].waiting ? \'대기 중\' : installs[g.id].paused ? \'일시정지 됨\' : installs[g.id].kind === \'update\' ? \'업데이트 중\' : \'설치 중\' }}</span>' +
+                  '<span class="library-card__install-label library-game__install-label">{{ installs[g.id].waiting ? \'대기 중\' : installs[g.id].full ? (installs[g.id].kind === \'update\' ? \'업데이트 완료\' : \'설치 완료\') : installs[g.id].paused ? \'일시정지 됨\' : installs[g.id].kind === \'update\' ? \'업데이트 중\' : \'설치 중\' }}</span>' +
                   '<span class="library-card__install-bar" :class="{ \'is-paused\': installs[g.id].paused && !installs[g.id].waiting }" aria-hidden="true"><span :style="{ width: installs[g.id].pct + \'%\' }"></span></span>' +
                 '</div>' +
               '</div>' +
