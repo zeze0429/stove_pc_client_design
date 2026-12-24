@@ -570,6 +570,34 @@
   contain: strict;
 }
 .library-test-page .snow-decor__canvas { position: absolute; left: 0; top: 0; max-width: none; }
+/* 12-24 PR영역 위 눈 띠 — 라운지 글쓰기 버튼 눈(event-decor-cap) CSS 그대로: 요소 위 테두리에서 12 위로 올라간 32 높이 SVG, 그림자 0 1 3 black-15(다크 black-20 + 밝기 .96).
+   자리 = 창 맨 아래 PR영역(.proto-pr)과 같은 폭 · 높이(--proto-pr-height). PR영역을 끄면 같이 숨김. 쓸기 판정은 js가 창 전체 마우스 움직임으로 함 */
+.library-test-page .snow-decor__cap {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--proto-pr-height);
+  overflow: visible;
+}
+.library-test-page.proto-pr-on .snow-decor__cap { display: block; }
+/* 조각(라운지 버튼 폭 126 · 89를 섞어 PR 폭을 채움, js) — 조각마다 라운지 버튼 눈 하나 */
+.library-test-page .snow-decor__cap-seg { position: absolute; top: 0; bottom: 0; overflow: visible; }
+.library-test-page .snow-decor__cap-seg > .event-decor-cap-svg {
+  position: absolute;
+  top: -1.2rem;
+  left: 0;
+  width: 100%;
+  height: 3.2rem;
+  pointer-events: none;
+  overflow: visible;
+  filter: drop-shadow(0 1px 3px var(--stds-glob-color-black-15));
+  transition: opacity 0.18s;
+}
+.library-test-page:not([data-theme="light"]) .snow-decor__cap-seg > .event-decor-cap-svg { filter: brightness(.96) drop-shadow(0 1px 3px var(--stds-glob-color-black-20)); }
+.library-test-page .snow-decor__cap-seg[data-decor-cap~="collapsed"] > .event-decor-cap-svg { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .library-test-page .snow-decor__cap-seg > .event-decor-cap-svg { transition: none; } }
 
 /* 12-22 설치 · 업데이트 직후(js justInstalled → .library-card__thumb.is-installed): 플레이 버튼을 호버 없이도 호버 모양으로 열어 둠 —
    사용자 "100% 끝나면 바로 기본형(버튼 없음)으로 바뀜 → 플레이 버튼이 일정 시간 보이고 기본형으로". 진행 층이 사라지는 0.6초부터 열려 있고,

@@ -5,7 +5,10 @@
  *   · 엔진 = 라운지 _nuxt/DbcT2eb8.js 의 캔버스 눈 엔진(zn — 동글 눈 + 결정 눈, 흔들리며 떨어짐, 클릭하면 눈송이가 부서짐) 원본 코드 그대로(아래 [원본] 구간, 압축본)
  *   · 설정값 N = 라운지 메인 번들 EXe, 팔레트 · accentRatio = 크리스마스 테마 K8e, 눈 옵션 = 기본값 bXe — 전부 라운지 값 그대로
  * 라운지와 다른 점(이번 범위 = 떨어지는 눈 + 클릭 시 부서짐만):
- *   · 바닥에 쌓이는 눈(bank) · 별 커서 · 커서 반짝이 꼬리 · 캐릭터(눈사람 · 불꽃) · 글쓰기 버튼 눈 쌓임은 뺌
+ *   · 바닥에 쌓이는 눈(bank) · 별 커서 · 커서 반짝이 꼬리 · 캐릭터(눈사람 · 불꽃)는 뺌
+ *   · 12-24 사용자 "PR영역 위로 눈 쌓인거 + 라운지 글쓰기 버튼처럼 긁으면 사라지게": 라운지 글쓰기 버튼 눈(xn, data-decor-cap) 원본 모듈을
+ *     창 하단 PR영역 위 테두리에 얹음 — 마우스로 쓸면 그 자리 눈이 부스러지며 사라지고 5초 뒤 2초에 걸쳐 다시 쌓임, 떨어지는 눈이 내려앉으면 조금씩 채워짐(전부 라운지 값)
+ *     PR영역(.proto-pr)은 배너를 바꿀 때 innerHTML을 통째로 갈아서, 눈 띠는 PR영역 안이 아니라 이 눈 층 안에 PR영역과 같은 자리(창 맨 아래, PR 높이)로 따로 둠
  *   · 층: 라운지 decor-fg(902)는 페이지 전체 위 → 우리 클라이언트는 유틸리티 바(110) 위 · 알림/내 정보 팝업(150) · 센터 팝업(200) 아래 = 120 (임시, css/library-test.css)
  * 하단 패널 라이브러리 설정 '눈 내리기'로 켜고 끔(12-18). 아예 빼려면 library-test.html의 이 스크립트 한 줄만 지우면 된다.
  */
@@ -30,21 +33,59 @@
     wrap.className = 'snow-decor';
     wrap.setAttribute('aria-hidden', 'true');
     wrap.setAttribute('inert', '');
+    // 12-24 PR영역 위 눈 띠 자리(라운지 글쓰기 버튼 = data-decor-cap 붙은 요소) — 떨어지는 눈(캔버스)보다 뒤
+    //   라운지 모듈은 요소 폭 하나에 봉우리 2개 · 고드름 모양을 그려서, PR 폭(1280~) 하나로 늘리면 평평한 줄이 됨(12-24 사용자 "경계가 좀 더 자연스럽게")
+    //   → 라운지 글쓰기 버튼 두 개의 폭(126 · 89)을 섞은 조각으로 PR 폭을 채워 버튼에서 보이는 둥근 봉우리 · 물결 경계를 그대로 냄(조각 폭 = 라운지 값, 섞는 순서는 임시)
+    var cap = document.createElement('div');
+    cap.className = 'snow-decor__cap';
+    wrap.appendChild(cap);
+    var CAP_SEG = [126, 89, 126, 126, 89, 126, 89, 89];
+    function capLayout() {
+      var w = cap.clientWidth;
+      if (!w || cap.__w === w) return;
+      cap.__w = w;
+      var widths = [], sum = 0, k = 0;
+      while (sum < w) { var sw = CAP_SEG[k++ % CAP_SEG.length]; widths.push(sw); sum += sw; }
+      var scale = w / sum; // 마지막 조각이 잘리지 않게 전체를 살짝 늘이거나 줄여 딱 맞춤
+      cap.textContent = '';
+      var x = 0;
+      widths.forEach(function (sw) {
+        var seg = document.createElement('div');
+        seg.className = 'snow-decor__cap-seg';
+        seg.setAttribute('data-decor-cap', '');
+        // 조각 양끝은 눈이 0으로 얇아져 이음새가 톱니처럼 끊김 → 양옆을 조각 폭의 20%(임시)씩 겹쳐 이웃 조각의 두꺼운 부분이 이음새를 덮게
+        var ov = sw * scale * 0.2;
+        seg.style.left = x - ov + 'px';
+        seg.style.width = sw * scale + ov * 2 + 'px';
+        x += sw * scale;
+        cap.appendChild(seg);
+      });
+      if (caps) caps.syncTargets();
+    }
+    capLayout();
     var cv = document.createElement('canvas');
     cv.className = 'snow-decor__canvas';
     wrap.appendChild(cv);
     document.body.appendChild(wrap);
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var caps = null;
     var eng = zn(cv, Object.assign({
       maxParticles: N.maxParticles, accentRatio: 8, palette: PALETTE, enableSnowfall: true,
       enableBottomAccumulation: false, bankCanvas: null, trailCanvas: null,
       isDark: isDark(), isMobileCadence: false, reducedMotion: reduce.matches,
       onDegrade: function () { if (eng) eng.setOptions({ maxParticles: 16 }); },
       onError: function () { wrap.remove(); },
-      onCheckCapLanding: function () { return false; }
+      // 라운지와 같이 떨어지는 눈이 눈 띠에 닿으면 내려앉음(쓸린 자리를 조금씩 채움)
+      onCheckCapLanding: function (x, y, r) { return caps ? caps.tryLandParticle(x, y, r) : false; }
     }, OPTS));
     if (!eng) { wrap.remove(); return; }
     window.__snowDecor = eng;
+    // 라운지 글쓰기 버튼 눈 모듈 그대로 — 쓸면 부스러기(crumb)가 튀고 사라졌다가 5초 뒤 2초 동안 복구
+    caps = xn({
+      isReducedMotion: function () { return reduce.matches; },
+      onSpawnCrumb: function (x, y, vx, vy, size, life) { eng.spawnCrumb(x, y, vx, vy, size, life); }
+    });
+    new ResizeObserver(function () { capLayout(); }).observe(cap);
     var last = null, timer = 0;
     function size() {
       var r = wrap.getBoundingClientRect(), w = r.width || window.innerWidth, h = r.height || window.innerHeight;
@@ -57,7 +98,7 @@
     new ResizeObserver(function () { if (!timer) timer = setTimeout(function () { timer = 0; size(); }, N.resizeIntervalMs); }).observe(wrap);
     // 12-18 하단 패널 라이브러리 설정 '눈 내리기'(librarySnow) — 끄면 숨기고 멈춤, 켜면 이어서 내림
     function snowOn() { return typeof protoSettingsRead !== 'function' || protoSettingsRead().librarySnow !== false; }
-    function sync() { var on = snowOn(); wrap.hidden = !on; eng.setPaused(!on || document.hidden); }
+    function sync() { var on = snowOn(); wrap.hidden = !on; eng.setPaused(!on || document.hidden); caps.setPaused(!on || document.hidden); }
     sync();
     if (typeof protoSettingsSubscribe === 'function') protoSettingsSubscribe(sync);
     document.addEventListener('visibilitychange', sync);
