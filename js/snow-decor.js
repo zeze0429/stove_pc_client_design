@@ -86,8 +86,27 @@
     //   → 라운지 모듈의 커서 붓 옵션(getCursorBrush, 라운지는 별 커서용)으로, 마우스가 PR 배너 안 어디에 있든 붓을 배너 위 테두리(눈 자리)로 옮겨
     //     배너 위에서 좌우로 움직이면 바로 위 눈이 쓸리게. 붓 크기는 라운지 기본값(가로 반경 12 · 세로 8) 그대로
     //   이 리스너는 라운지 모듈의 창 리스너보다 먼저 달아야 붓 위치가 이번 움직임 기준이 됨
-    var ptrY = null;
-    window.addEventListener('pointermove', function (e) { ptrY = e.clientY; }, { passive: true });
+    // 12-24 2차 "잘 안돼": 라운지 모듈은 눈 한 덩어리 안에서만 직전 위치~지금 위치를 이어서 쓸고, 덩어리 밖으로 나가면 이어짐을 끊음.
+    //   우리는 PR 폭을 조각으로 나눠서 마우스를 빨리 움직이면 조각을 건너뛸 때마다 끊겨 점(반경 12)만 지워짐
+    //   → PR 배너(위 16 포함) 안에서 움직이면 직전 위치와 지금 위치 사이를 16px 간격 가상 움직임으로 채워 지나간 길이 끊기지 않게
+    var ptrY = null, lastP = null, filling = false;
+    window.addEventListener('pointermove', function (e) {
+      if (filling) return;
+      ptrY = e.clientY;
+      var r = capRect;
+      var inPr = e.pointerType === 'mouse' && !wrap.hidden && r && r.height && e.clientY >= r.top - 16 && e.clientY <= r.bottom && e.clientX >= r.left && e.clientX <= r.right;
+      if (inPr && lastP) {
+        var dx = e.clientX - lastP.x, dy = e.clientY - lastP.y, n = Math.min(120, Math.floor(Math.hypot(dx, dy) / 16));
+        filling = true;
+        for (var i = 1; i < n; i++) {
+          ptrY = lastP.y + dy * i / n;
+          window.dispatchEvent(new PointerEvent('pointermove', { clientX: lastP.x + dx * i / n, clientY: ptrY, pointerType: 'mouse', isPrimary: true }));
+        }
+        filling = false;
+        ptrY = e.clientY;
+      }
+      lastP = inPr ? { x: e.clientX, y: e.clientY } : null;
+    }, { passive: true });
     // 라운지 글쓰기 버튼 눈 모듈 그대로 — 쓸면 부스러기(crumb)가 튀고 사라졌다가 5초 뒤 2초 동안 복구
     caps = xn({
       isReducedMotion: function () { return reduce.matches; },
