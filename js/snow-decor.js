@@ -40,7 +40,9 @@
     cap.className = 'snow-decor__cap';
     wrap.appendChild(cap);
     var CAP_SEG = [126, 89, 126, 126, 89, 126, 89, 89];
+    var capRect = null; // PR영역 자리(창 맨 아래 고정) — 크기 바뀔 때만 다시 잼
     function capLayout() {
+      capRect = cap.getBoundingClientRect();
       var w = cap.clientWidth;
       if (!w || cap.__w === w) return;
       cap.__w = w;
@@ -80,12 +82,24 @@
     }, OPTS));
     if (!eng) { wrap.remove(); return; }
     window.__snowDecor = eng;
+    // 12-24 사용자 "어디를 긁어야 지워지는지 명확하지 않음": 라운지 모듈은 눈 띠 위아래 좁은 폭(위 16 ~ 아래 24)에서만 쓸림
+    //   → 라운지 모듈의 커서 붓 옵션(getCursorBrush, 라운지는 별 커서용)으로, 마우스가 PR 배너 안 어디에 있든 붓을 배너 위 테두리(눈 자리)로 옮겨
+    //     배너 위에서 좌우로 움직이면 바로 위 눈이 쓸리게. 붓 크기는 라운지 기본값(가로 반경 12 · 세로 8) 그대로
+    //   이 리스너는 라운지 모듈의 창 리스너보다 먼저 달아야 붓 위치가 이번 움직임 기준이 됨
+    var ptrY = null;
+    window.addEventListener('pointermove', function (e) { ptrY = e.clientY; }, { passive: true });
     // 라운지 글쓰기 버튼 눈 모듈 그대로 — 쓸면 부스러기(crumb)가 튀고 사라졌다가 5초 뒤 2초 동안 복구
     caps = xn({
       isReducedMotion: function () { return reduce.matches; },
+      getCursorBrush: function () {
+        var r = capRect;
+        if (ptrY === null || !r || !r.height || ptrY < r.top || ptrY > r.bottom) return null; // 배너 밖 = 라운지 기본 판정
+        return { radiusX: 12, radiusY: 8, offsetX: 0, offsetY: r.top - ptrY };
+      },
       onSpawnCrumb: function (x, y, vx, vy, size, life) { eng.spawnCrumb(x, y, vx, vy, size, life); }
     });
     new ResizeObserver(function () { capLayout(); }).observe(cap);
+    window.addEventListener('resize', function () { capRect = cap.getBoundingClientRect(); }, { passive: true });
     var last = null, timer = 0;
     function size() {
       var r = wrap.getBoundingClientRect(), w = r.width || window.innerWidth, h = r.height || window.innerHeight;
