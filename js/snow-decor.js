@@ -82,31 +82,28 @@
     }, OPTS));
     if (!eng) { wrap.remove(); return; }
     window.__snowDecor = eng;
-    // 12-24 사용자 "어디를 긁어야 지워지는지 명확하지 않음": 라운지 모듈은 눈 띠 위아래 좁은 폭(위 16 ~ 아래 24)에서만 쓸림
-    //   → 라운지 모듈의 커서 붓 옵션(getCursorBrush, 라운지는 별 커서용)으로, 마우스가 PR 배너 안 어디에 있든 붓을 배너 위 테두리(눈 자리)로 옮겨
-    //     배너 위에서 좌우로 움직이면 바로 위 눈이 쓸리게. 붓 크기는 라운지 기본값(가로 반경 12 · 세로 8) 그대로
-    //   이 리스너는 라운지 모듈의 창 리스너보다 먼저 달아야 붓 위치가 이번 움직임 기준이 됨
+    // PR 눈 쓸기 보조 — 라운지 모듈 판정(마우스만 · 눈 한 덩어리 안에서만 이어 쓸기)을 우리 구조(조각 · 클릭 통과 층)에 맞춤
+    //   12-24 사용자 "어디를 긁어야 하는지 명확하지 않음"에 붓을 PR 배너 전체로 넓혔다가(getCursorBrush) 4차 "눈 근처로"에서 라운지 기본 범위로 되돌림
     // 12-24 2차 "잘 안돼": 라운지 모듈은 눈 한 덩어리 안에서만 직전 위치~지금 위치를 이어서 쓸고, 덩어리 밖으로 나가면 이어짐을 끊음.
     //   우리는 PR 폭을 조각으로 나눠서 마우스를 빨리 움직이면 조각을 건너뛸 때마다 끊겨 점(반경 12)만 지워짐
-    //   → PR 배너(위 16 포함) 안에서 움직이면 직전 위치와 지금 위치 사이를 16px 간격 가상 움직임으로 채워 지나간 길이 끊기지 않게
-    var ptrY = null, lastP = null, filling = false;
+    //   → 판정 범위 안에서 움직이면 직전 위치와 지금 위치 사이를 16px 간격 가상 움직임으로 채워 지나간 길이 끊기지 않게
+    //   이 리스너는 라운지 모듈의 창 리스너보다 먼저 달아야 채움이 이번 움직임보다 먼저 들어감
+    var lastP = null, filling = false;
     window.addEventListener('pointermove', function (e) {
       if (filling) return;
-      ptrY = e.clientY;
       var r = capRect;
       // 12-24 3차 사용자 "타블렛 펜을 못 읽나?": 라운지 모듈은 창 전체 움직임 중 마우스만 받고, 펜 · 터치는 눈 요소를 직접 눌러야 받음
       //   (우리 눈은 포인터가 통과하는 층이라 못 받음) → PR 배너 위 펜 · 터치 움직임도 마우스 움직임으로 바꿔 넘김(펜은 떠 있는 상태 · 누른 상태 둘 다)
-      var inPr = !wrap.hidden && r && r.height && e.clientY >= r.top - 16 && e.clientY <= r.bottom && e.clientX >= r.left && e.clientX <= r.right;
+      // 12-24 4차 사용자 "지우는 범위 좁혀도 될 듯, 눈 근처로": 판정 범위 = 라운지 기본(눈 띠 위 16 ~ 배너 위 테두리 아래 24 — 붓 세로 반경 8 포함)
+      var inPr = !wrap.hidden && r && r.height && e.clientY >= r.top - 16 && e.clientY <= r.top + 24 && e.clientX >= r.left && e.clientX <= r.right;
       if (inPr) {
         filling = true;
         if (lastP) {
           var dx = e.clientX - lastP.x, dy = e.clientY - lastP.y, n = Math.min(120, Math.floor(Math.hypot(dx, dy) / 16));
           for (var i = 1; i < n; i++) {
-            ptrY = lastP.y + dy * i / n;
-            window.dispatchEvent(new PointerEvent('pointermove', { clientX: lastP.x + dx * i / n, clientY: ptrY, pointerType: 'mouse', isPrimary: true }));
+            window.dispatchEvent(new PointerEvent('pointermove', { clientX: lastP.x + dx * i / n, clientY: lastP.y + dy * i / n, pointerType: 'mouse', isPrimary: true }));
           }
         }
-        ptrY = e.clientY;
         if (e.pointerType !== 'mouse') window.dispatchEvent(new PointerEvent('pointermove', { clientX: e.clientX, clientY: e.clientY, pointerType: 'mouse', isPrimary: true }));
         filling = false;
       }
@@ -115,11 +112,6 @@
     // 라운지 글쓰기 버튼 눈 모듈 그대로 — 쓸면 부스러기(crumb)가 튀고 사라졌다가 5초 뒤 2초 동안 복구
     caps = xn({
       isReducedMotion: function () { return reduce.matches; },
-      getCursorBrush: function () {
-        var r = capRect;
-        if (ptrY === null || !r || !r.height || ptrY < r.top || ptrY > r.bottom) return null; // 배너 밖 = 라운지 기본 판정
-        return { radiusX: 12, radiusY: 8, offsetX: 0, offsetY: r.top - ptrY };
-      },
       onSpawnCrumb: function (x, y, vx, vy, size, life) { eng.spawnCrumb(x, y, vx, vy, size, life); }
     });
     new ResizeObserver(function () { capLayout(); }).observe(cap);
