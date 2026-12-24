@@ -94,16 +94,21 @@
       if (filling) return;
       ptrY = e.clientY;
       var r = capRect;
-      var inPr = e.pointerType === 'mouse' && !wrap.hidden && r && r.height && e.clientY >= r.top - 16 && e.clientY <= r.bottom && e.clientX >= r.left && e.clientX <= r.right;
-      if (inPr && lastP) {
-        var dx = e.clientX - lastP.x, dy = e.clientY - lastP.y, n = Math.min(120, Math.floor(Math.hypot(dx, dy) / 16));
+      // 12-24 3차 사용자 "타블렛 펜을 못 읽나?": 라운지 모듈은 창 전체 움직임 중 마우스만 받고, 펜 · 터치는 눈 요소를 직접 눌러야 받음
+      //   (우리 눈은 포인터가 통과하는 층이라 못 받음) → PR 배너 위 펜 · 터치 움직임도 마우스 움직임으로 바꿔 넘김(펜은 떠 있는 상태 · 누른 상태 둘 다)
+      var inPr = !wrap.hidden && r && r.height && e.clientY >= r.top - 16 && e.clientY <= r.bottom && e.clientX >= r.left && e.clientX <= r.right;
+      if (inPr) {
         filling = true;
-        for (var i = 1; i < n; i++) {
-          ptrY = lastP.y + dy * i / n;
-          window.dispatchEvent(new PointerEvent('pointermove', { clientX: lastP.x + dx * i / n, clientY: ptrY, pointerType: 'mouse', isPrimary: true }));
+        if (lastP) {
+          var dx = e.clientX - lastP.x, dy = e.clientY - lastP.y, n = Math.min(120, Math.floor(Math.hypot(dx, dy) / 16));
+          for (var i = 1; i < n; i++) {
+            ptrY = lastP.y + dy * i / n;
+            window.dispatchEvent(new PointerEvent('pointermove', { clientX: lastP.x + dx * i / n, clientY: ptrY, pointerType: 'mouse', isPrimary: true }));
+          }
         }
-        filling = false;
         ptrY = e.clientY;
+        if (e.pointerType !== 'mouse') window.dispatchEvent(new PointerEvent('pointermove', { clientX: e.clientX, clientY: e.clientY, pointerType: 'mouse', isPrimary: true }));
+        filling = false;
       }
       lastP = inPr ? { x: e.clientX, y: e.clientY } : null;
     }, { passive: true });
