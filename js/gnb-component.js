@@ -354,6 +354,7 @@ var GnbComponent = {
       tooltipLeft: 0,
       tooltipTop: 0,
       tooltipWidth: 0,
+      tooltipMeasuring: false,
       collapsedGroups: gnbReadCollapsed(),
       showScrollbar: false,
       showTopBtn: false,
@@ -394,7 +395,8 @@ var GnbComponent = {
       // 위쪽은 항목(li) 바닥이 아니라 텍스트 라벨 자체의 바닥에서 2px 밑 —
       // 라벨이 li 안에서 세로 중앙 정렬돼 있어 li 바닥과 라벨 바닥이 다르기 때문에
       // top:100%(li 기준) 대신 라벨 기준으로 직접 계산해야 정확함.
-      return { left: this.tooltipLeft + 'px', top: this.tooltipTop + 'px', width: this.tooltipWidth + 'px' };
+      // 12-29 아래로 뒤집을지 재는 한 프레임 동안은 숨김(handleListMouseEnter)
+      return { left: this.tooltipLeft + 'px', top: this.tooltipTop + 'px', width: this.tooltipWidth + 'px', visibility: this.tooltipMeasuring ? 'hidden' : '' };
     },
   },
   methods: {
@@ -764,6 +766,18 @@ var GnbComponent = {
         this.tooltipLeft = nameRect.left;
         this.tooltipWidth = nameRect.width;
         this.tooltipTop = nameRect.bottom + 2; // 텍스트 라벨 바닥 + 2px
+        // 12-29 사용자 "사이드바 게임명 긴 툴팁이 PR영역 위로 보임": 사이드바 아래 끝(= PR영역 · 창 바닥 위)을 넘으면
+        //   라벨 위쪽으로 뒤집어 띄움(라벨 꼭대기 - 2px, 아래와 같은 간격). 높이는 문구 줄 수에 따라 달라서 그린 뒤 잼
+        this.tooltipMeasuring = true;
+        var self = this, id = game.id;
+        this.$nextTick(function () {
+          var tip = li.querySelector('.game-group__list-tooltip');
+          if (tip && self.hoveredGameId === id) {
+            var h = tip.offsetHeight, bottom = self.$el.getBoundingClientRect().bottom;
+            if (nameRect.bottom + 2 + h > bottom) self.tooltipTop = nameRect.top - 2 - h;
+          }
+          self.tooltipMeasuring = false;
+        });
       }
     },
     handleListMouseLeave: function () {

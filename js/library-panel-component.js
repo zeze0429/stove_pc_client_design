@@ -288,6 +288,7 @@ var LibraryPanel = {
       tooltipLeft: 0,
       tooltipTop: 0,
       tooltipWidth: 0,
+      tooltipMeasuring: false,
       badgeTip: null,
       badgeIcon: GNB_BADGE_ICON,
       showScrollbar: false,
@@ -362,7 +363,8 @@ var LibraryPanel = {
       return this.resultsActive ? list.filter(function (g) { return this.groupGames(g).length > 0; }, this) : list;
     },
     tooltipStyle: function () {
-      return { left: this.tooltipLeft + 'px', top: this.tooltipTop + 'px', width: this.tooltipWidth + 'px' };
+      // 12-29 위로 뒤집을지 재는 한 프레임 동안은 숨김(onRowEnter)
+      return { left: this.tooltipLeft + 'px', top: this.tooltipTop + 'px', width: this.tooltipWidth + 'px', visibility: this.tooltipMeasuring ? 'hidden' : '' };
     },
     thumbStyle: function () {
       return { height: this.thumbHeight + 'px', top: this.thumbTop + 'px' };
@@ -638,7 +640,15 @@ var LibraryPanel = {
         var nameEl = title.querySelector('.game-group__name');
         if (nameEl && nameEl.scrollWidth > nameEl.clientWidth) {
           var r = nameEl.getBoundingClientRect();
-          this.titleTip = { id: id, left: r.left, top: r.bottom + 2, width: r.width };
+          this.titleTip = { id: id, left: r.left, top: r.bottom + 2, width: r.width, measuring: true };
+          // 12-29 그룹명 툴팁도 같은 규칙 — 패널 아래 끝을 넘으면 라벨 위로
+          this.$nextTick(function () {
+            var tip = this.$refs.titleTipEl;
+            if (!tip || !this.titleTip || this.titleTip.id !== id) return;
+            var h = tip.offsetHeight;
+            if (r.bottom + 2 + h > this.$el.getBoundingClientRect().bottom) this.titleTip.top = r.top - 2 - h;
+            this.titleTip.measuring = false;
+          });
         }
       });
     },
@@ -1269,6 +1279,18 @@ var LibraryPanel = {
         this.tooltipLeft = nr.left;
         this.tooltipWidth = nr.width;
         this.tooltipTop = nr.bottom + 2;
+        // 12-29 사용자 "게임명 긴 툴팁이 PR영역 위로 보임"(사이드바와 같은 문제): 패널 아래 끝(= PR영역 · 창 바닥 위)을 넘으면
+        //   라벨 위쪽으로 뒤집음(라벨 꼭대기 - 2px). 사이드바(js/gnb-component.js)와 같은 규칙
+        this.tooltipMeasuring = true;
+        var self = this;
+        this.$nextTick(function () {
+          var tip = li.querySelector('.game-group__list-tooltip');
+          if (tip && self.hoveredGameId === rowKey) {
+            var h = tip.offsetHeight;
+            if (nr.bottom + 2 + h > self.$el.getBoundingClientRect().bottom) self.tooltipTop = nr.top - 2 - h;
+          }
+          self.tooltipMeasuring = false;
+        });
       }
     },
     // 행 사이 간격(2px)을 지날 때 깜빡이지 않게 50ms 뒤에 숨긴다
@@ -1540,8 +1562,8 @@ var LibraryPanel = {
       '</div>' +
 
       // 잘린 그룹명 전체 툴팁 · 타이틀 우측 버튼 툴팁 · 그룹 메뉴 — 화면 고정(스크롤 영역에 잘리지 않게)
-      '<div v-if="titleTip" class="game-group__list-tooltip stds-cap2" ' +
-        ':style="{ left: titleTip.left + \'px\', top: titleTip.top + \'px\', width: titleTip.width + \'px\' }">{{ titleTipText }}</div>' +
+      '<div v-if="titleTip" ref="titleTipEl" class="game-group__list-tooltip stds-cap2" ' +
+        ':style="{ left: titleTip.left + \'px\', top: titleTip.top + \'px\', width: titleTip.width + \'px\', visibility: titleTip.measuring ? \'hidden\' : \'\' }">{{ titleTipText }}</div>' +
       '<div v-if="btnTip" ref="btnTipEl" class="library-panel__btn-tip" :class="{ \'is-measuring\': btnTip.measuring }" ' +
         ':style="iconTipStyle(btnTip)" data-name="Tooltip/iconbtn">' +
         '<span class="game-group__badge-tooltip-tail" :style="iconTipTailStyle(btnTip)"></span>' +
