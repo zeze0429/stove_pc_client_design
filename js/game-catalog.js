@@ -150,3 +150,33 @@ function gameInfo(id) {
   if (!g) return null;
   return { id: id, name: g.name, genre: g.genre, genres: g.genres || (g.genre ? [g.genre] : []), type: g.type || 'game', thumb: 'assets/games/' + (g.thumbOf || id) + '.' + (g.ext || 'png'), badges: g.badges || [] };
 }
+
+// ---- 게임 색 (12-29 라이브러리 test에서 옮겨 옴 — 라이브러리 test 카드 · 목록, 다운로드 관리 test 행 공용) ----
+// 썸네일을 4:5로 가운데 자른 영역의 아래 절반 평균색(12-02, 온스토브는 상품마다 --from-color를 받음 — 여긴 그림에서 뽑음).
+// 12-09 밝기 상한: 흰 글자와 대비 WCAG AA 큰 글자 3:1 이상 — 상대 휘도 Y ≤ 0.30, 더 밝으면 선형 RGB를 같은 비율로 줄임(색조 · 채도는 그대로).
+// (1차 4.5:1 · Y ≤ 0.183은 41장이 걸려 너무 어두움, 사용자 "덜 어둡게")
+var GAME_TINT_MAX_Y = 0.30;
+function gameTintCap(rgb) {
+  var lin = rgb.map(function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+  var y = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+  var k = y > GAME_TINT_MAX_Y ? GAME_TINT_MAX_Y / y : 1;
+  return lin.map(function (v) {
+    v *= k;
+    v = v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
+    return Math.round(Math.min(1, Math.max(0, v)) * 255);
+  });
+}
+// 불러온 썸네일 <img> → 'r,g,b' (CSS rgb(var(--card-tint))). 그림을 못 읽으면 null
+function gameTintFromImg(img) {
+  try {
+    var w = img.naturalWidth, h = img.naturalHeight;
+    if (!w || !h) return null;
+    var cw = Math.min(w, h * 4 / 5), ch = Math.min(h, w * 5 / 4); // 4:5로 가운데 자른 영역
+    var cv = document.createElement('canvas'); cv.width = 16; cv.height = 10;
+    var ctx = cv.getContext('2d');
+    ctx.drawImage(img, (w - cw) / 2, (h - ch) / 2 + ch / 2, cw, ch / 2, 0, 0, 16, 10);
+    var d = ctx.getImageData(0, 0, 16, 10).data, r = 0, g = 0, b = 0, n = d.length / 4;
+    for (var i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+    return gameTintCap([r / n, g / n, b / n]).join(',');
+  } catch (err) { return null; }
+}

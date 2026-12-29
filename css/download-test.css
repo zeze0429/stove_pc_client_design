@@ -1,0 +1,35 @@
+/* ================================================================
+   다운로드 관리 test (download-test.html, <html>.download-test-page) — 12-29 사용자 "다운로드 관리도 테스트 메뉴"
+   원본 css/download.css · js/download-component.js를 같이 쓰고, 시험 값만 여기서 덮어쓴다.
+   ================================================================ */
+
+/* 12-29 사용자 "게임 항목 카드 컬러를 라이브러리 테스트 메뉴처럼": 행 바탕 = 라이브러리 test 목록(.library-game__card)과 같은 값 —
+   게임 색(--card-tint, 썸네일에서 뽑음 · js/game-catalog.js gameTintFromImg) + 검정 20%. 색 못 뽑았으면 inverse-elevation-6 + 검정 20%.
+   행에는 data-theme="dark"(js) — 색 바탕 위 글자 · 버튼 · 진행 바는 테마와 상관없이 다크 값 */
+.download-test-page .download-item {
+  background:
+    linear-gradient(var(--stds-glob-color-black-20), var(--stds-glob-color-black-20)),
+    var(--stds-sem-color-inverse-elevation-6);
+}
+.download-test-page .download-item.has-tint {
+  background:
+    linear-gradient(var(--stds-glob-color-black-20), var(--stds-glob-color-black-20)),
+    rgb(var(--card-tint));
+}
+
+/* 색 바탕 위 회색 글자 · 아이콘이 게임 색에 묻혀서 → 흰 투명도로 다시 선언. 값 = 게임 상세 test(.game-detail--alpha-gray) · 메뉴 글라스(css/menu-glass.css)와
+   같은 방법 · 같은 값: 원래 다크 바탕(gray900 #191919) 위에서 원래 회색과 같은 밝기가 나오는 가장 가까운 흰 투명도 토큰.
+   행은 data-theme="dark"라 라이트 테마에서도 이 값. 이미 투명도인 토큰(inverse-* · interaction-*) · 브랜드 색 · 툴팁 몸통(neutral-variant-1)은 그대로 */
+.download-test-page .download-item {
+  --stds-sem-color-on-surface-elevation-1: var(--stds-glob-color-white-90);  /* 원래 gray80 #ebebeb (=흰 91%) — 게임명 */
+  --stds-sem-color-on-surface-elevation-2: var(--stds-glob-color-white-80);  /* 원래 gray200 #ccc (=흰 78%) — 진행 단계 · 용량 */
+  --stds-sem-color-on-surface-elevation-3: var(--stds-glob-color-white-70);  /* 원래 gray300 #b2b2b2 (=흰 66.5%) — 진행 단계 라벨 */
+  --stds-sem-color-on-surface-elevation-4: var(--stds-glob-color-white-40);  /* 원래 gray500 #7f7f7f (=흰 44%) — 대기 중 · 날짜 · 남은 시간 */
+  --stds-sem-color-neutral-variant-2: var(--stds-glob-color-white-10);       /* 원래 gray800 #333 (=흰 11%) — 진행 바 트랙(라이브러리 test 설치 막대 트랙과 같은 흰 10) */
+  --stds-sem-color-neutral-variant-4: var(--stds-glob-color-white-20);       /* 원래 gray700 #4c4c4c (=흰 22%) */
+  --stds-sem-color-disabled-variant-3: var(--stds-glob-color-white-15);      /* 원래 gray750 #404040 (=흰 17%) — 대기 중 다운로드 아이콘(비활성) */
+}
+
+/* DLC 연결선(행 ::before)은 행 밖 페이지 바탕 위라 페이지 테마 색 그대로 — 행의 data-theme="dark"를 안 따르게 그룹에서 색을 미리 정해 넘김 */
+.download-test-page .download-group__dlc { --download-test-line: var(--stds-sem-color-inverse-elevation-3); }
+.download-test-page .download-group__dlc > .download-item::before { border-color: var(--download-test-line); }

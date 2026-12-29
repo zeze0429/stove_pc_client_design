@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark" class="download-test-page">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STOVE 클라이언트 · 다운로드 관리 test</title>
+  <!-- 12-29 다운로드 관리 test — 디자인 테스트용 복제(사용자 "다운로드 관리도 테스트 메뉴 만들어줘").
+       download.html과 CSS · JS를 같이 쓰고, 시험할 값은 맨 아래 css/download-test.css(<html>.download-test-page 범위)에만 덮어써서 원본은 안 바뀌게 -->
+  <!-- 로드 순서: tokens → foundations → typography → 아이콘 → GNB → 셸 -->
+  <script src="js/proto-settings.js?v=46" data-client></script>
+  <link rel="stylesheet" href="css/tokens.css?v=19" />
+  <link rel="stylesheet" href="css/foundations.css?v=15" />
+  <link rel="stylesheet" href="css/typography.css?v=12" />
+  <link rel="stylesheet" href="css/stds-font-icon.embedded.css?v=9" />
+  <link rel="stylesheet" href="css/button.css?v=5" />
+  <link rel="stylesheet" href="css/gnb.css?v=177" />
+  <link rel="stylesheet" href="css/dashboard.css?v=54" />
+  <link rel="stylesheet" href="css/utility-bar.css?v=10" />
+  <link rel="stylesheet" href="css/layer-dialog.css?v=12" />
+  <link rel="stylesheet" href="css/pcbang-benefits.css?v=13" />
+  <link rel="stylesheet" href="css/notification.css?v=15" />
+  <link rel="stylesheet" href="css/profile-popup.css?v=11" />
+  <link rel="stylesheet" href="css/stove-app-dialog.css?v=5" />
+  <link rel="stylesheet" href="css/utility-notice.css?v=12" />
+  <link rel="stylesheet" href="css/switch.css?v=3" />
+  <link rel="stylesheet" href="css/download.css?v=27" />
+  <link rel="stylesheet" href="css/download-test.css?v=2" />
+</head>
+<body>
+  <div class="app app--client">
+
+    <!-- ============ GNB (STOVE layout/GNB · Figma 5705:58393) ============
+         공통 Vue 컴포넌트(js/gnb-component.js)가 마운트되는 자리.
+         마크업은 이제 여기 하드코딩하지 않음 — 구조를 고치려면 그 파일 하나만 수정. -->
+    <div id="gnb-mount"></div>
+
+    <!-- ============ 유틸리티 바 (Figma layout/utility_bar · 3031:50773) ============
+         콘텐츠 영역 위에 떠 있는 레이어. 공통 Vue 컴포넌트
+         (js/utility-bar-component.js)가 마운트되는 자리. -->
+    <div id="utility-bar-mount"></div>
+
+    <!-- ============ 클라이언트 레이아웃 — 콘텐츠 + 우측패널 280 (css/dashboard.css) ============ -->
+    <div class="main main--overlay-scroll" data-name="MD_container">
+      <div class="client-page-title" data-name="page_title">
+        <h1 class="client-page-title__text">다운로드 관리</h1>
+        <!-- 타이틀 옆 설정(톱니) 버튼은 미노출 (사용자 11-17) — 다시 쓰면 라이브러리와 같은 .client-page-title__setting -->
+      </div>
+      <!-- 다운로드 관리 진입 화면 (Figma 클라이언트_v3.1 67359:360700 참고) — js/download-component.js -->
+      <div id="download-mount"></div>
+    </div>
+    <aside class="client-panel" aria-label="우측패널" data-name="Pannel Area"></aside>
+
+  </div>
+
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <script src="js/game-catalog.js?v=18"></script>
+  <script src="js/download-sim.js?v=14"></script>
+  <script src="js/gnb-component.js?v=126"></script>
+  <script src="js/layer-dialog-component.js?v=5"></script>
+  <script src="js/pcbang-benefits-component.js?v=6"></script>
+  <script src="js/notification-component.js?v=5"></script>
+  <script src="js/profile-popup-component.js?v=7"></script>
+  <script src="js/stove-app-dialog-component.js?v=3"></script>
+  <script src="js/utility-notice-component.js?v=7"></script>
+  <script src="js/utility-bar-component.js?v=17"></script>
+  <script src="js/download-component.js?v=23"></script>
+  <script src="js/page-scrollbar.js?v=3"></script>
+  <script>
+    mountGnb('#gnb-mount');
+    mountUtilityBar('#utility-bar-mount');
+    mountDownloadMain('#download-mount');
+    mountPageScrollbar(document.querySelector('.app > .main'));
+  </script>
+</body>
+</html>

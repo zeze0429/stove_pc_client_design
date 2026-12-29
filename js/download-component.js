@@ -31,6 +31,12 @@ function downloadClock(sec) {
 }
 function downloadMB(v) { return v.toFixed(2) + 'MB'; }
 
+// 12-29 다운로드 관리 test(<html>.download-test-page, 사용자 "게임 항목 카드 컬러를 라이브러리 테스트처럼"):
+// 행 바탕 = 라이브러리 test 목록과 같은 게임 색(js/game-catalog.js gameTintFromImg — 같은 게임은 같은 색) + 검정 20%, 값은 css/download-test.css.
+// 색 바탕 위 글자 · 버튼은 테마와 상관없이 다크 값으로(행에 data-theme="dark") — 라이브러리 test 목록이 흰 글자 고정인 것과 같은 이유
+var DOWNLOAD_TEST = document.documentElement.classList.contains('download-test-page');
+var downloadTints = Vue.reactive({}); // 게임 id → 'r,g,b' (행이 다시 그려져도 한 번만 뽑음)
+
 var DownloadItem = {
   name: 'DownloadItem',
   emits: ['retry'],
@@ -38,8 +44,17 @@ var DownloadItem = {
     item: { type: Object, required: true },
     top: { type: Boolean, default: false }, // 1뎁스(기본 게임) 행 — 진행 중이면 "완료 후 실행" 토글이 붙는다
   },
+  data: function () { return { testPage: DOWNLOAD_TEST }; },
+  methods: {
+    onThumbLoad: function (e) {
+      if (!DOWNLOAD_TEST || downloadTints[this.item.id]) return;
+      var c = gameTintFromImg(e.target);
+      if (c) downloadTints[this.item.id] = c;
+    },
+  },
   computed: {
     game: function () { return gameInfo(this.item.id) || { name: this.item.id, thumb: '' }; },
+    tint: function () { return DOWNLOAD_TEST ? downloadTints[this.item.id] || null : null; },
     run: function () { return this.item.run || downloadNewRun(this.item.size); },
     // 기본 게임 'DLC 설치 중'은 첫 DLC 설치가 시작된 뒤부터 남은 DLC가 끝날 때까지 — 그 전(전부 대기)엔 '설치 완료' (사용자 11-16)
     // DLC 사이(앞 DLC 완료 ~ 다음 DLC 시작)에도 'DLC 설치 중'을 유지해서 깜박이지 않게
@@ -71,9 +86,10 @@ var DownloadItem = {
     },
   },
   template:
-    '<div class="download-item" :class="\'is-\' + item.status" data-name="component/list/download">' +
+    '<div class="download-item" :class="[\'is-\' + item.status, { \'has-tint\': !!tint }]" :style="tint ? { \'--card-tint\': tint } : null" ' +
+      ':data-theme="testPage ? \'dark\' : null" data-name="component/list/download">' +
       '<div class="download-item__info" data-name="info">' +
-        '<img class="download-item__thumb" :src="game.thumb" alt="" />' +
+        '<img class="download-item__thumb" :src="game.thumb" alt="" @load="onThumbLoad" />' +
         '<p class="download-item__name">{{ game.name }}</p>' +
       '</div>' +
       // 설치 완료

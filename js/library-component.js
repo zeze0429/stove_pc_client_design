@@ -175,21 +175,7 @@ var LIBRARY_ACTION_ICON = {
 };
 var LIBRARY_ACTION_LABEL = { play: '실행', update: '업데이트', install: '설치' };
 // 12-02 라이브러리 test 카드 호버 버튼 글자(사용자 "플레이, 업데이트, 설치") — 원본 카드는 아이콘만(aria-label = 위 LIBRARY_ACTION_LABEL)
-// 12-09 test 카드 색 밝기 상한(사용자 "게임 컬러 지정할 때 최소값도 있어야 — 썸네일이 밝으면 텍스트가 너무 안 보여", 도술회전):
-// 흰 글자(게임명)와 바탕(게임 색)의 대비가 WCAG AA 큰 글자 · 굵은 글자 기준 3:1 이상이 되게 — 상대 휘도 Y ≤ 0.30 ((1 + 0.05) / (Y + 0.05) ≥ 3).
-// 더 밝으면 선형 RGB를 같은 비율로 줄여 색조 · 채도 느낌은 두고 밝기만 내림. 어두운 색은 그대로
-// (1차 = 4.5:1 · Y ≤ 0.183 — 41장이 걸려 너무 어두움, 사용자 "덜 어둡게")
-var LIBRARY_TINT_MAX_Y = 0.30;
-function libraryTintCap(rgb) {
-  var lin = rgb.map(function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
-  var y = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
-  var k = y > LIBRARY_TINT_MAX_Y ? LIBRARY_TINT_MAX_Y / y : 1;
-  return lin.map(function (v) {
-    v *= k;
-    v = v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
-    return Math.round(Math.min(1, Math.max(0, v)) * 255);
-  });
-}
+// 12-09 test 카드 색 밝기 상한 · 색 뽑는 법 → js/game-catalog.js gameTintFromImg (12-29 다운로드 관리 test와 같이 쓰려고 옮김)
 var LIBRARY_TEST_ACTION_TEXT = { play: '플레이', update: '업데이트', install: '설치' };
 
 // 마지막 플레이(분 전) → "10분 전 플레이" · "어제 플레이" · "3일 전 플레이" …
@@ -844,16 +830,8 @@ var LibraryMain = {
     // 12-02 test: 썸네일이 뜨면 아래 절반(카드 4:5로 보이는 영역)의 평균색을 정보 칸 그라데이션 색으로 — 온스토브는 상품마다 색 값(--from-color)을 받음, 여긴 그림에서 뽑음
     onCardImgLoad: function (e, g) {
       if (!this.libTest || this.cardTints[g.id]) return;
-      try {
-        var img = e.target, w = img.naturalWidth, h = img.naturalHeight;
-        var cw = Math.min(w, h * 4 / 5), ch = Math.min(h, w * 5 / 4); // 4:5로 가운데 자른 영역
-        var cv = document.createElement('canvas'); cv.width = 16; cv.height = 10;
-        var ctx = cv.getContext('2d');
-        ctx.drawImage(img, (w - cw) / 2, (h - ch) / 2 + ch / 2, cw, ch / 2, 0, 0, 16, 10);
-        var d = ctx.getImageData(0, 0, 16, 10).data, r = 0, gg = 0, b = 0, n = d.length / 4;
-        for (var i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; }
-        this.cardTints[g.id] = libraryTintCap([r / n, gg / n, b / n]).join(',');
-      } catch (err) { /* 그림을 못 읽으면 색 없이(검정 20%만) */ }
+      var c = gameTintFromImg(e.target); // 못 읽으면 색 없이(검정 20%만)
+      if (c) this.cardTints[g.id] = c;
     },
     // 12-09 test(사용자 "게임명 대응이 잘 안 돼, 호버하면 텍스트 천천히 흐르는 건"): 말줄임으로 잘린 이름만 호버하면 한 방향으로 흘러 반복
     // (Web Animations — 이름마다 시간이 달라 CSS 키프레임 %로는 못 맞춤). 안 잘린 이름 · 마우스 떼면 원래(말줄임). 설치 중 카드 위 이름도 같음
