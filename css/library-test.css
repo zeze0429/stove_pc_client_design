@@ -314,6 +314,9 @@
 .library-test-page .library-game.is-drag-origin .library-game__card,
 .is-card-dragging.library-test-page .library-game__card { transform: none; }
 .library-test-page .library-game__info { gap: 0.2rem; }
+/* 12-30 사용자 "리스트형 게임명과 장르 간격 차이 수정, 피그마 참고"(library-list 5312:3349): Figma는 게임명 + 장르가 한 묶음(5338:40, 간격 0)이고
+   묶음 위(뱃지) · 아래(플레이 정보)만 간격 2 → 게임명 바로 뒤 장르만 위 간격 2를 없앰 */
+.library-test-page .library-game__name + .library-game__genre { margin-top: -0.2rem; }
 .library-test-page .library-game__badge { position: static; align-self: flex-start; justify-content: center; min-width: 2.4rem; max-width: 100%; margin-bottom: 0.2rem; overflow: hidden; } /* 아래 4 = 이 2 + 글자 줄 간격 2 */
 .library-test-page .library-game__name { color: var(--stds-glob-color-white); font-size: 1.4rem; line-height: 2rem; letter-spacing: -0.042rem; }
 .library-test-page .library-game__genre { color: var(--stds-glob-color-white-50); }
