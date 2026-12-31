@@ -32,7 +32,7 @@
    모양 · 위치 · 바탕색(background-variant-3)은 그대로, 바탕만 80%로 비치고 뒤를 흐림 8 · 채도 150%(테스트 글라스와 같은 값), 위 가장자리 1px 빛 선.
    원복 = 이 두 규칙 삭제 (직전 = background-variant-3 불투명, 흐림 · 선 없음) */
 .game-panel:not(.game-panel--glass) {
-  background: color-mix(in srgb, var(--stds-sem-color-background-variant-3) 40%, transparent); /* 12-01 사용자 "투명도 더 내려" → 80% → 60% → 40% */
+  background: var(--stds-glob-color-black-40); /* 12-31 사용자 "gray940으로 쓰던 걸 블랙40으로" — 직전 = background-variant-3(다크 gray940 #0F0F0F) 40%. (12-01 투명도 80% → 60% → 40%) */
   /* 12-01 사용자 "버튼들도 테스트 항목처럼" — 링크 · 설정(3차 버튼) 바탕 · 아이콘을 테스트 글라스와 같은 흰 투명도로 (다크 · 라이트 같음). 직전 = 테마 neutral-variant-2 · on-surface-elevation-2 */
   --game-panel-btn-bg: var(--stds-glob-color-white-10);
   --game-panel-btn-bg-hover: var(--stds-glob-color-white-15);
