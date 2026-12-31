@@ -129,13 +129,19 @@
 /* 12-31 사용자 "테스트 아닌 로스트아크 · 로드나인도 인디케이터랑 화살표 컬러 테스트처럼 화이트 계열로, 지금 그레이라 안 보여"
    → 위 test 값 중 화살표(.game-detail-chevron) · 점(.game-detail-indicator)에 쓰이는 것만 같은 값으로. 원복 = 이 블록 삭제 (직전 = 테마 회색 시멘틱) */
 .game-detail:not(.game-detail--alpha-gray) :is(.game-detail-chevron, .game-detail-indicator) {
-  --stds-sem-color-on-surface-elevation-1: var(--stds-glob-color-white-90);   /* 화살표 아이콘 · 현재 점 */
+  /* 화살표 아이콘 · 현재 점 = on-surface-elevation-1 → 아래 글자 블록(white-90)이 같이 덮음 */
   --stds-sem-color-neutral-variant-3: var(--stds-glob-color-white-8);         /* 화살표 바탕 */
   --stds-sem-color-neutral-variant-3-hover: var(--stds-glob-color-white-10);
   --stds-sem-color-neutral-variant-3-pressed: var(--stds-glob-color-white-15);
   --stds-sem-color-neutral-variant-4: var(--stds-glob-color-white-20);        /* 나머지 점 */
   --stds-sem-color-disabled-variant-3: var(--stds-glob-color-white-15);       /* 비활성 화살표 바탕 */
   --stds-sem-color-disabled-variant-1: var(--stds-glob-color-white-40);       /* 비활성 화살표 아이콘 */
+}
+/* 12-31 사용자 "그레이 계열 글자도 변경해줘" → test 글자 값(위 --alpha-gray의 on-surface-elevation-1 · 3 · 4) 그대로 일반 게임 상세 전체에. 원복 = 이 블록 삭제 */
+.game-detail:not(.game-detail--alpha-gray) {
+  --stds-sem-color-on-surface-elevation-1: var(--stds-glob-color-white-90);   /* 원래 gray80 #ebebeb — 본문 글자 · 화살표 아이콘 · 현재 점 */
+  --stds-sem-color-on-surface-elevation-3: var(--stds-glob-color-white-70);   /* 원래 gray300 #b2b2b2 — 보조 글자 · 정보 라벨 */
+  --stds-sem-color-on-surface-elevation-4: var(--stds-glob-color-white-40);   /* 원래 gray500 #7f7f7f — 날짜 · 메타 */
 }
 
 /* 유틸리티 바 — 게임 상세에서만: 맨 위(기본 상태)는 바탕 투명 + 아이콘 · 구분선 · PC방 글자를 흰 톤(다크 테마 값)으로.
