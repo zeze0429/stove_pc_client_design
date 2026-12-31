@@ -126,6 +126,17 @@
   --stds-sem-color-disabled-variant-1: var(--stds-glob-color-white-40);       /* 원래 gray500 #7f7f7f (=흰 44%) — 비활성 아이콘 · 글자 */
   --stds-sem-color-surface-variant-1: var(--stds-glob-color-white-4);         /* 원래 gray860 #232323 (=흰 4%) — 카드 바탕(테마 색 없을 때) */
 }
+/* 12-31 사용자 "테스트 아닌 로스트아크 · 로드나인도 인디케이터랑 화살표 컬러 테스트처럼 화이트 계열로, 지금 그레이라 안 보여"
+   → 위 test 값 중 화살표(.game-detail-chevron) · 점(.game-detail-indicator)에 쓰이는 것만 같은 값으로. 원복 = 이 블록 삭제 (직전 = 테마 회색 시멘틱) */
+.game-detail:not(.game-detail--alpha-gray) :is(.game-detail-chevron, .game-detail-indicator) {
+  --stds-sem-color-on-surface-elevation-1: var(--stds-glob-color-white-90);   /* 화살표 아이콘 · 현재 점 */
+  --stds-sem-color-neutral-variant-3: var(--stds-glob-color-white-8);         /* 화살표 바탕 */
+  --stds-sem-color-neutral-variant-3-hover: var(--stds-glob-color-white-10);
+  --stds-sem-color-neutral-variant-3-pressed: var(--stds-glob-color-white-15);
+  --stds-sem-color-neutral-variant-4: var(--stds-glob-color-white-20);        /* 나머지 점 */
+  --stds-sem-color-disabled-variant-3: var(--stds-glob-color-white-15);       /* 비활성 화살표 바탕 */
+  --stds-sem-color-disabled-variant-1: var(--stds-glob-color-white-40);       /* 비활성 화살표 아이콘 */
+}
 
 /* 유틸리티 바 — 게임 상세에서만: 맨 위(기본 상태)는 바탕 투명 + 아이콘 · 구분선 · PC방 글자를 흰 톤(다크 테마 값)으로.
    스크롤되면(.is-scrolled) 원래대로 background-variant-1 70% + 블러 · 테마 색 (사용자 11-19).
